@@ -201,7 +201,7 @@ public class KirBlockFlowing extends BlockFlowing
     {
         int var5 = world.getBlockMetadata(x, y, z);
         world.setBlockAndMetadata(x, y, z, this.blockID + 1, var5);
-        world.markBlocksDirty(x, y, z, x, y, z);
+        KirCompat.markBlocksForRenderUpdate(world, x, y, z, x, y, z);
     }
 
     private void flowInto(World world, int x, int y, int z, int level)

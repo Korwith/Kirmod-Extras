@@ -39,8 +39,7 @@ public class KirModulePassiveSpawning extends KirModule
     /** No spawning within 24 blocks of a player or the world spawn point (squared: 576). */
     private static final double MIN_DISTANCE = 24.0D;
 
-    private static final Field fieldSpawnPeaceful = KirUtil.findField(World.class, "spawnPeacefulMobs", "H");
-    private static final Method methodSpecificInit = findSpecificInit();
+    private static final Field fieldSpawnPeaceful = KirExtrasUtil.findField(World.class, "spawnPeacefulMobs");
 
     /** Per entity class: whether it uses EntityAnimal's own getCanSpawnHere (grass + light > 8). */
     private final Map usesAnimalRule = new HashMap();
@@ -188,7 +187,7 @@ public class KirModulePassiveSpawning extends KirModule
         int var7 = chunk.chunkZPos * 16 + world.rand.nextInt(16);
         int var8 = world.rand.nextInt(var5 == null ? world.getActualHeight() : var5.getTopFilledSegment() + 16 - 1);
 
-        if (world.isBlockNormalCube(var6, var8, var7) || world.getBlockMaterial(var6, var8, var7) != type.getCreatureMaterial())
+        if (KirExtrasCompat.isNormalCube(world, var6, var8, var7) || KirExtrasCompat.materialAt(world, var6, var8, var7) != type.getCreatureMaterial())
         {
             return;
         }
@@ -201,6 +200,8 @@ public class KirModulePassiveSpawning extends KirModule
             int var12 = var8;
             int var13 = var7;
             SpawnListEntry var14 = null;
+            // The group's spawn data (from 1.6: a horse herd's colour), handed from one mob to the next.
+            Object groupData = null;
 
             for (int var15 = 0; var15 < 4; ++var15)
             {
@@ -258,7 +259,7 @@ public class KirModulePassiveSpawning extends KirModule
                 {
                     ++var9;
                     world.spawnEntityInWorld(var22);
-                    creatureSpecificInit(var22, world, var16, var17, var18);
+                    groupData = KirExtrasCompat.initSpawnedMob(var22, world, var16, var17, var18, groupData);
 
                     if (var9 >= var22.getMaxSpawnedInChunk())
                     {
@@ -283,14 +284,14 @@ public class KirModulePassiveSpawning extends KirModule
             int var4 = MathHelper.floor_double(mob.boundingBox.minY);
             int var5 = MathHelper.floor_double(mob.posZ);
 
-            if (world.getBlockId(var3, var4 - 1, var5) != Block.grass.blockID)
+            if (KirCompat.blockIdAt(world, var3, var4 - 1, var5) != 2)
             {
                 return false;
             }
         }
 
         // EntityLiving.getCanSpawnHere; EntityCreature's path weight is skipped too (off grass it is the light).
-        return world.checkIfAABBIsClear(mob.boundingBox) && world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && !world.isAnyLiquid(mob.boundingBox);
+        return KirExtrasCompat.noEntityIn(world, mob.boundingBox) && world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && !world.isAnyLiquid(mob.boundingBox);
     }
 
     /** True if the class's getCanSpawnHere is EntityAnimal's own (cows, pigs, sheep, chickens, wolves...). */
@@ -320,58 +321,5 @@ public class KirModulePassiveSpawning extends KirModule
         }
 
         return var2.booleanValue();
-    }
-
-    private static Method findSpecificInit()
-    {
-        String[] var0 = new String[] {"creatureSpecificInit", "a"};
-
-        for (int var1 = 0; var1 < var0.length; ++var1)
-        {
-            try
-            {
-                Method var2 = SpawnerAnimals.class.getDeclaredMethod(var0[var1], new Class[] {EntityLiving.class, World.class, Float.TYPE, Float.TYPE, Float.TYPE});
-                var2.setAccessible(true);
-                return var2;
-            }
-            catch (Exception var3)
-            {
-                ;
-            }
-        }
-
-        return null;
-    }
-
-    /** Vanilla's (and with Forge, LivingSpecialSpawnEvent's) per-mob setup: sheep colors, ocelot kittens. */
-    private static void creatureSpecificInit(EntityLiving mob, World world, float x, float y, float z)
-    {
-        if (methodSpecificInit != null)
-        {
-            try
-            {
-                methodSpecificInit.invoke((Object)null, new Object[] {mob, world, Float.valueOf(x), Float.valueOf(y), Float.valueOf(z)});
-                return;
-            }
-            catch (Exception var7)
-            {
-                ;
-            }
-        }
-
-        if (mob instanceof EntitySheep)
-        {
-            ((EntitySheep)mob).setFleeceColor(EntitySheep.getRandomFleeceColor(world.rand));
-        }
-        else if (mob instanceof EntityOcelot && world.rand.nextInt(7) == 0)
-        {
-            for (int var5 = 0; var5 < 2; ++var5)
-            {
-                EntityOcelot var6 = new EntityOcelot(world);
-                var6.setLocationAndAngles((double)x, (double)y, (double)z, mob.rotationYaw, 0.0F);
-                var6.setGrowingAge(-24000);
-                world.spawnEntityInWorld(var6);
-            }
-        }
     }
 }

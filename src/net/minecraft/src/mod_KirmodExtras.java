@@ -10,7 +10,8 @@ package net.minecraft.src;
  *   - Camera: Freecam, Freecam Speed
  *   - Signs (under Gameplay): Sign Editing, Sign Item Display
  *
- * Needs Kirmod 1.33 or later (1.33 moved Kirmod's own Gameplay tab here). The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
+ * Needs Kirmod 1.39 or later, built for the same Minecraft version (1.3.2, 1.4.7, 1.5.2, 1.6.4 or 1.7.10; see
+ * versions/ and ci/layout.py). The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
  * Fullbright U, Item Magnet L), so moving from Kirmod 1.25 keeps every value. Without this mod those
  * features are simply missing, and their values stay in Kirmod.cfg for when it comes back.
  */
@@ -71,7 +72,7 @@ public class mod_KirmodExtras extends BaseMod
 
     public String getVersion()
     {
-        return PLUGIN.getVersion() + " for 1.3.2";
+        return PLUGIN.getVersion() + " for " + KirEdition.MC_VERSION;
     }
 
     public String getPriorities()
@@ -113,10 +114,10 @@ public class mod_KirmodExtras extends BaseMod
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED_LIMIT);
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
-        mod_Kirmod.registerModuleKey(new KeyBinding("Freecam", 21), FREECAM);
-        mod_Kirmod.registerModuleKey(new KeyBinding("Fullbright", 22), FULLBRIGHT);
-        mod_Kirmod.registerModuleKey(new KeyBinding("Item Magnet", 38), ITEM_MAGNET);
-        mod_Kirmod.registerModuleKey(new KeyBinding("Instant XP Pickup", 37), XP_PICKUP);
+        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Freecam", 21), FREECAM);
+        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Fullbright", 22), FULLBRIGHT);
+        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Item Magnet", 38), ITEM_MAGNET);
+        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Instant XP Pickup", 37), XP_PICKUP);
 
         if (AUTO_TRADER.isEnabled())
         {

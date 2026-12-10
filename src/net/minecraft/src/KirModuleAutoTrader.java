@@ -27,9 +27,9 @@ public class KirModuleAutoTrader extends KirModule
 {
     private static final String[] VALUES = new String[] {"Off", "On"};
 
-    public static final KeyBinding KEY = new KeyBinding("Auto Trade", Keyboard.KEY_N);
+    public static final KeyBinding KEY = KirCompat.newKeyBinding("Auto Trade", Keyboard.KEY_N);
 
-    private static final Field fieldRecipeIndex = KirUtil.findField(GuiMerchant.class, "currentRecipeIndex", "r");
+    private static final Field fieldRecipeIndex = KirExtrasCompat.recipeIndexField();
 
     /** Container slots of ContainerMerchant: the two inputs, the result, then the player's 36. */
     private static final int RESULT = 2;
@@ -102,7 +102,7 @@ public class KirModuleAutoTrader extends KirModule
         }
 
         GuiKirMerchant var3 = (GuiKirMerchant)var2;
-        boolean var4 = KEY.keyCode > 0 && Keyboard.isKeyDown(KEY.keyCode);
+        boolean var4 = KirCompat.keyCode(KEY) > 0 && Keyboard.isKeyDown(KirCompat.keyCode(KEY));
         long var5 = System.currentTimeMillis();
 
         if (var4 && !keyWasDown)
@@ -188,12 +188,12 @@ public class KirModuleAutoTrader extends KirModule
 
     private static boolean same(ItemStack a, ItemStack b)
     {
-        return a != null && b != null && a.itemID == b.itemID && a.getItemDamage() == b.getItemDamage();
+        return a != null && b != null && KirCompat.itemId(a) == KirCompat.itemId(b) && a.getItemDamage() == b.getItemDamage();
     }
 
     private static void click(Minecraft mc, Container container, int slot, boolean shift)
     {
-        mc.playerController.windowClick(container.windowId, slot, 0, shift, mc.thePlayer);
+        KirCompat.windowClick(mc.playerController, container.windowId, slot, 0, shift ? KirCompat.CLICK_SHIFT : KirCompat.CLICK_PICKUP, mc.thePlayer);
     }
 
     /** How many of an item the inventory part of the container holds. */
@@ -246,7 +246,7 @@ public class KirModuleAutoTrader extends KirModule
     /** Makes the selected trade once. Returns null, or why it couldn't. */
     private static String trade(Minecraft mc, GuiKirMerchant gui)
     {
-        Container var2 = gui.inventorySlots;
+        Container var2 = KirCompat.containerOf(gui);
         MerchantRecipe var3 = gui.getRecipe();
 
         if (var3 == null)
@@ -261,12 +261,12 @@ public class KirModuleAutoTrader extends KirModule
 
         if (!fill(mc, var2, var3.getItemToBuy(), 0))
         {
-            return "Not enough " + var3.getItemToBuy().getItem().getItemDisplayName(var3.getItemToBuy()) + ".";
+            return "Not enough " + KirCompat.itemDisplayName(var3.getItemToBuy()) + ".";
         }
 
         if (var3.hasSecondItemToBuy() && !fill(mc, var2, var3.getSecondItemToBuy(), 1))
         {
-            return "Not enough " + var3.getSecondItemToBuy().getItem().getItemDisplayName(var3.getSecondItemToBuy()) + ".";
+            return "Not enough " + KirCompat.itemDisplayName(var3.getSecondItemToBuy()) + ".";
         }
 
         ItemStack var4 = var2.getSlot(RESULT).getStack();
@@ -291,7 +291,7 @@ public class KirModuleAutoTrader extends KirModule
                 ItemStack var7 = var2.getSlot(var6).getStack();
                 ItemStack var8 = mc.thePlayer.inventory.getItemStack();
 
-                if (var5 == 0 ? same(var7, var8) && ItemStack.func_77970_a(var7, var8) && var7.stackSize < var7.getMaxStackSize() : var7 == null)
+                if (var5 == 0 ? same(var7, var8) && KirCompat.stackTagsEqual(var7, var8) && var7.stackSize < var7.getMaxStackSize() : var7 == null)
                 {
                     click(mc, var2, var6, false);
                 }
@@ -314,7 +314,7 @@ public class KirModuleAutoTrader extends KirModule
             {
                 var2 += result.getMaxStackSize();
             }
-            else if (same(var4, result) && ItemStack.func_77970_a(var4, result))
+            else if (same(var4, result) && KirCompat.stackTagsEqual(var4, result))
             {
                 var2 += var4.getMaxStackSize() - var4.stackSize;
             }
@@ -379,7 +379,7 @@ public class KirModuleAutoTrader extends KirModule
     /* ------------------------------------------------------------------ The screen */
 
     /** The trading screen with Auto Trader's panel. */
-    public static class GuiKirMerchant extends GuiMerchant
+    public static class GuiKirMerchant extends KirGuiMerchantBase
     {
         private static final int MINUS = 100;
         private static final int PLUS = 101;
@@ -392,9 +392,9 @@ public class KirModuleAutoTrader extends KirModule
         private int panelX;
         private int panelY;
 
-        public GuiKirMerchant(InventoryPlayer inventory, IMerchant merchant, World world, int villager)
+        public GuiKirMerchant(InventoryPlayer inventory, IMerchant merchant, World world, int villager, GuiMerchant original)
         {
-            super(inventory, merchant, world);
+            super(inventory, merchant, world, original);
             this.merchant = merchant;
             this.villager = villager;
         }
@@ -406,14 +406,14 @@ public class KirModuleAutoTrader extends KirModule
 
             if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit instanceof EntityVillager)
             {
-                var2 = mc.objectMouseOver.entityHit.entityId;
+                var2 = KirCompat.entityId(mc.objectMouseOver.entityHit);
             }
 
-            GuiKirMerchant var3 = new GuiKirMerchant(mc.thePlayer.inventory, screen.func_74199_h(), mc.theWorld, var2);
-            var3.inventorySlots = screen.inventorySlots;
+            GuiKirMerchant var3 = new GuiKirMerchant(mc.thePlayer.inventory, KirExtrasCompat.merchant(screen), mc.theWorld, var2, screen);
+            KirExtrasCompat.setContainerOf(var3, KirCompat.containerOf(screen));
             // Not displayGuiScreen: that would close the old screen's container, which is still in use.
             mc.currentScreen = var3;
-            ScaledResolution var4 = new ScaledResolution(mc.gameSettings, mc.displayWidth, mc.displayHeight);
+            ScaledResolution var4 = KirCompat.scaledResolution(mc);
             var3.setWorldAndResolution(mc, var4.getScaledWidth(), var4.getScaledHeight());
             queued = 0;
             status = null;
@@ -439,15 +439,15 @@ public class KirModuleAutoTrader extends KirModule
         public void initGui()
         {
             super.initGui();
-            int var1 = (this.width - this.xSize) / 2;
-            int var2 = (this.height - this.ySize) / 2;
+            int var1 = (this.width - KirCompat.guiWidth(this)) / 2;
+            int var2 = (this.height - KirExtrasCompat.guiHeight(this)) / 2;
             // Right of the screen if it fits, else left of it.
-            this.panelX = var1 + this.xSize + 64 + 4 <= this.width ? var1 + this.xSize + 4 : Math.max(2, var1 - 68);
+            this.panelX = var1 + KirCompat.guiWidth(this) + 64 + 4 <= this.width ? var1 + KirCompat.guiWidth(this) + 4 : Math.max(2, var1 - 68);
             this.panelY = var2 + 4;
-            this.controlList.add(new GuiButton(MINUS, this.panelX, this.panelY + 12, 20, 20, "-"));
-            this.controlList.add(new GuiButton(PLUS, this.panelX + 44, this.panelY + 12, 20, 20, "+"));
-            this.controlList.add(new GuiButton(MAX, this.panelX, this.panelY + 36, 64, 20, "Max"));
-            this.controlList.add(this.tradeButton = new GuiButton(TRADE, this.panelX, this.panelY + 60, 64, 20, "Trade"));
+            KirCompat.buttons(this).add(new GuiButton(MINUS, this.panelX, this.panelY + 12, 20, 20, "-"));
+            KirCompat.buttons(this).add(new GuiButton(PLUS, this.panelX + 44, this.panelY + 12, 20, 20, "+"));
+            KirCompat.buttons(this).add(new GuiButton(MAX, this.panelX, this.panelY + 36, 64, 20, "Max"));
+            KirCompat.buttons(this).add(this.tradeButton = new GuiButton(TRADE, this.panelX, this.panelY + 60, 64, 20, "Trade"));
         }
 
         protected void actionPerformed(GuiButton par1GuiButton)
@@ -467,7 +467,7 @@ public class KirModuleAutoTrader extends KirModule
 
             int var3 = this.getRecipeIndex();
             int var4 = this.getAmount();
-            int var5 = Math.max(1, affordable(this.inventorySlots, var2));
+            int var5 = Math.max(1, affordable(KirCompat.containerOf(this), var2));
             int var6 = isShiftKeyDown() ? 10 : 1;
 
             if (par1GuiButton.id == MINUS)
@@ -488,37 +488,37 @@ public class KirModuleAutoTrader extends KirModule
             }
             else
             {
-                startRun(this, Math.max(1, Math.min(var4, affordable(this.inventorySlots, var2))));
+                startRun(this, Math.max(1, Math.min(var4, affordable(KirCompat.containerOf(this), var2))));
             }
         }
 
         public void drawScreen(int par1, int par2, float par3)
         {
             MerchantRecipe var4 = this.getRecipe();
-            int var5 = var4 != null ? affordable(this.inventorySlots, var4) : 0;
+            int var5 = var4 != null ? affordable(KirCompat.containerOf(this), var4) : 0;
             int var6 = this.getAmount();
             this.tradeButton.displayString = queued > 0 ? "Stop" : "Trade";
             this.tradeButton.enabled = var4 != null && (queued > 0 || var5 > 0);
             super.drawScreen(par1, par2, par3);
-            this.drawCenteredString(this.fontRenderer, "Trades", this.panelX + 32, this.panelY, 0xFFFFFF);
-            this.drawCenteredString(this.fontRenderer, (var6 > var5 && queued == 0 ? "\u00a7c" : "") + var6, this.panelX + 32, this.panelY + 18, 0xFFFFFF);
-            this.fontRenderer.drawStringWithShadow("\u00a77Can pay:", this.panelX, this.panelY + 84, 0xFFFFFF);
-            this.fontRenderer.drawStringWithShadow("\u00a77" + var5 + " trade" + (var5 == 1 ? "" : "s"), this.panelX, this.panelY + 94, 0xFFFFFF);
+            this.drawCenteredString(this.mc.fontRenderer, "Trades", this.panelX + 32, this.panelY, 0xFFFFFF);
+            this.drawCenteredString(this.mc.fontRenderer, (var6 > var5 && queued == 0 ? "\u00a7c" : "") + var6, this.panelX + 32, this.panelY + 18, 0xFFFFFF);
+            this.mc.fontRenderer.drawStringWithShadow("\u00a77Can pay:", this.panelX, this.panelY + 84, 0xFFFFFF);
+            this.mc.fontRenderer.drawStringWithShadow("\u00a77" + var5 + " trade" + (var5 == 1 ? "" : "s"), this.panelX, this.panelY + 94, 0xFFFFFF);
 
             if (queued > 0)
             {
-                this.fontRenderer.drawStringWithShadow("\u00a7aTrading... " + done, this.panelX, this.panelY + 108, 0xFFFFFF);
+                this.mc.fontRenderer.drawStringWithShadow("\u00a7aTrading... " + done, this.panelX, this.panelY + 108, 0xFFFFFF);
             }
             else if (status != null)
             {
-                this.fontRenderer.drawSplitString(status, this.panelX, this.panelY + 108, 64, 0xFFFF55);
+                this.mc.fontRenderer.drawSplitString(status, this.panelX, this.panelY + 108, 64, 0xFFFF55);
             }
 
-            String var7 = Keyboard.getKeyName(KEY.keyCode);
+            String var7 = KirCompat.keyName(KEY);
 
-            if (var7 != null && KEY.keyCode > 0)
+            if (var7 != null && KirCompat.keyCode(KEY) > 0)
             {
-                this.fontRenderer.drawSplitString("\u00a77Hold " + var7 + " to keep trading", this.panelX, this.panelY + 136, 64, 0xA0A0A0);
+                this.mc.fontRenderer.drawSplitString("\u00a77Hold " + var7 + " to keep trading", this.panelX, this.panelY + 136, 64, 0xA0A0A0);
             }
         }
     }

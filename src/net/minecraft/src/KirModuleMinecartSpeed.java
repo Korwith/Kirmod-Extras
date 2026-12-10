@@ -194,24 +194,24 @@ public class KirModuleMinecartSpeed extends KirModule
         int var6 = MathHelper.floor_double(cart.posY);
         int var7 = MathHelper.floor_double(cart.posZ);
 
-        if (BlockRail.isRailBlockAt(var4, var5, var6 - 1, var7))
+        if (KirExtrasCompat.isRailAt(var4, var5, var6 - 1, var7))
         {
             --var6;
         }
 
-        int var8 = var4.getBlockId(var5, var6, var7);
+        int var8 = KirCompat.blockIdAt(var4, var5, var6, var7);
 
-        if (!BlockRail.isRailBlock(var8))
+        if (!KirExtrasCompat.isRail(var8))
         {
             return false;
         }
 
         int var9 = var4.getBlockMetadata(var5, var6, var7);
 
-        if (((BlockRail)Block.blocksList[var8]).isPowered())
+        if (KirExtrasCompat.isPoweredRail(KirCompat.block(var8)))
         {
             // A brake: vanilla slows the cart down on it, once per tick.
-            if (var8 == Block.railPowered.blockID && (var9 & 8) == 0)
+            if (var8 == 27 && (var9 & 8) == 0)
             {
                 return false;
             }
@@ -313,7 +313,7 @@ public class KirModuleMinecartSpeed extends KirModule
         }
 
         // Detector rails, pressure plates and the like.
-        cart.doBlockCollisions();
+        KirExtrasCompat.doBlockCollisions(cart);
 
         // The rider goes along, as in every vanilla update; left behind, it would be in the cart's way.
         if (cart.riddenByEntity != null)

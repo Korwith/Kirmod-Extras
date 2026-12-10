@@ -45,7 +45,15 @@ public class KirModuleStackSizes extends KirModule
 
     public void install()
     {
-        this.items = new Item[] {Item.boat, Item.minecartEmpty, Item.minecartCrate, Item.minecartPowered, Item.doorWood, Item.doorSteel, Item.sign, Item.saddle, Item.egg, Item.snowball, Item.enderPearl};
+        // By id: boat, minecart, storage and powered minecart, wooden and iron door, sign, saddle, egg, snowball, ender pearl.
+        int[] var3 = new int[] {333, 328, 342, 343, 324, 330, 323, 329, 344, 332, 368};
+        this.items = new Item[var3.length];
+
+        for (int var4 = 0; var4 < var3.length; ++var4)
+        {
+            this.items[var4] = KirCompat.item(var3[var4]);
+        }
+
         this.vanillaSizes = new int[this.items.length];
 
         for (int var1 = 0; var1 < this.items.length; ++var1)

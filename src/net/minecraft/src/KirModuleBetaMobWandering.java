@@ -42,8 +42,8 @@ public class KirModuleBetaMobWandering extends KirModule
     /** ... with a 1 in this chance each tick. */
     private static final int DESPAWN_CHANCE = 800;
 
-    private static final Field fieldEntityAge = KirUtil.findField(EntityLiving.class, "entityAge", "bq");
-    private static final Method methodCanDespawn = KirUtil.findMethod(EntityLiving.class, "canDespawn", "ba");
+    private static final Field fieldEntityAge = KirExtrasCompat.entityAgeField();
+    private static final Method methodCanDespawn = KirExtrasUtil.findMethod(EntityLiving.class, "canDespawn");
 
     /** Each far mob's counter: {age moved out of entityAge, entityAge as Kirmod last left it}. Server thread only. */
     private final Map counters = new WeakHashMap();

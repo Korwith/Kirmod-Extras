@@ -48,14 +48,14 @@ public class KirModuleBridgeAssist extends KirModule
 
     public void update(Minecraft mc)
     {
-        if (this.getValue() != 1 || mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null || mc.playerController == null || !mc.gameSettings.keyBindUseItem.pressed)
+        if (this.getValue() != 1 || mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null || mc.playerController == null || !KirCompat.keyHeld(mc.gameSettings.keyBindUseItem))
         {
             return;
         }
 
         MovingObjectPosition var2 = mc.objectMouseOver;
 
-        if (var2 != null && var2.typeOfHit == EnumMovingObjectType.TILE && !isReplaceable(mc.theWorld, var2.blockX, var2.blockY, var2.blockZ))
+        if (var2 != null && KirCompat.isBlockHit(var2) && !isReplaceable(mc.theWorld, var2.blockX, var2.blockY, var2.blockZ))
         {
             // Pointing at a block: vanilla places against it.
             return;
@@ -99,7 +99,7 @@ public class KirModuleBridgeAssist extends KirModule
             if (!isReplaceable(mc.theWorld, var8, var9, var10))
             {
                 // The hit point is the middle of the neighbour's face that touches the target.
-                Vec3 var11 = Vec3.getVec3Pool().getVecFromPool((double)var8 + 0.5D - (double)var7[0] * 0.5D, (double)var9 + 0.5D - (double)var7[1] * 0.5D, (double)var10 + 0.5D - (double)var7[2] * 0.5D);
+                Vec3 var11 = KirCompat.vec3(mc.theWorld, (double)var8 + 0.5D - (double)var7[0] * 0.5D, (double)var9 + 0.5D - (double)var7[1] * 0.5D, (double)var10 + 0.5D - (double)var7[2] * 0.5D);
 
                 if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, var8, var9, var10, var7[3], var11))
                 {
@@ -113,14 +113,15 @@ public class KirModuleBridgeAssist extends KirModule
 
     private static boolean isReplaceable(World world, int x, int y, int z)
     {
-        int var4 = world.getBlockId(x, y, z);
+        int var4 = KirCompat.blockIdAt(world, x, y, z);
 
         if (var4 == 0)
         {
             return true;
         }
 
-        Block var5 = Block.blocksList[var4];
-        return var5 == null || var5.blockMaterial == Material.air || var5.blockMaterial == Material.water || var5.blockMaterial == Material.lava;
+        Block var5 = KirCompat.block(var4);
+        Material var6 = var5 == null ? null : KirExtrasCompat.material(var5);
+        return var5 == null || var6 == Material.air || var6 == Material.water || var6 == Material.lava;
     }
 }

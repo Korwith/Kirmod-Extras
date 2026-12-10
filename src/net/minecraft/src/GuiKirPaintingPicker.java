@@ -37,8 +37,8 @@ public class GuiKirPaintingPicker extends GuiScreen
 
     public void initGui()
     {
-        this.controlList.clear();
-        this.controlList.add(new GuiButton(CANCEL_ID, this.width / 2 - 100, this.height - 25, "Cancel"));
+        KirCompat.buttons(this).clear();
+        KirCompat.buttons(this).add(new GuiButton(CANCEL_ID, this.width / 2 - 100, this.height - 25, "Cancel"));
         this.bottom = this.height - 40;
         this.places = new int[this.art.length][2];
         int var1 = 10;
@@ -148,7 +148,7 @@ public class GuiKirPaintingPicker extends GuiScreen
 
         if (var4 >= 0)
         {
-            this.mc.sndManager.playSoundFX("random.click", 1.0F, 1.0F);
+            KirCompat.playUiSound(this.mc, "random.click", 1.0F, 1.0F);
             KirModulePaintingPicker.hang(this.x, this.y, this.z, this.direction, this.art[var4]);
             this.mc.displayGuiScreen((GuiScreen)null);
             return;
@@ -161,8 +161,8 @@ public class GuiKirPaintingPicker extends GuiScreen
     {
         this.drawDefaultBackground();
         int var4 = this.paintingAt(par1, par2);
-        this.drawCenteredString(this.fontRenderer, var4 >= 0 ? this.art[var4].title + " (" + this.art[var4].sizeX / 16 + "x" + this.art[var4].sizeY / 16 + ")" : "Choose a painting (" + this.art.length + " fit here)", this.width / 2, 10, 0xFFFFFF);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/art/kz.png"));
+        this.drawCenteredString(this.mc.fontRenderer, var4 >= 0 ? this.art[var4].title + " (" + this.art[var4].sizeX / 16 + "x" + this.art[var4].sizeY / 16 + ")" : "Choose a painting (" + this.art.length + " fit here)", this.width / 2, 10, 0xFFFFFF);
+        KirExtrasCompat.bindPaintingTexture(this.mc);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         Tessellator var5 = Tessellator.instance;
 
@@ -204,7 +204,7 @@ public class GuiKirPaintingPicker extends GuiScreen
 
         if (this.maxScroll > 0)
         {
-            this.drawCenteredString(this.fontRenderer, "\u00a77Scroll for more", this.width / 2, this.bottom + 4, 0xFFFFFF);
+            this.drawCenteredString(this.mc.fontRenderer, "\u00a77Scroll for more", this.width / 2, this.bottom + 4, 0xFFFFFF);
         }
 
         super.drawScreen(par1, par2, par3);

@@ -31,7 +31,7 @@ public class KirModulePassiveMobCap extends KirModule
         }
     }
 
-    private static final Field fieldMaxCreatures = KirUtil.findField(EnumCreatureType.class, "maxNumberOfCreature", "e");
+    private static final Field fieldMaxCreatures = KirExtrasUtil.findField(EnumCreatureType.class, "maxNumberOfCreature");
 
     public KirModulePassiveMobCap()
     {

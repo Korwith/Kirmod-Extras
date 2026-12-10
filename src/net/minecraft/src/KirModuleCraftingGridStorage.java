@@ -78,7 +78,7 @@ public class KirModuleCraftingGridStorage extends KirModule
             return false;
         }
 
-        if (!player.worldObj.isRemote)
+        if (!KirCompat.isRemote(player.worldObj))
         {
             return KirInteraction.isHost(player);
         }
@@ -98,8 +98,8 @@ public class KirModuleCraftingGridStorage extends KirModule
         try
         {
             IntegratedServer var3 = var2.getIntegratedServer();
-            EntityPlayerMP var4 = var3.getConfigurationManager().getPlayerForUsername(var3.getServerOwner());
-            return var4 != null && var4.inventorySlots instanceof KirContainerPlayer;
+            EntityPlayerMP var4 = KirCompat.playerByName(var3, var3.getServerOwner());
+            return var4 != null && KirCompat.inventoryContainer(var4) instanceof KirContainerPlayer;
         }
         catch (RuntimeException var5)
         {
@@ -110,25 +110,25 @@ public class KirModuleCraftingGridStorage extends KirModule
     /** Gives player a KirContainerPlayer with the same grid; returns the new one, or null if it already had one. */
     private static KirContainerPlayer swap(EntityPlayer player)
     {
-        if (player.inventorySlots == null || player.inventorySlots.getClass() != ContainerPlayer.class)
+        if (KirCompat.inventoryContainer(player) == null || KirCompat.inventoryContainer(player).getClass() != ContainerPlayer.class)
         {
             return null;
         }
 
-        ContainerPlayer var1 = (ContainerPlayer)player.inventorySlots;
-        KirContainerPlayer var2 = new KirContainerPlayer(player.inventory, var1.isLocalWorld);
+        ContainerPlayer var1 = (ContainerPlayer)KirCompat.inventoryContainer(player);
+        KirContainerPlayer var2 = new KirContainerPlayer(player.inventory, var1.isLocalWorld, player);
 
         for (int var3 = 0; var3 < 4; ++var3)
         {
             var2.craftMatrix.setInventorySlotContents(var3, var1.craftMatrix.getStackInSlot(var3));
         }
 
-        if (player.craftingInventory == var1)
+        if (KirCompat.openContainer(player) == var1)
         {
-            player.craftingInventory = var2;
+            KirCompat.setOpenContainer(player, var2);
         }
 
-        player.inventorySlots = var2;
+        KirExtrasCompat.setInventoryContainer(player, var2);
         return var2;
     }
 
@@ -141,7 +141,7 @@ public class KirModuleCraftingGridStorage extends KirModule
             this.loadedServer = new WeakReference(var2);
             this.lastHost = new WeakReference((Object)null);
             NBTTagCompound var3 = player.worldObj.getWorldInfo().getPlayerNBTTagCompound();
-            this.pendingLoad = var3 != null && var3.hasKey(TAG) ? var3.getTagList(TAG) : null;
+            this.pendingLoad = var3 != null && var3.hasKey(TAG) ? KirExtrasCompat.tagList(var3, TAG) : null;
         }
 
         KirContainerPlayer var4 = swap(player);
@@ -154,7 +154,7 @@ public class KirModuleCraftingGridStorage extends KirModule
             {
                 for (int var6 = 0; var6 < this.pendingLoad.tagCount(); ++var6)
                 {
-                    NBTTagCompound var7 = (NBTTagCompound)this.pendingLoad.tagAt(var6);
+                    NBTTagCompound var7 = KirExtrasCompat.compoundAt(this.pendingLoad, var6);
                     int var8 = var7.getByte("Slot") & 255;
 
                     if (var8 < 4 && var4.craftMatrix.getStackInSlot(var8) == null)
@@ -165,10 +165,10 @@ public class KirModuleCraftingGridStorage extends KirModule
 
                 this.pendingLoad = null;
             }
-            else if (var5 != null && var5 != player && var5.inventorySlots instanceof KirContainerPlayer)
+            else if (var5 != null && var5 != player && KirCompat.inventoryContainer(var5) instanceof KirContainerPlayer)
             {
                 // A new player object for the same host: leaving the End (alive) carries the grid over.
-                ContainerPlayer var9 = (ContainerPlayer)var5.inventorySlots;
+                ContainerPlayer var9 = (ContainerPlayer)KirCompat.inventoryContainer(var5);
 
                 for (int var10 = 0; var10 < 4; ++var10)
                 {
@@ -198,7 +198,7 @@ public class KirModuleCraftingGridStorage extends KirModule
 
         this.lastHost = new WeakReference(player);
 
-        if (player.getHealth() <= 0 && player.inventorySlots instanceof KirContainerPlayer)
+        if (player.getHealth() <= 0 && KirCompat.inventoryContainer(player) instanceof KirContainerPlayer)
         {
             empty(player, true);
         }
@@ -207,7 +207,7 @@ public class KirModuleCraftingGridStorage extends KirModule
     /** Takes everything out of player's grid: dropped (death), or back into the inventory where it fits. */
     private static void empty(EntityPlayer player, boolean drop)
     {
-        ContainerPlayer var2 = (ContainerPlayer)player.inventorySlots;
+        ContainerPlayer var2 = (ContainerPlayer)KirCompat.inventoryContainer(player);
 
         for (int var3 = 0; var3 < 4; ++var3)
         {
@@ -230,12 +230,12 @@ public class KirModuleCraftingGridStorage extends KirModule
 
     public void onSaveHostPlayer(EntityPlayer player, NBTTagCompound tag)
     {
-        if (!(player.inventorySlots instanceof KirContainerPlayer) || !((KirContainerPlayer)player.inventorySlots).hasItems())
+        if (!(KirCompat.inventoryContainer(player) instanceof KirContainerPlayer) || !((KirContainerPlayer)KirCompat.inventoryContainer(player)).hasItems())
         {
             return;
         }
 
-        ContainerPlayer var3 = (ContainerPlayer)player.inventorySlots;
+        ContainerPlayer var3 = (ContainerPlayer)KirCompat.inventoryContainer(player);
         NBTTagList var4 = new NBTTagList();
 
         for (int var5 = 0; var5 < 4; ++var5)
@@ -262,7 +262,7 @@ public class KirModuleCraftingGridStorage extends KirModule
             {
                 public String run(EntityPlayer host)
                 {
-                    if (host.inventorySlots instanceof KirContainerPlayer && ((KirContainerPlayer)host.inventorySlots).hasItems())
+                    if (KirCompat.inventoryContainer(host) instanceof KirContainerPlayer && ((KirContainerPlayer)KirCompat.inventoryContainer(host)).hasItems())
                     {
                         KirModuleCraftingGridStorage.empty(host, false);
                         return "Crafting Grid Storage: the grid's items are back in your inventory.";

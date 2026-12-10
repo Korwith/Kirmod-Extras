@@ -5,27 +5,27 @@ package net.minecraft.src;
  * closing the inventory keeps what is in the grid, and the crafting result, instead of dropping it, while
  * KirModuleCraftingGridStorage.keepsGrid says so. Otherwise it is vanilla's ContainerPlayer.
  */
-public class KirContainerPlayer extends ContainerPlayer
+public class KirContainerPlayer extends KirContainerPlayerBase
 {
-    public KirContainerPlayer(InventoryPlayer par1InventoryPlayer, boolean par2)
+    public KirContainerPlayer(InventoryPlayer inventory, boolean localWorld, EntityPlayer player)
     {
-        super(par1InventoryPlayer, par2);
+        super(inventory, localWorld, player);
     }
 
-    public void onCraftGuiClosed(EntityPlayer par1EntityPlayer)
+    protected void onClosed(EntityPlayer par1EntityPlayer)
     {
         if (!mod_KirmodExtras.CRAFTING_GRID_STORAGE.keepsGrid(par1EntityPlayer))
         {
-            super.onCraftGuiClosed(par1EntityPlayer);
+            this.vanillaOnClosed(par1EntityPlayer);
             return;
         }
 
-        // Container.onCraftGuiClosed: the stack held on the cursor is still dropped.
+        // Container.onCraftGuiClosed (onContainerClosed from 1.6): the stack held on the cursor is still dropped.
         InventoryPlayer var2 = par1EntityPlayer.inventory;
 
         if (var2.getItemStack() != null)
         {
-            par1EntityPlayer.dropPlayerItem(var2.getItemStack());
+            KirCompat.dropItem(par1EntityPlayer, var2.getItemStack());
             var2.setItemStack((ItemStack)null);
         }
     }

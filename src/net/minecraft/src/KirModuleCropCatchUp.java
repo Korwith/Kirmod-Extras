@@ -55,9 +55,9 @@ public class KirModuleCropCatchUp extends KirModule
     private static final int KIND_COLUMN = 5;
     private static final int KIND_SAPLING = 6;
 
-    private static final Field fieldChunkLoader = KirUtil.findField(ChunkProviderServer.class, "currentChunkLoader", "e");
-    private static final Field fieldSaveLocation = KirUtil.findField(AnvilChunkLoader.class, "chunkSaveLocation", "d");
-    private static final Field fieldLoadedChunks = KirUtil.findField(ChunkProviderServer.class, "loadedChunks", "g");
+    private static final Field fieldChunkLoader = KirExtrasUtil.findField(ChunkProviderServer.class, "currentChunkLoader");
+    private static final Field fieldSaveLocation = KirExtrasUtil.findField(AnvilChunkLoader.class, "chunkSaveLocation");
+    private static final Field fieldLoadedChunks = KirExtrasUtil.findField(ChunkProviderServer.class, "loadedChunks");
 
     /** Worlds seen so far (any value), and those whose chunk loader is someone else's. Server thread only. */
     private final Map seenWorlds = new WeakHashMap();
@@ -196,7 +196,7 @@ public class KirModuleCropCatchUp extends KirModule
     {
         if (loader == null || loader.getClass() != AnvilChunkLoader.class)
         {
-            KirUtil.log("Crop Catch-Up: the chunk loader of dimension " + world.provider.worldType + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
+            KirUtil.log("Crop Catch-Up: the chunk loader of dimension " + KirCompat.dimension(world.provider) + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
             return null;
         }
 
@@ -355,9 +355,9 @@ public class KirModuleCropCatchUp extends KirModule
                 {
                     for (int var13 = 0; var13 < 16; ++var13)
                     {
-                        int var14 = var10.getExtBlockID(var13, var11, var12);
+                        int var14 = KirExtrasCompat.blockIdIn(var10, var13, var11, var12);
 
-                        if (var14 > 0 && kindOf(Block.blocksList[var14], value) != KIND_NONE)
+                        if (var14 > 0 && kindOf(KirCompat.block(var14), value) != KIND_NONE)
                         {
                             var8.add(new int[] {(chunk.xPosition << 4) + var13, var10.getYLocation() + var11, (chunk.zPosition << 4) + var12});
                         }
@@ -399,14 +399,14 @@ public class KirModuleCropCatchUp extends KirModule
     /** Runs a block's missed random ticks; returns whether it changed. */
     private boolean catchUpBlock(World world, int x, int y, int z, int ticks, long from, long gap, int value)
     {
-        int var10 = world.getBlockId(x, y, z);
+        int var10 = KirCompat.blockIdAt(world, x, y, z);
         int var11 = world.getBlockMetadata(x, y, z);
-        Block var12 = Block.blocksList[var10];
+        Block var12 = KirCompat.block(var10);
         int var13 = kindOf(var12, value);
         boolean var14 = false;
         ticks = Math.min(ticks, MAX_TICKS_PER_BLOCK);
 
-        if (var13 == KIND_COLUMN && world.getBlockId(x, y - 1, z) == var10)
+        if (var13 == KIND_COLUMN && KirCompat.blockIdAt(world, x, y - 1, z) == var10)
         {
             // A sugar cane or cactus column is caught up once, from its bottom block (only the top grows).
             return false;
@@ -414,7 +414,7 @@ public class KirModuleCropCatchUp extends KirModule
 
         for (int var15 = 0; var15 < ticks; ++var15)
         {
-            if (world.getBlockId(x, y, z) != var10)
+            if (KirCompat.blockIdAt(world, x, y, z) != var10)
             {
                 break;
             }
@@ -422,14 +422,14 @@ public class KirModuleCropCatchUp extends KirModule
             if (var13 == KIND_COLUMN)
             {
                 // Follow the top as it grows, up to vanilla's three blocks.
-                while (world.getBlockId(x, y + 1, z) == var10 && y < 255)
+                while (KirCompat.blockIdAt(world, x, y + 1, z) == var10 && y < 255)
                 {
                     ++y;
                 }
 
                 int var16;
 
-                for (var16 = 1; world.getBlockId(x, y - var16, z) == var10; ++var16)
+                for (var16 = 1; KirCompat.blockIdAt(world, x, y - var16, z) == var10; ++var16)
                 {
                     ;
                 }
@@ -449,7 +449,7 @@ public class KirModuleCropCatchUp extends KirModule
             var14 = true;
         }
 
-        return var14 && (world.getBlockId(x, y, z) != var10 || world.getBlockMetadata(x, y, z) != var11 || var13 == KIND_COLUMN);
+        return var14 && (KirCompat.blockIdAt(world, x, y, z) != var10 || world.getBlockMetadata(x, y, z) != var11 || var13 == KIND_COLUMN);
     }
 
     private static boolean isGrown(World world, int kind, int x, int y, int z)
@@ -465,10 +465,10 @@ public class KirModuleCropCatchUp extends KirModule
                 return var5 >= 3;
 
             case KIND_COCOA:
-                return BlockCocoa.func_72219_c(var5) >= 2;
+                return KirExtrasCompat.cocoaAge(var5) >= 2;
 
             case KIND_STEM:
-                return var5 >= 7 && (isFruit(world.getBlockId(x - 1, y, z)) || isFruit(world.getBlockId(x + 1, y, z)) || isFruit(world.getBlockId(x, y, z - 1)) || isFruit(world.getBlockId(x, y, z + 1)));
+                return var5 >= 7 && (isFruit(KirCompat.blockIdAt(world, x - 1, y, z)) || isFruit(KirCompat.blockIdAt(world, x + 1, y, z)) || isFruit(KirCompat.blockIdAt(world, x, y, z - 1)) || isFruit(KirCompat.blockIdAt(world, x, y, z + 1)));
 
             default:
                 return false;
@@ -477,7 +477,7 @@ public class KirModuleCropCatchUp extends KirModule
 
     private static boolean isFruit(int blockId)
     {
-        return blockId == Block.melon.blockID || blockId == Block.pumpkin.blockID;
+        return blockId == 103 || blockId == 86;
     }
 
     private static int kindOf(Block block, int value)
@@ -494,7 +494,7 @@ public class KirModuleCropCatchUp extends KirModule
         {
             return KIND_STEM;
         }
-        else if (block instanceof BlockNetherStalk)
+        else if (KirExtrasCompat.isNetherWart(block))
         {
             return KIND_NETHER_WART;
         }

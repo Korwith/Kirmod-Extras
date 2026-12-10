@@ -62,7 +62,7 @@ public class KirModuleTripwireTransmutation extends KirModule
     {
         try
         {
-            this.available = KirUtil.replaceBlock(Block.tripWire, new KirBlockTripWire(Block.tripWire.blockID), "tripWire", "bU");
+            this.available = KirUtil.replaceBlock(KirCompat.block(132), new KirBlockTripWire(132));
         }
         catch (Exception var2)
         {
@@ -83,7 +83,7 @@ public class KirModuleTripwireTransmutation extends KirModule
 
         private static boolean bugged(World par0World)
         {
-            return !par0World.isRemote && mod_KirmodExtras.TRIPWIRE_TRANSMUTATION.isOn();
+            return !KirCompat.isRemote(par0World) && mod_KirmodExtras.TRIPWIRE_TRANSMUTATION.isOn();
         }
 
         public void onBlockAdded(World par1World, int par2, int par3, int par4)
@@ -95,7 +95,7 @@ public class KirModuleTripwireTransmutation extends KirModule
             }
 
             int var5 = par1World.doesBlockHaveSolidTopSurface(par2, par3 - 1, par4) ? 0 : 2;
-            par1World.setBlockMetadataWithNotify(par2, par3, par4, var5);
+            KirExtrasCompat.setBlockMetadataWithNotify(par1World, par2, par3, par4, var5);
             this.notifyHooks(par1World, par2, par3, par4, var5);
         }
 
@@ -147,15 +147,15 @@ public class KirModuleTripwireTransmutation extends KirModule
                 {
                     int var8 = par2 + Direction.offsetX[var6] * var7;
                     int var9 = par4 + Direction.offsetZ[var6] * var7;
-                    int var10 = par1World.getBlockId(var8, par3, var9);
+                    int var10 = KirCompat.blockIdAt(par1World, var8, par3, var9);
 
-                    if (var10 == Block.tripWireSource.blockID)
+                    if (var10 == 131)
                     {
-                        Block.tripWireSource.func_72143_a(par1World, var8, par3, var9, var10, par1World.getBlockMetadata(var8, par3, var9), true, var7, par5);
+                        ((BlockTripWireSource)KirCompat.block(131)).func_72143_a(par1World, var8, par3, var9, var10, par1World.getBlockMetadata(var8, par3, var9), true, var7, par5);
                         break;
                     }
 
-                    if (var10 != Block.tripWire.blockID)
+                    if (var10 != 132)
                     {
                         break;
                     }
@@ -168,7 +168,7 @@ public class KirModuleTripwireTransmutation extends KirModule
         {
             int var5 = par1World.getBlockMetadata(par2, par3, par4);
             boolean var6 = (var5 & 1) == 1;
-            List var8 = par1World.getEntitiesWithinAABBExcludingEntity((Entity)null, AxisAlignedBB.getAABBPool().addOrModifyAABBInPool((double)par2 + this.minX, (double)par3 + this.minY, (double)par4 + this.minZ, (double)par2 + this.maxX, (double)par3 + this.maxY, (double)par4 + this.maxZ));
+            List var8 = par1World.getEntitiesWithinAABBExcludingEntity((Entity)null, KirCompat.aabb((double)par2 + this.minX, (double)par3 + this.minY, (double)par4 + this.minZ, (double)par2 + this.maxX, (double)par3 + this.maxY, (double)par4 + this.maxZ));
             boolean var7 = !var8.isEmpty();
 
             if (var7 && !var6)
@@ -183,13 +183,13 @@ public class KirModuleTripwireTransmutation extends KirModule
 
             if (var7 != var6)
             {
-                par1World.setBlockMetadataWithNotify(par2, par3, par4, var5);
+                KirExtrasCompat.setBlockMetadataWithNotify(par1World, par2, par3, par4, var5);
                 this.notifyHooks(par1World, par2, par3, par4, var5);
             }
 
             if (var7)
             {
-                par1World.scheduleBlockUpdate(par2, par3, par4, this.blockID, this.tickRate());
+                par1World.scheduleBlockUpdate(par2, par3, par4, KirCompat.blockId(this), KirExtrasCompat.tickRate(this, par1World));
             }
         }
     }

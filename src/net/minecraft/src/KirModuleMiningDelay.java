@@ -14,7 +14,7 @@ public class KirModuleMiningDelay extends KirModule
     private static final String[] VALUES = new String[] {"Default", "2 ticks", "1 tick", "0 ticks"};
     private static final int[] DELAYS = new int[] {5, 2, 1, 0};
 
-    private static final Field fieldBlockHitDelay = KirUtil.findField(PlayerControllerMP.class, "blockHitDelay", "i");
+    private static final Field fieldBlockHitDelay = KirExtrasUtil.findField(PlayerControllerMP.class, "blockHitDelay");
 
     public KirModuleMiningDelay()
     {

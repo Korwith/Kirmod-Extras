@@ -17,7 +17,7 @@ import java.util.Map;
  * Both run on the server thread; the map is synchronized anyway because saves are handed to the file
  * IO thread right after.
  */
-public class KirCatchUpChunkLoader extends AnvilChunkLoader
+public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 {
     /** Chunk key (ChunkCoordIntPair.chunkXZ2Int) to the world time it was last saved at, for chunks that still have to catch up. */
     final Map pending = new HashMap();
@@ -50,7 +50,7 @@ public class KirCatchUpChunkLoader extends AnvilChunkLoader
         return var5;
     }
 
-    protected void func_75824_a(ChunkCoordIntPair par1ChunkCoordIntPair, NBTTagCompound par2NBTTagCompound)
+    protected void beforeSave(ChunkCoordIntPair par1ChunkCoordIntPair, NBTTagCompound par2NBTTagCompound)
     {
         if (this.recording)
         {
@@ -66,8 +66,6 @@ public class KirCatchUpChunkLoader extends AnvilChunkLoader
                 par2NBTTagCompound.getCompoundTag("Level").setLong("LastUpdate", var3.longValue());
             }
         }
-
-        super.func_75824_a(par1ChunkCoordIntPair, par2NBTTagCompound);
     }
 
     void note(int chunkX, int chunkZ, long lastUpdate)

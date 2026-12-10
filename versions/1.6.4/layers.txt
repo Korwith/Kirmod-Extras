@@ -1,0 +1,3 @@
+# Shared folders laid over src/ before this version's own (see ci/layout.py).
+# KirBlockFlowing, Lava Decay's and Infinite Water's copy of vanilla's flowing liquid, as of this version.
+layers/liquids-1.5

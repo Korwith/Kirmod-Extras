@@ -67,8 +67,8 @@ public class KirModuleSignEditing extends KirModule
 
     static boolean isSign(World world, int x, int y, int z)
     {
-        int var4 = world.getBlockId(x, y, z);
-        return var4 == Block.signPost.blockID || var4 == Block.signWall.blockID;
+        int var4 = KirCompat.blockIdAt(world, x, y, z);
+        return var4 == 63 || var4 == 68;
     }
 
     /** Opens the sign screen for a sign that was right-clicked; true if it did (nothing is then sent). */
@@ -79,9 +79,9 @@ public class KirModuleSignEditing extends KirModule
             return false;
         }
 
-        TileEntity var9 = world.getBlockTileEntity(x, y, z);
+        TileEntity var9 = KirCompat.tileEntityAt(world, x, y, z);
 
-        if (!(var9 instanceof TileEntitySign) || !player.canPlayerEdit(x, y, z))
+        if (!(var9 instanceof TileEntitySign) || !KirExtrasCompat.canPlayerEdit(player, x, y, z))
         {
             return false;
         }
@@ -114,23 +114,23 @@ public class KirModuleSignEditing extends KirModule
                     return null;
                 }
 
-                TileEntity var3 = var2.getBlockTileEntity(x, y, z);
+                TileEntity var3 = KirCompat.tileEntityAt(var2, x, y, z);
 
                 if (!(var3 instanceof TileEntitySign))
                 {
                     return null;
                 }
 
-                if (!host.canPlayerEdit(x, y, z) || host.getDistanceSq((double)x + 0.5D, (double)y + 0.5D, (double)z + 0.5D) > MAX_DISTANCE_SQ)
+                if (!KirExtrasCompat.canPlayerEdit(host, x, y, z) || host.getDistanceSq((double)x + 0.5D, (double)y + 0.5D, (double)z + 0.5D) > MAX_DISTANCE_SQ)
                 {
-                    var2.markBlockNeedsUpdate(x, y, z);
+                    KirCompat.markBlockForUpdate(var2, x, y, z);
                     return "§cSign Editing: that sign is too far away to edit.";
                 }
 
                 TileEntitySign var4 = (TileEntitySign)var3;
-                System.arraycopy(var5, 0, var4.signText, 0, 4);
+                System.arraycopy(var5, 0, KirExtrasCompat.signText(var4), 0, 4);
                 var4.onInventoryChanged();
-                var2.markBlockNeedsUpdate(x, y, z);
+                KirCompat.markBlockForUpdate(var2, x, y, z);
                 return null;
             }
         });
@@ -150,7 +150,7 @@ public class KirModuleSignEditing extends KirModule
         {
             char var3 = line.charAt(var2);
 
-            if (ChatAllowedCharacters.allowedCharacters.indexOf(var3) >= 0)
+            if (KirExtrasCompat.isAllowedChar(var3))
             {
                 var1.append(var3);
             }

@@ -7,7 +7,7 @@ import java.util.Random;
  * Fishing Loot (from Fishing++): "Treasure" makes fishing catch more than raw fish, and bites come a
  * bit sooner.
  *
- * Item.fishingRod is swapped for a KirFishingRod (the same way Kirmod swaps blocks), which casts a
+ * KirCompat.item(346) is swapped for a KirFishingRod (the same way Kirmod swaps blocks), which casts a
  * KirFishHook while Treasure is chosen. The hook picks its catch from Fishing++'s weighted table and
  * gets an extra chance to bite every tick, so a bite takes 400 ticks on average instead of vanilla's 500
  * (240 instead of 300 in the rain). Fishing++ replaced EntityFishHook itself.
@@ -18,8 +18,8 @@ public class KirModuleFishing extends KirModule
 {
     private static final String[] VALUES = new String[] {"Vanilla", "Treasure"};
 
-    private static final Field fieldTicksCatchable = KirUtil.findField(EntityFishHook.class, "ticksCatchable", "an");
-    private static final Field fieldInGround = KirUtil.findField(EntityFishHook.class, "inGround", "h");
+    private static final Field fieldTicksCatchable = KirExtrasUtil.findField(EntityFishHook.class, "ticksCatchable");
+    private static final Field fieldInGround = KirExtrasUtil.findField(EntityFishHook.class, "inGround");
 
     /** Fishing++'s loot table: item, damage, least and most of it, weight, worn (random damage). */
     private static Object[][] loot;
@@ -60,24 +60,24 @@ public class KirModuleFishing extends KirModule
     public void install()
     {
         loot = new Object[][] {
-            {Item.fishRaw, 0, 1, 1, 60, false},
-            {Item.book, 0, 1, 1, 3, false},
-            {Block.cactus, 0, 1, 2, 2, false},
-            {Item.reed, 0, 1, 3, 3, false},
-            {Item.leather, 0, 1, 2, 3, false},
-            {Item.saddle, 0, 1, 1, 2, false},
-            {Item.bow, 0, 1, 1, 2, true},
-            {Item.fishingRod, 0, 1, 1, 2, true},
-            {Block.waterlily, 0, 1, 1, 3, false},
-            {Item.bootsLeather, 0, 1, 1, 3, true},
-            {Item.stick, 0, 1, 2, 3, false},
-            {Item.silk, 0, 1, 2, 3, false},
-            {Item.bone, 0, 1, 2, 3, false},
-            {Item.bowlEmpty, 0, 1, 1, 2, false},
-            {Item.glassBottle, 0, 1, 1, 2, false},
-            {Item.rottenFlesh, 0, 1, 2, 3, false},
-            {Block.tripWireSource, 0, 1, 1, 2, false},
-            {Item.dyePowder, 0, 1, 3, 2, false}
+            {KirCompat.item(349), 0, 1, 1, 60, false},
+            {KirCompat.item(340), 0, 1, 1, 3, false},
+            {KirCompat.block(81), 0, 1, 2, 2, false},
+            {KirCompat.item(338), 0, 1, 3, 3, false},
+            {KirCompat.item(334), 0, 1, 2, 3, false},
+            {KirCompat.item(329), 0, 1, 1, 2, false},
+            {KirCompat.item(261), 0, 1, 1, 2, true},
+            {KirCompat.item(346), 0, 1, 1, 2, true},
+            {KirCompat.block(111), 0, 1, 1, 3, false},
+            {KirCompat.item(301), 0, 1, 1, 3, true},
+            {KirCompat.item(280), 0, 1, 2, 3, false},
+            {KirCompat.item(287), 0, 1, 2, 3, false},
+            {KirCompat.item(352), 0, 1, 2, 3, false},
+            {KirCompat.item(281), 0, 1, 1, 2, false},
+            {KirCompat.item(374), 0, 1, 1, 2, false},
+            {KirCompat.item(367), 0, 1, 2, 3, false},
+            {KirCompat.block(131), 0, 1, 1, 2, false},
+            {KirCompat.item(351), 0, 1, 3, 2, false}
         };
         totalWeight = 0;
 
@@ -86,15 +86,15 @@ public class KirModuleFishing extends KirModule
             totalWeight += ((Integer)loot[var1][4]).intValue();
         }
 
-        Item var4 = Item.fishingRod;
+        Item var4 = KirCompat.item(346);
 
         try
         {
-            this.installed = KirUtil.replaceItem(var4, new KirFishingRod(KirUtil.constructItemSlot(var4.shiftedIndex - 256)), "fishingRod", "aR");
+            this.installed = KirUtil.replaceItem(var4, new KirFishingRod(KirUtil.constructItemSlot(KirCompat.itemID(var4) - 256)));
         }
         catch (IllegalAccessException var3)
         {
-            Item.itemsList[var4.shiftedIndex] = var4;
+            KirCompat.putItem(var4, var4);
             KirUtil.log("Could not replace the fishing rod", var3);
         }
     }
@@ -115,7 +115,7 @@ public class KirModuleFishing extends KirModule
                 int var5 = ((Integer)var3[2]).intValue();
                 int var6 = ((Integer)var3[3]).intValue();
                 int var7 = var5 + (var6 > var5 ? rand.nextInt(var6 - var5 + 1) : 0);
-                ItemStack var8 = var4 instanceof Block ? new ItemStack((Block)var4, var7, ((Integer)var3[1]).intValue()) : new ItemStack((Item)var4, var7, ((Integer)var3[1]).intValue());
+                ItemStack var8 = KirCompat.stack(var4 instanceof Block ? KirCompat.blockId((Block)var4) : KirCompat.itemID((Item)var4), var7, ((Integer)var3[1]).intValue());
 
                 if (((Boolean)var3[5]).booleanValue() && var8.isItemStackDamageable())
                 {
@@ -127,7 +127,7 @@ public class KirModuleFishing extends KirModule
             }
         }
 
-        return new ItemStack(Item.fishRaw);
+        return KirCompat.stack(349, 1, 0);
     }
 
     /** The fishing rod; casts a KirFishHook while Fishing Loot is Treasure. */
@@ -147,7 +147,7 @@ public class KirModuleFishing extends KirModule
 
             par2World.playSoundAtEntity(par3EntityPlayer, "random.bow", 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
 
-            if (!par2World.isRemote)
+            if (!KirCompat.isRemote(par2World))
             {
                 par2World.spawnEntityInWorld(new KirFishHook(par2World, par3EntityPlayer));
             }
@@ -172,7 +172,7 @@ public class KirModuleFishing extends KirModule
         {
             super.onUpdate();
 
-            if (this.worldObj.isRemote || this.isDead || this.bobber != null || KirUtil.getInt(fieldTicksCatchable, this, 1) > 0 || isInGround(this))
+            if (KirCompat.isRemote(this.worldObj) || this.isDead || this.bobber != null || KirUtil.getInt(fieldTicksCatchable, this, 1) > 0 || isInGround(this))
             {
                 return;
             }
@@ -196,7 +196,7 @@ public class KirModuleFishing extends KirModule
 
         public int catchFish()
         {
-            if (this.worldObj.isRemote || this.bobber != null || KirUtil.getInt(fieldTicksCatchable, this, 0) <= 0 || this.angler == null)
+            if (KirCompat.isRemote(this.worldObj) || this.bobber != null || KirUtil.getInt(fieldTicksCatchable, this, 0) <= 0 || this.angler == null)
             {
                 return super.catchFish();
             }

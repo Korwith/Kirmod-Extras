@@ -11,7 +11,7 @@ import java.util.Map;
  * color, switched on and off at runtime.
  *
  * The IRecipe objects are made once and added to or removed from CraftingManager.getRecipeList(); the
- * furnace recipes are put into or taken out of FurnaceRecipes' map. Both are shared with the integrated
+ * furnace recipes are put into or taken out of FurnaceRecipes' map (KirExtrasCompat.addSmelting). Both are shared with the integrated
  * server, so this works in singleplayer and on a LAN world you host; a remote server only crafts its own
  * recipes.
  */
@@ -73,7 +73,6 @@ public class KirModuleExtraRecipes extends KirModule
         }
 
         List var2 = CraftingManager.getInstance().getRecipeList();
-        Map var3 = FurnaceRecipes.smelting().getSmeltingList();
 
         if (var1)
         {
@@ -83,123 +82,130 @@ public class KirModuleExtraRecipes extends KirModule
             while (var4.hasNext())
             {
                 Map.Entry var5 = (Map.Entry)var4.next();
+                int var6 = ((Integer)var5.getKey()).intValue();
 
                 // Never replace a furnace recipe another mod (or a later vanilla) already has.
-                if (!var3.containsKey(var5.getKey()))
+                if (!KirExtrasCompat.hasSmelting(var6))
                 {
-                    var3.put(var5.getKey(), var5.getValue());
+                    KirExtrasCompat.addSmelting(var6, (ItemStack)var5.getValue());
                 }
             }
         }
         else
         {
             var2.removeAll(this.recipes);
-            Iterator var6 = this.smelting.entrySet().iterator();
+            Iterator var7 = this.smelting.entrySet().iterator();
 
-            while (var6.hasNext())
+            while (var7.hasNext())
             {
-                Map.Entry var7 = (Map.Entry)var6.next();
-
-                if (var3.get(var7.getKey()) == var7.getValue())
-                {
-                    var3.remove(var7.getKey());
-                }
+                Map.Entry var8 = (Map.Entry)var7.next();
+                KirExtrasCompat.removeSmelting(((Integer)var8.getKey()).intValue(), (ItemStack)var8.getValue());
             }
         }
 
         this.added = var1;
     }
 
+    // Vanilla's blocks and items, by id: their fields are renamed from version to version (and objects from 1.7).
+    private static final int GRASS = 2, DIRT = 3, COBBLESTONE = 4, PLANKS = 5, SANDSTONE = 24, STICKY_PISTON = 29,
+        PISTON = 33, WOOL = 35, DOUBLE_STONE_SLAB = 43, STONE_SLAB = 44, BRICKS = 45, NETHERRACK = 87, STONE_BRICKS = 98,
+        VINE = 106, NETHER_BRICKS = 112, WOODEN_SLAB = 126;
+    private static final int STRING = 287, GUNPOWDER = 289, SEEDS = 295, REDSTONE = 331, SUGAR_CANE = 338, PAPER = 339,
+        GLOWSTONE_DUST = 348, DYE = 351, SUGAR = 353, GHAST_TEAR = 370, NETHER_WART = 372, POTION = 373, SPIDER_EYE = 375,
+        BLAZE_POWDER = 377, MAGMA_CREAM = 378, GLISTERING_MELON = 382;
+
+    private static ItemStack stack(int id, int count, int damage)
+    {
+        return KirCompat.stack(id, count, damage);
+    }
+
     private void makeRecipes()
     {
         // PaperMaster: a full grid of sugar canes gives 9 paper (vanilla's row of 3 gives 3).
-        this.shaped(new ItemStack(Item.paper, 9), "###", "###", "###", '#', Item.reed);
+        this.shaped(stack(PAPER, 9, 0), "###", "###", "###", '#', SUGAR_CANE);
 
         // MoreCraftables.
-        this.shaped(new ItemStack(Block.grass, 1), "S", "D", 'S', Item.seeds, 'D', Block.dirt);
-        this.shaped(new ItemStack(Block.pistonBase, 1), "W", "P", 'W', Block.planks, 'P', Block.pistonStickyBase);
-        this.shapeless(new ItemStack(Block.stoneBrick, 1, 1), new ItemStack(Block.stoneBrick, 1, 0), Block.vine);
-        this.shaped(new ItemStack(Block.netherBrick, 1), "NN", "NN", 'N', Block.netherrack);
-        this.smelting.put(Integer.valueOf(Block.stoneBrick.blockID), new ItemStack(Block.stoneBrick, 1, 2));
-        this.smelting.put(Integer.valueOf(Block.stoneDoubleSlab.blockID), new ItemStack(Block.stoneDoubleSlab, 1, 6));
+        this.shaped(stack(GRASS, 1, 0), "S", "D", 'S', SEEDS, 'D', DIRT);
+        this.shaped(stack(PISTON, 1, 0), "W", "P", 'W', PLANKS, 'P', STICKY_PISTON);
+        this.shapeless(stack(STONE_BRICKS, 1, 1), stack(STONE_BRICKS, 1, 0), VINE);
+        this.shaped(stack(NETHER_BRICKS, 1, 0), "NN", "NN", 'N', NETHERRACK);
+        this.smelting.put(Integer.valueOf(STONE_BRICKS), stack(STONE_BRICKS, 1, 2));
+        this.smelting.put(Integer.valueOf(DOUBLE_STONE_SLAB), stack(DOUBLE_STONE_SLAB, 1, 6));
         int[] var1 = new int[] {0, 1, 3, 4, 5, 6};
 
         for (int var2 = 0; var2 < var1.length; ++var2)
         {
-            this.shaped(new ItemStack(Block.stoneSingleSlab, 2, 2), "W", "S", 'W', new ItemStack(Block.woodSingleSlab, 1, 0), 'S', new ItemStack(Block.stoneSingleSlab, 1, var1[var2]));
+            this.shaped(stack(STONE_SLAB, 2, 2), "W", "S", 'W', stack(WOODEN_SLAB, 1, 0), 'S', stack(STONE_SLAB, 1, var1[var2]));
         }
 
-        this.shaped(new ItemStack(Block.stoneDoubleSlab, 1, 2), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 2));
-        this.shaped(new ItemStack(Block.stoneDoubleSlab, 1, 6), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 6));
-        this.shaped(new ItemStack(Block.stoneDoubleSlab, 1, 0), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 0));
-        this.shaped(new ItemStack(Block.sandStone, 1, 0), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 1));
-        this.shaped(new ItemStack(Block.cobblestone, 1), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 3));
-        this.shaped(new ItemStack(Block.brick, 1), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 4));
-        this.shaped(new ItemStack(Block.stoneBrick, 1, 0), "S", "S", 'S', new ItemStack(Block.stoneSingleSlab, 1, 5));
-        this.shapeless(new ItemStack(Block.stoneSingleSlab, 2, 6), new ItemStack(Block.stoneDoubleSlab, 1, 6));
+        this.shaped(stack(DOUBLE_STONE_SLAB, 1, 2), "S", "S", 'S', stack(STONE_SLAB, 1, 2));
+        this.shaped(stack(DOUBLE_STONE_SLAB, 1, 6), "S", "S", 'S', stack(STONE_SLAB, 1, 6));
+        this.shaped(stack(DOUBLE_STONE_SLAB, 1, 0), "S", "S", 'S', stack(STONE_SLAB, 1, 0));
+        this.shaped(stack(SANDSTONE, 1, 0), "S", "S", 'S', stack(STONE_SLAB, 1, 1));
+        this.shaped(stack(COBBLESTONE, 1, 0), "S", "S", 'S', stack(STONE_SLAB, 1, 3));
+        this.shaped(stack(BRICKS, 1, 0), "S", "S", 'S', stack(STONE_SLAB, 1, 4));
+        this.shaped(stack(STONE_BRICKS, 1, 0), "S", "S", 'S', stack(STONE_SLAB, 1, 5));
+        this.shapeless(stack(STONE_SLAB, 2, 6), stack(DOUBLE_STONE_SLAB, 1, 6));
 
         for (int var3 = 0; var3 < 4; ++var3)
         {
-            this.shaped(new ItemStack(Block.planks, 1, var3), "W", "W", 'W', new ItemStack(Block.woodSingleSlab, 1, var3));
+            this.shaped(stack(PLANKS, 1, var3), "W", "W", 'W', stack(WOODEN_SLAB, 1, var3));
         }
 
         // Wool, in every color: MoreCraftables only did white wool to string and wool + bone meal.
-        ItemStack var4 = new ItemStack(Block.cloth, 1, -1);
-        this.shapeless(new ItemStack(Item.silk, 4), var4);
+        ItemStack var4 = stack(WOOL, 1, KirExtrasCompat.ANY_DAMAGE);
+        this.shapeless(stack(STRING, 4, 0), var4);
 
         for (int var5 = 0; var5 < 16; ++var5)
         {
             // Dye damage d gives wool damage 15 - d; bone meal (15) gives white (0), like vanilla's dyeing
             // of white wool, which this extends to wool of any color.
-            this.shapeless(new ItemStack(Block.cloth, 1, BlockCloth.getDyeFromBlock(var5)), var4, new ItemStack(Item.dyePowder, 1, var5));
+            this.shapeless(stack(WOOL, 1, 15 - var5), var4, stack(DYE, 1, var5));
         }
 
         // PotionMaster: brewing in the crafting grid.
-        ItemStack var6 = new ItemStack(Item.potion, 1, 0);
-        ItemStack var7 = new ItemStack(Item.potion, 1, 16);
-        ItemStack var8 = new ItemStack(Item.potion, 1, 32);
-        ItemStack var9 = new ItemStack(Item.potion, 1, 64);
-        ItemStack var10 = new ItemStack(Item.potion, 1, 8195);
-        ItemStack var11 = new ItemStack(Item.potion, 1, 8193);
-        ItemStack var12 = new ItemStack(Item.potion, 1, 8194);
-        ItemStack var13 = new ItemStack(Item.potion, 1, 8201);
-        ItemStack var14 = new ItemStack(Item.potion, 1, 8199);
-        ItemStack var15 = new ItemStack(Item.potion, 1, 8196);
-        this.shapeless(var7, var6, Item.netherStalkSeeds);
-        this.shapeless(var8, var6, Item.lightStoneDust);
-        this.shapeless(var9, var6, Item.spiderEye);
-        this.shapeless(var9, var6, Item.speckledMelon);
-        this.shapeless(var9, var6, Item.blazePowder);
-        this.shapeless(var9, var6, Item.redstone);
-        this.shapeless(var9, var6, Item.sugar);
-        this.shapeless(var10, var7, Item.magmaCream);
-        this.shapeless(var11, var7, Item.speckledMelon);
-        this.shapeless(var12, var7, Item.ghastTear);
-        this.shapeless(var13, var7, Item.blazePowder);
-        this.shapeless(var14, var7, Item.sugar);
-        this.shapeless(var15, var7, Item.spiderEye);
-        this.shapeless(new ItemStack(Item.potion, 1, 16387), var10, Item.gunpowder);
-        this.shapeless(new ItemStack(Item.potion, 1, 16385), var11, Item.gunpowder);
-        this.shapeless(new ItemStack(Item.potion, 1, 16386), var12, Item.gunpowder);
-        this.shapeless(new ItemStack(Item.potion, 1, 16393), var13, Item.gunpowder);
-        this.shapeless(new ItemStack(Item.potion, 1, 16391), var14, Item.gunpowder);
-        this.shapeless(new ItemStack(Item.potion, 1, 16388), var15, Item.gunpowder);
+        ItemStack var6 = stack(POTION, 1, 0);
+        ItemStack var7 = stack(POTION, 1, 16);
+        ItemStack var8 = stack(POTION, 1, 32);
+        ItemStack var9 = stack(POTION, 1, 64);
+        ItemStack var10 = stack(POTION, 1, 8195);
+        ItemStack var11 = stack(POTION, 1, 8193);
+        ItemStack var12 = stack(POTION, 1, 8194);
+        ItemStack var13 = stack(POTION, 1, 8201);
+        ItemStack var14 = stack(POTION, 1, 8199);
+        ItemStack var15 = stack(POTION, 1, 8196);
+        this.shapeless(var7, var6, NETHER_WART);
+        this.shapeless(var8, var6, GLOWSTONE_DUST);
+        this.shapeless(var9, var6, SPIDER_EYE);
+        this.shapeless(var9, var6, GLISTERING_MELON);
+        this.shapeless(var9, var6, BLAZE_POWDER);
+        this.shapeless(var9, var6, REDSTONE);
+        this.shapeless(var9, var6, SUGAR);
+        this.shapeless(var10, var7, MAGMA_CREAM);
+        this.shapeless(var11, var7, GLISTERING_MELON);
+        this.shapeless(var12, var7, GHAST_TEAR);
+        this.shapeless(var13, var7, BLAZE_POWDER);
+        this.shapeless(var14, var7, SUGAR);
+        this.shapeless(var15, var7, SPIDER_EYE);
+        this.shapeless(stack(POTION, 1, 16387), var10, GUNPOWDER);
+        this.shapeless(stack(POTION, 1, 16385), var11, GUNPOWDER);
+        this.shapeless(stack(POTION, 1, 16386), var12, GUNPOWDER);
+        this.shapeless(stack(POTION, 1, 16393), var13, GUNPOWDER);
+        this.shapeless(stack(POTION, 1, 16391), var14, GUNPOWDER);
+        this.shapeless(stack(POTION, 1, 16388), var15, GUNPOWDER);
     }
 
-    /** An ingredient the way CraftingManager reads one: a Block means any damage value. */
+    /** An ingredient the way CraftingManager reads one: an ID; a block's (below 256) in a shaped recipe means any damage. */
     private static ItemStack ingredient(Object o, boolean shaped)
     {
         if (o instanceof ItemStack)
         {
             return ((ItemStack)o).copy();
         }
-        else if (o instanceof Item)
+        else if (o instanceof Integer)
         {
-            return new ItemStack((Item)o);
-        }
-        else if (o instanceof Block)
-        {
-            return shaped ? new ItemStack((Block)o, 1, -1) : new ItemStack((Block)o);
+            int var2 = ((Integer)o).intValue();
+            return stack(var2, 1, shaped && var2 < 256 ? KirExtrasCompat.ANY_DAMAGE : 0);
         }
 
         throw new IllegalArgumentException("Not an ingredient: " + o);

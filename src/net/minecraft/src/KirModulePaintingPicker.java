@@ -83,14 +83,14 @@ public class KirModulePaintingPicker extends KirModule
      */
     public boolean onRightClickBlock(Minecraft mc, EntityPlayer player, World world, ItemStack stack, int x, int y, int z, int side)
     {
-        if (this.getValue() != 1 || stack == null || stack.itemID != Item.painting.shiftedIndex || !KirInteraction.serverHandlesSneakPlace(mc))
+        if (this.getValue() != 1 || stack == null || KirCompat.itemId(stack) != 321 || !KirInteraction.serverHandlesSneakPlace(mc))
         {
             return false;
         }
 
         int var9 = getDirection(side);
 
-        if (var9 < 0 || !player.canPlayerEdit(x, y, z) || !player.isSneaking() && opensSomething(world, x, y, z))
+        if (var9 < 0 || !KirExtrasCompat.canPlayerEdit(player, x, y, z) || !player.isSneaking() && opensSomething(world, x, y, z))
         {
             return false;
         }
@@ -118,7 +118,7 @@ public class KirModulePaintingPicker extends KirModule
     /** Whether right-clicking the block would activate it (open a chest, push a button...) in vanilla. */
     private static boolean opensSomething(World world, int x, int y, int z)
     {
-        Block var4 = Block.blocksList[world.getBlockId(x, y, z)];
+        Block var4 = KirCompat.block(KirCompat.blockIdAt(world, x, y, z));
 
         if (var4 == null)
         {
@@ -197,7 +197,7 @@ public class KirModulePaintingPicker extends KirModule
             {
                 ItemStack var2 = player.inventory.getCurrentItem();
 
-                if (var2 == null || var2.itemID != Item.painting.shiftedIndex || !player.canPlayerEdit(x, y, z))
+                if (var2 == null || KirCompat.itemId(var2) != 321 || !KirExtrasCompat.canPlayerEdit(player, x, y, z))
                 {
                     return null;
                 }

@@ -26,7 +26,7 @@ public class GuiKirEditSign extends GuiEditSign
         super(sign);
         this.sign = sign;
         this.placed = placed;
-        this.wasEditable = sign.isEditable();
+        this.wasEditable = KirExtrasCompat.isSignEditable(sign);
     }
 
     public void initGui()
@@ -38,7 +38,7 @@ public class GuiKirEditSign extends GuiEditSign
         if (mod_KirmodExtras.SIGN_ITEMS.hasSignChoices(this.mc))
         {
             this.displayButton = new GuiButton(1, this.width / 2 - 100, this.height / 4 + 144, "");
-            this.controlList.add(this.displayButton);
+            KirCompat.buttons(this).add(this.displayButton);
             this.updateDisplayButton();
         }
     }
@@ -108,7 +108,7 @@ public class GuiKirEditSign extends GuiEditSign
         }
 
         Keyboard.enableRepeatEvents(false);
-        this.sign.setEditable(this.wasEditable);
-        KirModuleSignEditing.save(this.mc.thePlayer != null ? this.mc.thePlayer.dimension : 0, this.sign.xCoord, this.sign.yCoord, this.sign.zCoord, this.sign.signText);
+        KirExtrasCompat.setSignEditable(this.sign, this.wasEditable);
+        KirModuleSignEditing.save(this.mc.thePlayer != null ? this.mc.thePlayer.dimension : 0, KirCompat.tileX(this.sign), KirCompat.tileY(this.sign), KirCompat.tileZ(this.sign), KirExtrasCompat.signText(this.sign));
     }
 }

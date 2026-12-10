@@ -1,0 +1,27 @@
+package net.minecraft.src;
+
+/**
+ * BlockLog (Minecraft 1.4.7 copy) for KirModuleVerticalLogs.KirBlockLog: vanilla's onBlockPlacedBy, whose arguments
+ * change between versions, asks onPlaced first and is vanilla's only where that returns false.
+ */
+public class KirBlockLogBase extends BlockLog
+{
+    public KirBlockLogBase(int id)
+    {
+        super(id);
+    }
+
+    public void onBlockPlacedBy(World par1World, int par2, int par3, int par4, EntityLiving par5EntityLiving)
+    {
+        if (!this.onPlaced(par1World, par2, par3, par4, par5EntityLiving))
+        {
+            super.onBlockPlacedBy(par1World, par2, par3, par4, par5EntityLiving);
+        }
+    }
+
+    /** A log was placed by entity at x, y, z; true if this placed it, false for vanilla's placement. */
+    protected boolean onPlaced(World world, int x, int y, int z, Entity entity)
+    {
+        return false;
+    }
+}

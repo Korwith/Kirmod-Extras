@@ -32,8 +32,8 @@ public class KirModuleMobGriefing extends KirModule
     /** A creeper explodes when timeSinceIgnited reaches this. */
     private static final int FUSE = 30;
 
-    private static final Field fieldTimeSinceIgnited = KirUtil.findField(EntityCreeper.class, "timeSinceIgnited", "d");
-    private static final Field fieldCarriable = KirUtil.findField(EntityEnderman.class, "carriableBlocks", "d");
+    private static final Field fieldTimeSinceIgnited = KirExtrasUtil.findField(EntityCreeper.class, "timeSinceIgnited");
+    private static final Field fieldCarriable = KirExtrasUtil.findField(EntityEnderman.class, "carriableBlocks");
 
     private boolean[] carriable;
     private boolean[] vanillaCarriable;
@@ -119,7 +119,7 @@ public class KirModuleMobGriefing extends KirModule
             }
             else if (this.getValue() == HARMLESS)
             {
-                var2 = var2 && (var1 == Block.plantYellow.blockID || var1 == Block.plantRed.blockID);
+                var2 = var2 && (var1 == 37 || var1 == 38);
             }
 
             this.carriable[var1] = var2;
@@ -162,7 +162,7 @@ public class KirModuleMobGriefing extends KirModule
                     var7.attackCounter = -42;
                 }
             }
-            else if (var6.getClass() == EntityFireball.class && var2 == OFF)
+            else if (var6.getClass() == KirFireballBase.class.getSuperclass() && var2 == OFF)
             {
                 if (var4 == null)
                 {
@@ -179,7 +179,7 @@ public class KirModuleMobGriefing extends KirModule
 
             while (var8.hasNext())
             {
-                swapFireball(world, (EntityFireball)var8.next());
+                swapFireball(world, (Entity)var8.next());
             }
         }
     }
@@ -205,14 +205,14 @@ public class KirModuleMobGriefing extends KirModule
     }
 
     /** Replaces a ghast's fireball with a KirFireball, which flies the same but breaks no blocks. */
-    private static void swapFireball(World world, EntityFireball fireball)
+    private static void swapFireball(World world, Entity fireball)
     {
         try
         {
             KirFireball var2 = new KirFireball(world);
-            int var3 = var2.entityId;
+            int var3 = KirCompat.entityId(var2);
             KirUtil.copyFields(fireball, var2);
-            var2.entityId = var3;
+            KirCompat.setEntityId(var2, var3);
             var2.isDead = false;
             fireball.setDead();
             world.spawnEntityInWorld(var2);
@@ -232,7 +232,7 @@ public class KirModuleMobGriefing extends KirModule
         Explosion var9 = new Explosion(world, exploder, x, y, z, size);
         var9.isFlaming = flaming;
         var9.doExplosionA();
-        var9.field_77281_g.clear();
+        KirExtrasCompat.explosionBlocks(var9).clear();
         var9.doExplosionB(false);
         Iterator var10 = world.playerEntities.iterator();
 
@@ -242,13 +242,13 @@ public class KirModuleMobGriefing extends KirModule
 
             if (var11 instanceof EntityPlayerMP && var11.getDistanceSq(x, y, z) < 4096.0D)
             {
-                ((EntityPlayerMP)var11).serverForThisPlayer.sendPacketToPlayer(new Packet60Explosion(x, y, z, size, var9.field_77281_g, (Vec3)var9.func_77277_b().get(var11)));
+                KirExtrasCompat.sendExplosion((EntityPlayerMP)var11, x, y, z, size, KirExtrasCompat.explosionBlocks(var9), (Vec3)KirExtrasCompat.explosionKnockback(var9).get(var11));
             }
         }
     }
 
     /** A ghast fireball whose explosion breaks no blocks (Mob Griefing: Off). */
-    public static class KirFireball extends EntityFireball
+    public static class KirFireball extends KirFireballBase
     {
         public KirFireball(World par1World)
         {
@@ -257,7 +257,7 @@ public class KirModuleMobGriefing extends KirModule
 
         protected void onImpact(MovingObjectPosition par1MovingObjectPosition)
         {
-            if (!this.worldObj.isRemote && this.worldObj instanceof WorldServer && mod_KirmodExtras.MOB_GRIEFING.getValue() == OFF)
+            if (!KirCompat.isRemote(this.worldObj) && this.worldObj instanceof WorldServer && mod_KirmodExtras.MOB_GRIEFING.getValue() == OFF)
             {
                 if (par1MovingObjectPosition.entityHit != null)
                 {

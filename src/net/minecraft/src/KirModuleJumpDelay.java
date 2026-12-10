@@ -11,7 +11,7 @@ public class KirModuleJumpDelay extends KirModule
 {
     private static final String[] VALUES = new String[] {"Default", "Off"};
 
-    private static final Field fieldJumpTicks = KirUtil.findField(EntityLiving.class, "jumpTicks", "bE");
+    private static final Field fieldJumpTicks = KirExtrasCompat.jumpTicksField();
 
     public KirModuleJumpDelay()
     {

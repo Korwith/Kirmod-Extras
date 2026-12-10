@@ -22,7 +22,7 @@ import org.lwjgl.util.vector.Matrix4f;
  * Sign Item Display: "On" makes a sign whose whole text is an item's name ("Coal", or "Redstone" / "Torch"
  * over two lines) show that item's picture in its middle, as it looks in the inventory, instead of the text.
  *
- * Signs are drawn by KirSignRenderer, put in TileEntityRenderer's map in place of vanilla's sign renderer.
+ * Signs are drawn by KirSignRenderer, put in the tile entity renderers' map (KirExtrasCompat.tileEntityRenderers) in place of vanilla's sign renderer.
  * Each sign can be set back to showing its text with the "Display: Item / Text" button of the sign screen
  * (GuiKirEditSign: opened by Sign Editing, and swapped in for vanilla's screen after placing a sign). Those
  * choices are saved with the host player into level.dat (tag KirmodSignText, through onSaveHostPlayer), so
@@ -33,8 +33,7 @@ public class KirModuleSignItems extends KirModule
     private static final String[] VALUES = new String[] {"Off", "On"};
     private static final String TAG = "KirmodSignText";
 
-    private static final Field fieldSpecialRenderers = KirUtil.findField(TileEntityRenderer.class, "specialRendererMap", "m");
-
+    
     /** GuiEditSign.entitySign, found by its type. */
     private static Field fieldEditSign;
 
@@ -103,7 +102,9 @@ public class KirModuleSignItems extends KirModule
 
     public void install()
     {
-        if (fieldSpecialRenderers == null)
+        Map var1 = KirExtrasCompat.tileEntityRenderers();
+
+        if (var1 == null)
         {
             KirUtil.log("Sign Item Display is unavailable (tile entity renderers not found)", (Throwable)null);
             return;
@@ -111,9 +112,8 @@ public class KirModuleSignItems extends KirModule
 
         try
         {
-            Map var1 = (Map)fieldSpecialRenderers.get(TileEntityRenderer.instance);
             KirSignRenderer var2 = new KirSignRenderer();
-            var2.setTileEntityRenderer(TileEntityRenderer.instance);
+            KirExtrasCompat.attachRenderer(var2);
             var1.put(TileEntitySign.class, var2);
             this.available = true;
         }
@@ -170,7 +170,7 @@ public class KirModuleSignItems extends KirModule
                     // Not displayGuiScreen: closing vanilla's screen would send the empty text and lock the sign.
                     GuiKirEditSign var3 = new GuiKirEditSign(var2, true);
                     mc.currentScreen = var3;
-                    ScaledResolution var4 = new ScaledResolution(mc.gameSettings, mc.displayWidth, mc.displayHeight);
+                    ScaledResolution var4 = KirCompat.scaledResolution(mc);
                     var3.setWorldAndResolution(mc, var4.getScaledWidth(), var4.getScaledHeight());
                 }
             }
@@ -195,8 +195,8 @@ public class KirModuleSignItems extends KirModule
 
     private static String key(TileEntitySign sign)
     {
-        World var1 = sign.worldObj;
-        return key(var1 != null && var1.provider != null ? var1.provider.worldType : 0, sign.xCoord, sign.yCoord, sign.zCoord);
+        World var1 = KirExtrasCompat.tileWorld(sign);
+        return key(var1 != null && var1.provider != null ? KirCompat.dimension(var1.provider) : 0, KirCompat.tileX(sign), KirCompat.tileY(sign), KirCompat.tileZ(sign));
     }
 
     /** Whether this sign was set to show its text (only counts where choices are saved). */
@@ -229,7 +229,7 @@ public class KirModuleSignItems extends KirModule
     /** The item KirSignRenderer draws on this sign instead of its text, or null to draw the text. */
     ItemStack getDisplayedItem(TileEntitySign sign)
     {
-        if (!this.enabled || this.getValue() != 1 || sign == GuiKirEditSign.editing || sign == this.screenSign || sign.lineBeingEdited >= 0)
+        if (!this.enabled || this.getValue() != 1 || sign == GuiKirEditSign.editing || sign == this.screenSign || KirExtrasCompat.signLineBeingEdited(sign) >= 0)
         {
             return null;
         }
@@ -267,7 +267,7 @@ public class KirModuleSignItems extends KirModule
         for (int var4 = 0; var4 < 4; ++var4)
         {
             // A sign's lines are replaced, not changed, so comparing the references is enough.
-            if (var2.lines[var4] != sign.signText[var4])
+            if (var2.lines[var4] != KirExtrasCompat.signText(sign)[var4])
             {
                 var3 = true;
             }
@@ -275,8 +275,8 @@ public class KirModuleSignItems extends KirModule
 
         if (var3)
         {
-            System.arraycopy(sign.signText, 0, var2.lines, 0, 4);
-            var2.item = this.lookUp(sign.signText);
+            System.arraycopy(KirExtrasCompat.signText(sign), 0, var2.lines, 0, 4);
+            var2.item = this.lookUp(KirExtrasCompat.signText(sign));
             var2.looked = true;
             var2.version = -1;
         }
@@ -315,7 +315,7 @@ public class KirModuleSignItems extends KirModule
 
     private Map getItemsByName()
     {
-        String var1 = StringTranslate.getInstance().translateKey("item.coal.name");
+        String var1 = KirCompat.translate("item.coal.name", new Object[0]);
 
         if (this.itemsByName != null && var1.equals(this.itemsLanguageProbe))
         {
@@ -327,11 +327,11 @@ public class KirModuleSignItems extends KirModule
         // Items that are in the creative inventory first, so "Wooden Door" is the door item, not the door block.
         for (int var3 = 0; var3 < 2; ++var3)
         {
-            for (int var4 = 0; var4 < Item.itemsList.length; ++var4)
+            for (int var4 = 0; var4 < KirCompat.ITEM_IDS; ++var4)
             {
-                Item var5 = Item.itemsList[var4];
+                Item var5 = KirCompat.item(var4);
 
-                if (var5 == null || var4 < 256 && Block.blocksList[var4] == null)
+                if (var5 == null || var4 < 256 && KirCompat.block(var4) == null)
                 {
                     continue;
                 }
@@ -349,7 +349,7 @@ public class KirModuleSignItems extends KirModule
                 {
                     if (var6 != null && var5.getHasSubtypes())
                     {
-                        var5.getSubItems(var4, var6, var7);
+                        KirExtrasCompat.subItems(var5, var4, var6, var7);
                     }
                 }
                 catch (RuntimeException var11)
@@ -359,7 +359,7 @@ public class KirModuleSignItems extends KirModule
 
                 if (var7.isEmpty())
                 {
-                    var7.add(new ItemStack(var4, 1, 0));
+                    var7.add(KirCompat.stack(var4, 1, 0));
                 }
 
                 for (int var8 = 0; var8 < var7.size(); ++var8)
@@ -368,7 +368,7 @@ public class KirModuleSignItems extends KirModule
 
                     try
                     {
-                        String var10 = var5.getItemDisplayName(var9);
+                        String var10 = KirCompat.itemDisplayName(var9);
 
                         // Untranslated names ("tile.foo.name") aren't anything a player would write.
                         if (var10 != null && !var10.endsWith(".name"))
@@ -410,11 +410,11 @@ public class KirModuleSignItems extends KirModule
 
         if (var4 != null && var4.hasKey(TAG))
         {
-            NBTTagList var5 = var4.getTagList(TAG);
+            NBTTagList var5 = KirExtrasCompat.tagList(var4, TAG);
 
             for (int var6 = 0; var6 < var5.tagCount(); ++var6)
             {
-                NBTTagCompound var7 = (NBTTagCompound)var5.tagAt(var6);
+                NBTTagCompound var7 = KirExtrasCompat.compoundAt(var5, var6);
                 var3.add(key(var7.getInteger("D"), var7.getInteger("X"), var7.getInteger("Y"), var7.getInteger("Z")));
             }
         }
@@ -441,7 +441,7 @@ public class KirModuleSignItems extends KirModule
                 int var10 = Integer.parseInt(var6[3]);
 
                 // A sign that is gone (in a loaded chunk of the host's world) loses its choice.
-                if (var7 == player.dimension && player.worldObj.blockExists(var8, var9, var10) && !(player.worldObj.getBlockTileEntity(var8, var9, var10) instanceof TileEntitySign))
+                if (var7 == player.dimension && player.worldObj.blockExists(var8, var9, var10) && !(KirCompat.tileEntityAt(player.worldObj, var8, var9, var10) instanceof TileEntitySign))
                 {
                     var5.remove();
                     continue;
@@ -492,7 +492,7 @@ public class KirModuleSignItems extends KirModule
             GL11.glPushMatrix();
             float var12 = 0.6666667F;
 
-            if (var11 == Block.signPost)
+            if (var11 == KirCompat.block(63))
             {
                 GL11.glTranslatef((float)par2 + 0.5F, (float)par4 + 0.75F * var12, (float)par6 + 0.5F);
                 float var13 = (float)(var9.getBlockMetadata() * 360) / 16.0F;
@@ -509,7 +509,7 @@ public class KirModuleSignItems extends KirModule
                 this.modelSign.signStick.showModel = false;
             }
 
-            this.bindTextureByName("/item/sign.png");
+            KirExtrasCompat.bindSignTexture(this);
             GL11.glPushMatrix();
             GL11.glScalef(var12, -var12, -var12);
             this.modelSign.renderSign();
@@ -542,26 +542,28 @@ public class KirModuleSignItems extends KirModule
         /** RenderItem.drawItemIntoGui's drawing, at x, y of the current space (16 by 16, y down). */
         private void drawItem(ItemStack stack, int x, int y)
         {
-            Item var4 = Item.itemsList[stack.itemID];
+            int var4 = KirCompat.itemId(stack);
+            Item var5 = KirCompat.item(var4);
 
-            if (var4 == null)
+            if (var5 == null)
             {
                 return;
             }
 
-            RenderEngine var5 = ModLoader.getMinecraftInstance().renderEngine;
-            int var6 = stack.getItemDamage();
+            Minecraft var6 = ModLoader.getMinecraftInstance();
+            int var7 = stack.getItemDamage();
+            Block var8 = var4 < 256 ? KirCompat.block(var4) : null;
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_DEPTH_TEST);
 
-            if (stack.itemID < 256 && RenderBlocks.renderItemIn3d(Block.blocksList[stack.itemID].getRenderType()))
+            if (var8 != null && RenderBlocks.renderItemIn3d(var8.getRenderType()))
             {
-                var5.bindTexture(var5.getTexture("/terrain.png"));
+                KirCompat.bindTexture(var6, "/terrain.png");
 
                 // Lit like in the inventory: the GUI's lights, set in this space, which is turned like the GUI's.
                 RenderHelper.enableGUIStandardItemLighting();
                 GL11.glEnable(GL11.GL_NORMALIZE);
-                boolean var7 = this.pushFlattening();
+                boolean var9 = this.pushFlattening();
 
                 GL11.glPushMatrix();
                 // In front of the sign by a little more than the cube's depth, so none of it sinks into the board.
@@ -571,13 +573,13 @@ public class KirModuleSignItems extends KirModule
                 GL11.glScalef(1.0F, 1.0F, -1.0F);
                 GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                setColor(var4.getColorFromDamage(var6, 0));
+                setColor(KirExtrasCompat.itemColor(stack, 0));
                 GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 this.renderBlocks.useInventoryTint = true;
-                this.renderBlocks.renderBlockAsItem(Block.blocksList[stack.itemID], var6, 1.0F);
+                this.renderBlocks.renderBlockAsItem(var8, var7, 1.0F);
                 GL11.glPopMatrix();
 
-                if (var7)
+                if (var9)
                 {
                     GL11.glMatrixMode(GL11.GL_PROJECTION);
                     GL11.glPopMatrix();
@@ -587,24 +589,17 @@ public class KirModuleSignItems extends KirModule
             else
             {
                 GL11.glDisable(GL11.GL_LIGHTING);
-                var5.bindTexture(var5.getTexture(stack.itemID < 256 ? "/terrain.png" : "/gui/items.png"));
+                int var10 = var5.requiresMultipleRenderPasses() ? 2 : 1;
 
-                if (var4.requiresMultipleRenderPasses())
+                for (int var11 = 0; var11 < var10; ++var11)
                 {
-                    for (int var8 = 0; var8 <= 1; ++var8)
-                    {
-                        setColor(var4.getColorFromDamage(var6, var8));
-                        drawIcon(x, y, var4.getIconFromDamageForRenderPass(var6, var8), (float)var8 * 0.05F);
-                    }
-                }
-                else
-                {
-                    int var9 = stack.getIconIndex();
+                    // Binds the icon's sheet (blocks or items) and gives its corners there; null: nothing to draw.
+                    float[] var12 = KirExtrasCompat.itemIconUV(var6, stack, var11, var10 > 1);
 
-                    if (var9 >= 0)
+                    if (var12 != null)
                     {
-                        setColor(var4.getColorFromDamage(var6, 0));
-                        drawIcon(x, y, var9, 0.0F);
+                        setColor(KirExtrasCompat.itemColor(stack, var11));
+                        drawIcon(x, y, var12, (float)var11 * 0.05F);
                     }
                 }
             }
@@ -645,19 +640,16 @@ public class KirModuleSignItems extends KirModule
             GL11.glColor4f((float)(rgb >> 16 & 255) / 255.0F, (float)(rgb >> 8 & 255) / 255.0F, (float)(rgb & 255) / 255.0F, 1.0F);
         }
 
-        /** A 16 by 16 icon of the bound 256 by 256 sheet, like RenderItem.renderTexturedQuad. */
-        private static void drawIcon(int x, int y, int icon, float z)
+        /** A 16 by 16 icon of the bound sheet, its corners uv (u0, v0, u1, v1), like RenderItem.renderTexturedQuad. */
+        private static void drawIcon(int x, int y, float[] uv, float z)
         {
-            float var4 = 0.00390625F;
-            int var5 = icon % 16 * 16;
-            int var6 = icon / 16 * 16;
-            Tessellator var7 = Tessellator.instance;
-            var7.startDrawingQuads();
-            var7.addVertexWithUV((double)x, (double)(y + 16), (double)z, (double)((float)var5 * var4), (double)((float)(var6 + 16) * var4));
-            var7.addVertexWithUV((double)(x + 16), (double)(y + 16), (double)z, (double)((float)(var5 + 16) * var4), (double)((float)(var6 + 16) * var4));
-            var7.addVertexWithUV((double)(x + 16), (double)y, (double)z, (double)((float)(var5 + 16) * var4), (double)((float)var6 * var4));
-            var7.addVertexWithUV((double)x, (double)y, (double)z, (double)((float)var5 * var4), (double)((float)var6 * var4));
-            var7.draw();
+            Tessellator var4 = Tessellator.instance;
+            var4.startDrawingQuads();
+            var4.addVertexWithUV((double)x, (double)(y + 16), (double)z, (double)uv[0], (double)uv[3]);
+            var4.addVertexWithUV((double)(x + 16), (double)(y + 16), (double)z, (double)uv[2], (double)uv[3]);
+            var4.addVertexWithUV((double)(x + 16), (double)y, (double)z, (double)uv[2], (double)uv[1]);
+            var4.addVertexWithUV((double)x, (double)y, (double)z, (double)uv[0], (double)uv[1]);
+            var4.draw();
         }
     }
 }

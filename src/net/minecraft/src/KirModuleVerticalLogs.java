@@ -51,7 +51,7 @@ public class KirModuleVerticalLogs extends KirModule
     {
         try
         {
-            this.available = KirUtil.replaceBlock(Block.wood, new KirBlockLog(Block.wood.blockID), "wood", "J");
+            this.available = KirUtil.replaceBlock(KirCompat.block(17), new KirBlockLog(17));
         }
         catch (Exception var2)
         {
@@ -60,7 +60,7 @@ public class KirModuleVerticalLogs extends KirModule
     }
 
     /** Whether a log placed by entity in world should be upright. */
-    public boolean placesUpright(World world, EntityLiving entity)
+    public boolean placesUpright(World world, Entity entity)
     {
         int var3 = this.isEnabled() ? this.getValue() : 0;
 
@@ -70,27 +70,26 @@ public class KirModuleVerticalLogs extends KirModule
         }
 
         // Only where Kirmod also runs the server: the client predicts what the integrated server does.
-        return world.isRemote ? entity == ModLoader.getMinecraftInstance().thePlayer && KirInteraction.isOnIntegratedServer(ModLoader.getMinecraftInstance()) : KirInteraction.isHost((EntityPlayer)entity);
+        return KirCompat.isRemote(world) ? entity == ModLoader.getMinecraftInstance().thePlayer && KirInteraction.isOnIntegratedServer(ModLoader.getMinecraftInstance()) : KirInteraction.isHost((EntityPlayer)entity);
     }
 
-    public static class KirBlockLog extends BlockLog
+    public static class KirBlockLog extends KirBlockLogBase
     {
         public KirBlockLog(int par1)
         {
             super(KirUtil.constructSlot(par1));
         }
 
-        public void onBlockPlacedBy(World par1World, int par2, int par3, int par4, EntityLiving par5EntityLiving)
+        protected boolean onPlaced(World world, int x, int y, int z, Entity entity)
         {
-            if (mod_KirmodExtras.VERTICAL_LOGS.placesUpright(par1World, par5EntityLiving))
+            if (!mod_KirmodExtras.VERTICAL_LOGS.placesUpright(world, entity))
             {
-                // Orientation bits 0: upright. The low two bits are the wood type.
-                par1World.setBlockMetadataWithNotify(par2, par3, par4, par1World.getBlockMetadata(par2, par3, par4) & 3);
+                return false;
             }
-            else
-            {
-                super.onBlockPlacedBy(par1World, par2, par3, par4, par5EntityLiving);
-            }
+
+            // Orientation bits 0: upright. The low two bits are the wood type.
+            KirExtrasCompat.setBlockMetadataWithNotify(world, x, y, z, world.getBlockMetadata(x, y, z) & 3);
+            return true;
         }
     }
 }
