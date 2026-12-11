@@ -26,6 +26,7 @@ files of its own over them. The build folder gets:
   Kirmod's versions/<version>/mappings.tsv.gz. Kirmod's own KirNames only lists Kirmod's names and ships in
   Kirmod's zip, so Extras has its own table. A name the version doesn't have fails the layout, and so the CI
   build, instead of quietly turning a feature off in game.
+- resources/: resources/ (the Recipe Book's icon, kirrecipebook/book.png), packed into the zip as they are.
 - omnimcp.json: Kirmod's versions/<version>/omnimcp.json for the toolchain (Minecraft version, MCP pack,
   ModLoader, exclude), then omnimcp.json at the root of this repository (name, version, file name), then
   versions/<version>/omnimcp.json, each overriding the one before, with its paths pointed at the above.
@@ -307,6 +308,10 @@ def main():
     if clash:
         fail('classes in both Kirmod Extras and Kirmod (one would replace the other): ' + ', '.join(clash))
 
+    resources = os.path.join(out, 'resources')
+    if os.path.isdir(os.path.join(ROOT, 'resources')):
+        shutil.copytree(os.path.join(ROOT, 'resources'), resources)
+
     rename_types(kl, args.version, src)
     kl.fix_imports(args.version, src)
     fix_nested_imports(kl, args.version, src)
@@ -328,6 +333,8 @@ def main():
     cfg['sources'] = {'client': 'src'}
     cfg['libraries'] = {'client': 'kirmod/src'}
     cfg['patches'] = {'client': 'patches'}
+    if os.path.isdir(resources):
+        cfg['resources'] = {'client': 'resources'}
     with open(os.path.join(out, 'omnimcp.json'), 'w', encoding='utf-8') as fh:
         json.dump(cfg, fh, indent=2)
         fh.write('\n')

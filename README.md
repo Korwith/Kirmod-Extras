@@ -8,6 +8,39 @@ Install Kirmod for your Minecraft version first (see Kirmod's README), then put
 `mod_KirmodExtras-<version>-mc<minecraft>.zip` for the same Minecraft version in `.minecraft/mods/` (Beta 1.7.3's file
 is `...-mcb1.7.3.zip`).
 
+Kirmod Extras 1.5 includes the **Recipe Book**, which used to be its own plugin (`mod_KirmodRecipeBook-*.zip`). Take
+that zip out of `mods/` when you install Extras 1.5 or later: the two have the same classes. The Recipe Book's settings
+keep their keys in `config/Kirmod.cfg` (`recipeBook`, `recipeBookFilter`, `recipeBook.open`), so nothing is lost.
+
+## Recipe Book
+
+The later versions' recipe book in the inventory and the crafting table, on every Minecraft version Extras supports.
+Its settings are on the **Recipe Book** tab of Extras' section.
+
+A green book button sits under the inventory's crafting grid, and left of the crafting table's grid. Click it to open
+the book on the left; the screen moves right to make room (in a window under 379 GUI pixels wide the book covers the
+screen instead). Whether it is open is remembered.
+
+- **Tabs**: All, Tools & Combat, Building Blocks, Food & Miscellaneous, Redstone. A **search** box finds recipes by
+  name (right-click clears it; E types an e while it has focus).
+- **Craftable switch** (crafting table, top right): red x = every recipe, green check = only what you can craft now.
+  Same as the **Recipe Book Shows** setting (All / Craftable).
+- **Recipe buttons**, 5 x 4 a page, craftable ones first. Red ones are missing ingredients (the tooltip says which).
+- **Click** a craftable recipe: its ingredients go into the grid, one more set per click; **shift-click**: as many as
+  possible, up to a stack. Anything else in the grid goes back to the inventory first. **Click** a red recipe: it is
+  shown faded in the grid until something is put there.
+
+The inventory lists only recipes that fit 2 x 2. "Craftable" counts the 36 inventory slots plus the grid. Ingredients
+are moved with ordinary inventory clicks (past Kirmod's click hooks, so Drag Click doesn't hold them back), so it works
+on servers. Recipes are read from `CraftingManager` by field type, so mods' recipes built like vanilla's (Forge's
+ore-dictionary ones too) are listed. Only screens of exactly the vanilla `GuiInventory` / `GuiCrafting` class are
+swapped, so other mods' replacements are left alone. It follows Kirmod's Dark Theme.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Recipe Book (`recipeBook`, `/recipebook`) | On | Off = the vanilla screens. |
+| Recipe Book Shows (`recipeBookFilter`, `/recipebookfilter`) | All | All / Craftable; the switch in the book changes it too. |
+
 ## Building
 
 Every push is built by GitHub Actions with [MCPCommit](https://github.com/Korwith/MCPCommit): one build per Minecraft
@@ -35,6 +68,8 @@ The same scheme as Kirmod's:
 | `layers/liquids-pre-1.3/`, `layers/liquids-1.3/`, `layers/liquids-1.5/` | `KirBlockFlowing` (Lava Decay, Infinite Water), a copy of vanilla's flowing liquid: 1.0's to 1.2.5's, 1.3's and 1.4's, and 1.5's and 1.6's. Listed in the versions' `layers.txt`. |
 | `layers/pre-1.3/` | What the versions before the integrated server (Beta 1.7.3, 1.0, 1.1, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
 | `versions/<minecraft>/src/` | That version's own files: `KirExtrasCompat`, small `Kir*Base` classes, and its copies of the classes that differ too much to share (1.7.10: `KirBlockFlowing`, the tripwire block, Fishing Loot; Beta 1.7.3: `KirBlockFlowing` and the stand-ins of the modules it has no use for). Before 1.3 `KirAnvilChunkLoaderBase` is that version's chunk loader with Crop Catch-Up's two hooks: a copy of McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), and AnvilChunkLoader in 1.2.5. |
+| `versions/<minecraft>/src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so its copies move the screen by widening `width` while vanilla's drawing and clicks run. |
+| `resources/` | Packed into every zip as it is (`kirrecipebook/book.png`, the Recipe Book's button icon). |
 | `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, and Beta 1.7.3's fishing hook is `EntityFish`. Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3). |
 | `versions/<minecraft>/omnimcp.json` | Overrides for that version's build (usually none). |
 | `omnimcp.json` | The mod's name, version and file name. The MCP pack, ModLoader, patches and `exclude` come from Kirmod's `versions/<minecraft>/omnimcp.json`. |
