@@ -99,8 +99,10 @@ ever holds Extras' own classes.
   `KirExtrasNames` (Kirmod's `KirNames` only has Kirmod's own); a name the version doesn't have fails the layout (and
   so CI). Where the member moved (1.6's `EntityLivingBase`), put the lookup in `KirExtrasCompat`.
 - `KirEdition.MC_VERSION` is the version being built, as players know it ("Beta 1.7.3").
-- `mod_KirmodExtras` extends Kirmod's `KirBaseMod`, which passes ModLoader's capitalized hooks of the versions before
-  1.2 on; register keys with `KirBaseMod.registerKey`.
+- `mod_KirmodExtras` extends `KirExtrasBaseMod`, never Kirmod's `KirBaseMod` directly: Forge's FML only loads a
+  `mod_` class from a mods/ zip whose superclass is `BaseMod` or a subclass in the *same* zip, so the mod's base class
+  ships in Extras' zip. It extends `BaseMod`, and before 1.2 (`versions/b1.7.3`, `1.0`, `1.1`, no FML) `KirBaseMod`,
+  which passes ModLoader's capitalized hooks on. Register keys with `KirBaseMod.registerKey`.
 - Before 1.3 there is no integrated server: a singleplayer world is the client's own, and the modules' world-side work
   (`onServerWorldTick`, `onServerPlayerTick`) runs on it, from Kirmod's world hook, which comes right *after* the
   world's entities have ticked (`KirExtrasCompat.WORLD_TICK_AFTER_ENTITIES`). Check the world with

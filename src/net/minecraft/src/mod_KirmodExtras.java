@@ -13,13 +13,13 @@ package net.minecraft.src;
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
  * Needs Kirmod 1.39 or later, built for the same Minecraft version (Beta 1.7.3, 1.0, 1.1, 1.2.5, 1.3.2, 1.4.7, 1.5.2,
- * 1.6.4 or 1.7.10; see versions/ and ci/layout.py). It extends Kirmod's KirBaseMod, which passes ModLoader's
- * capitalized hooks of the versions before 1.2 on to load() and getVersion(). A module for something a version
+ * 1.6.4 or 1.7.10; see versions/ and ci/layout.py). It extends KirExtrasBaseMod, its own BaseMod in its own zip
+ * (so Forge's FML finds it), which before 1.2 extends Kirmod's KirBaseMod for ModLoader's capitalized hooks. A module for something a version
  * doesn't have stays registered (its key stays in Kirmod.cfg) and shows as unavailable, with the reason. The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
  * Fullbright U, Item Magnet L), so moving from Kirmod 1.25 keeps every value. Without this mod those
  * features are simply missing, and their values stay in Kirmod.cfg for when it comes back.
  */
-public class mod_KirmodExtras extends KirBaseMod
+public class mod_KirmodExtras extends KirExtrasBaseMod
 {
     /** Extras' own tabs; Gameplay (and World under it) and Camera are the names Kirmod uses too. */
     public static final String CATEGORY_MINECARTS = "Minecarts";
