@@ -51,6 +51,12 @@ public final class KirExtrasCompat
         return new float[] {var5, var6, var5 + 0.0625F, var6 + 0.0625F};
     }
 
+    /** Sets the container a container screen shows (GuiContainer.inventorySlots). */
+    public static void setContainerOf(GuiContainer gui, Container container)
+    {
+        gui.inventorySlots = container;
+    }
+
     /** Binds the sign's texture for a tile entity renderer (bindTextureByName("/item/sign.png"); a ResourceLocation from 1.6). */
     public static void bindSignTexture(TileEntitySpecialRenderer renderer)
     {

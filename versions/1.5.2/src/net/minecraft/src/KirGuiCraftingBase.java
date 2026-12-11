@@ -6,6 +6,10 @@ package net.minecraft.src;
  */
 public class KirGuiCraftingBase extends GuiCrafting
 {
+    /** The mouse position vanilla gave the foreground layer, for drawForegroundLayer. */
+    private int foregroundMouseX;
+    private int foregroundMouseY;
+
     public KirGuiCraftingBase(InventoryPlayer inventory, World world, int x, int y, int z)
     {
         super(inventory, world, x, y, z);
@@ -18,6 +22,8 @@ public class KirGuiCraftingBase extends GuiCrafting
 
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
     {
+        this.foregroundMouseX = mouseX;
+        this.foregroundMouseY = mouseY;
         this.drawForegroundLayer();
     }
 
@@ -30,7 +36,7 @@ public class KirGuiCraftingBase extends GuiCrafting
     /** The screen's titles; vanilla's unless overridden. */
     protected void drawForegroundLayer()
     {
-        super.drawGuiContainerForegroundLayer(mouseX, mouseY);
+        super.drawGuiContainerForegroundLayer(this.foregroundMouseX, this.foregroundMouseY);
     }
 
     protected void drawVanillaBackground(float partialTicks, int mouseX, int mouseY)

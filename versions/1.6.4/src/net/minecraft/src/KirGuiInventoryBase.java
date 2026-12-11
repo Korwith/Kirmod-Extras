@@ -6,6 +6,10 @@ package net.minecraft.src;
  */
 public class KirGuiInventoryBase extends GuiInventory
 {
+    /** The mouse position vanilla gave the foreground layer, for drawForegroundLayer. */
+    private int foregroundMouseX;
+    private int foregroundMouseY;
+
     public KirGuiInventoryBase(EntityPlayer player)
     {
         super(player);
@@ -18,6 +22,8 @@ public class KirGuiInventoryBase extends GuiInventory
 
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
     {
+        this.foregroundMouseX = mouseX;
+        this.foregroundMouseY = mouseY;
         this.drawForegroundLayer();
     }
 
@@ -30,7 +36,7 @@ public class KirGuiInventoryBase extends GuiInventory
     /** The screen's titles; vanilla's unless overridden. */
     protected void drawForegroundLayer()
     {
-        super.drawGuiContainerForegroundLayer(mouseX, mouseY);
+        super.drawGuiContainerForegroundLayer(this.foregroundMouseX, this.foregroundMouseY);
     }
 
     protected void drawVanillaBackground(float partialTicks, int mouseX, int mouseY)
