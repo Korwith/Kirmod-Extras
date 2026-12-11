@@ -58,7 +58,7 @@ public class KirModulePassiveSpawning extends KirModule
     {
         return new String[] {
             "How animals spawn. In vanilla they all but stop once the world has been played for a while: their spawning runs only every 20 seconds, counts every animal in every loaded chunk against a cap of about 16, and needs a light level above 8. Animals never despawn, so the cap stays full.",
-            describeValue("Vanilla", "the 1.3.2 rules."),
+            describeValue("Vanilla", "vanilla's rules."),
             describeValue("Like Hostile", "animals spawn like hostile mobs: every tick, anywhere within 8 chunks of you (at least 24 blocks away), at any light level, until the animals around you reach the Passive Mob Cap."),
             note("Animals still never despawn. Works in singleplayer and on a LAN world you host.")
         };
@@ -85,7 +85,7 @@ public class KirModulePassiveSpawning extends KirModule
     /** Called on the server thread right before a server world ticks its entities. */
     public void onServerWorldTick(World world)
     {
-        if (this.getValue() == 0 || !(world instanceof WorldServer) || world.playerEntities.isEmpty())
+        if (this.getValue() == 0 || !KirExtrasCompat.isServerWorld(world) || world.playerEntities.isEmpty())
         {
             return;
         }
@@ -105,10 +105,10 @@ public class KirModulePassiveSpawning extends KirModule
             }
         }
 
-        this.spawnAnimals((WorldServer)world);
+        this.spawnAnimals(world);
     }
 
-    private void spawnAnimals(WorldServer world)
+    private void spawnAnimals(World world)
     {
         EnumCreatureType var2 = EnumCreatureType.creature;
 
@@ -145,7 +145,7 @@ public class KirModulePassiveSpawning extends KirModule
             return;
         }
 
-        ChunkCoordinates var12 = world.getSpawnPoint();
+        int[] var12 = KirExtrasCompat.spawnPoint(world);
         ArrayList var13 = new ArrayList(var3.keySet());
         Collections.shuffle(var13, world.rand);
 
@@ -180,12 +180,12 @@ public class KirModulePassiveSpawning extends KirModule
     }
 
     /** One chunk of SpawnerAnimals.findChunksForSpawning: up to 3 groups of 4 tries around a random spot. */
-    private void spawnInChunk(WorldServer world, EnumCreatureType type, ChunkCoordIntPair chunk, ChunkCoordinates spawn)
+    private void spawnInChunk(World world, EnumCreatureType type, ChunkCoordIntPair chunk, int[] spawn)
     {
         Chunk var5 = world.getChunkFromChunkCoords(chunk.chunkXPos, chunk.chunkZPos);
         int var6 = chunk.chunkXPos * 16 + world.rand.nextInt(16);
         int var7 = chunk.chunkZPos * 16 + world.rand.nextInt(16);
-        int var8 = world.rand.nextInt(var5 == null ? world.getActualHeight() : var5.getTopFilledSegment() + 16 - 1);
+        int var8 = world.rand.nextInt(KirExtrasCompat.spawnHeight(world, var5));
 
         if (KirExtrasCompat.isNormalCube(world, var6, var8, var7) || KirExtrasCompat.materialAt(world, var6, var8, var7) != type.getCreatureMaterial())
         {
@@ -208,7 +208,7 @@ public class KirModulePassiveSpawning extends KirModule
                 var11 += world.rand.nextInt(6) - world.rand.nextInt(6);
                 var13 += world.rand.nextInt(6) - world.rand.nextInt(6);
 
-                if (!SpawnerAnimals.canCreatureTypeSpawnAtLocation(type, world, var11, var12, var13))
+                if (!KirExtrasCompat.canSpawnAt(type, world, var11, var12, var13))
                 {
                     continue;
                 }
@@ -222,9 +222,9 @@ public class KirModulePassiveSpawning extends KirModule
                     continue;
                 }
 
-                float var19 = var16 - (float)spawn.posX;
-                float var20 = var17 - (float)spawn.posY;
-                float var21 = var18 - (float)spawn.posZ;
+                float var19 = var16 - (float)spawn[0];
+                float var20 = var17 - (float)spawn[1];
+                float var21 = var18 - (float)spawn[2];
 
                 if (var19 * var19 + var20 * var20 + var21 * var21 < (float)(MIN_DISTANCE * MIN_DISTANCE))
                 {
@@ -233,7 +233,7 @@ public class KirModulePassiveSpawning extends KirModule
 
                 if (var14 == null)
                 {
-                    var14 = world.spawnRandomCreature(type, var11, var12, var13);
+                    var14 = KirExtrasCompat.randomSpawn(world, type, var11, var12, var13);
 
                     if (var14 == null)
                     {
@@ -258,7 +258,7 @@ public class KirModulePassiveSpawning extends KirModule
                 if (this.canSpawnHere(world, var22))
                 {
                     ++var9;
-                    world.spawnEntityInWorld(var22);
+                    KirExtrasCompat.spawnEntity(world, var22);
                     groupData = KirExtrasCompat.initSpawnedMob(var22, world, var16, var17, var18, groupData);
 
                     if (var9 >= var22.getMaxSpawnedInChunk())
@@ -291,7 +291,7 @@ public class KirModulePassiveSpawning extends KirModule
         }
 
         // EntityLiving.getCanSpawnHere; EntityCreature's path weight is skipped too (off grass it is the light).
-        return KirExtrasCompat.noEntityIn(world, mob.boundingBox) && world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && !world.isAnyLiquid(mob.boundingBox);
+        return KirExtrasCompat.noEntityIn(world, mob.boundingBox) && world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && !KirExtrasCompat.isAnyLiquid(world, mob.boundingBox);
     }
 
     /** True if the class's getCanSpawnHere is EntityAnimal's own (cows, pigs, sheep, chickens, wolves...). */

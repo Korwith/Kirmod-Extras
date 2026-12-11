@@ -16,11 +16,12 @@ import net.minecraft.client.Minecraft;
  *   endermen only pick up flowers.
  *
  * Creepers and ghasts are handled on the integrated server's own world tick (KirWorldHook's "regular"
- * section, right before the entities tick, on the server thread). A creeper whose fuse would run out in
+ * section, right before the entities tick, on the server thread; before 1.3, the singleplayer world's tick). A creeper whose fuse would run out in
  * this tick is blown up there by Kirmod with an explosion whose block list is emptied, and removed; a
  * ghast's fireball is swapped for a KirFireball, whose impact does the same. Endermen read a static
  * table of carriable blocks, which is changed in place. So this works in singleplayer and on a LAN world
- * you host, and never on a remote server.
+ * you host, and never on a remote server. Endermen came with Beta 1.8: in Beta 1.7.3 only creepers and ghasts
+ * are changed.
  */
 public class KirModuleMobGriefing extends KirModule
 {
@@ -33,7 +34,7 @@ public class KirModuleMobGriefing extends KirModule
     private static final int FUSE = 30;
 
     private static final Field fieldTimeSinceIgnited = KirExtrasUtil.findField(EntityCreeper.class, "timeSinceIgnited");
-    private static final Field fieldCarriable = KirExtrasUtil.findField(EntityEnderman.class, "carriableBlocks");
+    private static final Field fieldCarriable = KirExtrasCompat.endermanCarriableField();
 
     private boolean[] carriable;
     private boolean[] vanillaCarriable;
@@ -131,7 +132,7 @@ public class KirModuleMobGriefing extends KirModule
     {
         int var2 = this.getValue();
 
-        if (var2 == ON || !(world instanceof WorldServer))
+        if (var2 == ON || !KirExtrasCompat.isServerWorld(world))
         {
             return;
         }
@@ -150,7 +151,7 @@ public class KirModuleMobGriefing extends KirModule
 
             if (var6 instanceof EntityCreeper)
             {
-                this.tickCreeper((WorldServer)world, (EntityCreeper)var6, var2);
+                this.tickCreeper(world, (EntityCreeper)var6, var2);
             }
             else if (var6 instanceof EntityGhast && var2 == HARMLESS)
             {
@@ -184,7 +185,7 @@ public class KirModuleMobGriefing extends KirModule
         }
     }
 
-    private void tickCreeper(WorldServer world, EntityCreeper creeper, int value)
+    private void tickCreeper(World world, EntityCreeper creeper, int value)
     {
         int var4 = KirUtil.getInt(fieldTimeSinceIgnited, creeper, 0);
 
@@ -196,11 +197,11 @@ public class KirModuleMobGriefing extends KirModule
                 KirUtil.setInt(fieldTimeSinceIgnited, creeper, FUSE - 5);
             }
         }
-        else if (creeper.isEntityAlive() && creeper.getCreeperState() > 0 && var4 + creeper.getCreeperState() >= FUSE)
+        else if (creeper.isEntityAlive() && KirExtrasCompat.creeperState(creeper) > 0 && var4 + KirExtrasCompat.creeperState(creeper) >= FUSE)
         {
             // It would explode during this tick: explode it here without the block damage instead.
-            explode(world, creeper, creeper.posX, creeper.posY, creeper.posZ, creeper.getPowered() ? 6.0F : 3.0F, false);
-            creeper.setDead();
+            KirExtrasCompat.explodeWithoutBlocks(world, creeper, creeper.posX, creeper.posY, creeper.posZ, creeper.getPowered() ? 6.0F : 3.0F, false);
+            KirExtrasCompat.setDead(creeper);
         }
     }
 
@@ -214,36 +215,12 @@ public class KirModuleMobGriefing extends KirModule
             KirUtil.copyFields(fireball, var2);
             KirCompat.setEntityId(var2, var3);
             var2.isDead = false;
-            fireball.setDead();
-            world.spawnEntityInWorld(var2);
+            KirExtrasCompat.setDead(fireball);
+            KirExtrasCompat.spawnEntity(world, var2);
         }
         catch (Exception var4)
         {
             KirUtil.log("Could not replace a ghast fireball", var4);
-        }
-    }
-
-    /**
-     * WorldServer.newExplosion without breaking or burning blocks: entities are still hurt and pushed, and
-     * nearby players get the explosion packet (with no blocks in it) for the sound, particles and push.
-     */
-    static void explode(WorldServer world, Entity exploder, double x, double y, double z, float size, boolean flaming)
-    {
-        Explosion var9 = new Explosion(world, exploder, x, y, z, size);
-        var9.isFlaming = flaming;
-        var9.doExplosionA();
-        KirExtrasCompat.explosionBlocks(var9).clear();
-        var9.doExplosionB(false);
-        Iterator var10 = world.playerEntities.iterator();
-
-        while (var10.hasNext())
-        {
-            EntityPlayer var11 = (EntityPlayer)var10.next();
-
-            if (var11 instanceof EntityPlayerMP && var11.getDistanceSq(x, y, z) < 4096.0D)
-            {
-                KirExtrasCompat.sendExplosion((EntityPlayerMP)var11, x, y, z, size, KirExtrasCompat.explosionBlocks(var9), (Vec3)KirExtrasCompat.explosionKnockback(var9).get(var11));
-            }
         }
     }
 
@@ -257,15 +234,16 @@ public class KirModuleMobGriefing extends KirModule
 
         protected void onImpact(MovingObjectPosition par1MovingObjectPosition)
         {
-            if (!KirCompat.isRemote(this.worldObj) && this.worldObj instanceof WorldServer && mod_KirmodExtras.MOB_GRIEFING.getValue() == OFF)
+            if (KirExtrasCompat.isServerWorld(this.worldObj) && mod_KirmodExtras.MOB_GRIEFING.getValue() == OFF)
             {
-                if (par1MovingObjectPosition.entityHit != null)
+                // Beta 1.7.3's fireball gives no hit (see its KirFireballBase): there the explosion does the harm.
+                if (par1MovingObjectPosition != null && par1MovingObjectPosition.entityHit != null)
                 {
-                    par1MovingObjectPosition.entityHit.attackEntityFrom(DamageSource.causeFireballDamage(this, this.shootingEntity), 6);
+                    KirExtrasCompat.hurtByFireball(par1MovingObjectPosition.entityHit, this);
                 }
 
-                explode((WorldServer)this.worldObj, (Entity)null, this.posX, this.posY, this.posZ, 1.0F, true);
-                this.setDead();
+                KirExtrasCompat.explodeWithoutBlocks(this.worldObj, (Entity)null, this.posX, this.posY, this.posZ, 1.0F, true);
+                KirExtrasCompat.setDead(this);
             }
             else
             {

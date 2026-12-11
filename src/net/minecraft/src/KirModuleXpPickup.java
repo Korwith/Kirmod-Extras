@@ -58,7 +58,7 @@ public class KirModuleXpPickup extends KirModule
     /** Absorbs every orb touching player. Called on the server thread, every tick, for the host player. */
     public void onServerPlayerTick(EntityPlayer player)
     {
-        if (this.getValue() != 1 || player.isDead || player.getHealth() <= 0)
+        if (this.getValue() != 1 || player.isDead || KirCompat.health(player) <= 0.0F)
         {
             return;
         }
@@ -72,7 +72,7 @@ public class KirModuleXpPickup extends KirModule
 
             if (!var4.isDead)
             {
-                var4.field_70532_c = 0;
+                KirExtrasCompat.clearXpOrbDelay(var4);
                 player.xpCooldown = 0;
                 var4.onCollideWithPlayer(player);
             }

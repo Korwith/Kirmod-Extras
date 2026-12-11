@@ -19,7 +19,7 @@ import java.util.Map;
  */
 public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 {
-    /** Chunk key (ChunkCoordIntPair.chunkXZ2Int) to the world time it was last saved at, for chunks that still have to catch up. */
+    /** Chunk key (key(x, z)) to the world time it was last saved at, for chunks that still have to catch up. */
     final Map pending = new HashMap();
 
     /** False while Crop Catch-Up is Off: nothing is noted and saves are vanilla. */
@@ -58,7 +58,7 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 
             synchronized (this.pending)
             {
-                var3 = (Long)this.pending.get(Long.valueOf(ChunkCoordIntPair.chunkXZ2Int(par1ChunkCoordIntPair.chunkXPos, par1ChunkCoordIntPair.chunkZPos)));
+                var3 = (Long)this.pending.get(Long.valueOf(key(par1ChunkCoordIntPair.chunkXPos, par1ChunkCoordIntPair.chunkZPos)));
             }
 
             if (var3 != null)
@@ -72,7 +72,13 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
     {
         synchronized (this.pending)
         {
-            this.pending.put(Long.valueOf(ChunkCoordIntPair.chunkXZ2Int(chunkX, chunkZ)), Long.valueOf(lastUpdate));
+            this.pending.put(Long.valueOf(key(chunkX, chunkZ)), Long.valueOf(lastUpdate));
         }
+    }
+
+    /** A chunk's key in pending: x in the low 32 bits, z in the high ones (1.3's ChunkCoordIntPair.chunkXZ2Int; Beta 1.7.3's packs them otherwise). */
+    static long key(int chunkX, int chunkZ)
+    {
+        return (long)chunkX & 4294967295L | ((long)chunkZ & 4294967295L) << 32;
     }
 }

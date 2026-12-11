@@ -15,9 +15,12 @@ files of its own over them. The build folder gets:
   so Extras never ships a vanilla class: those come with Kirmod.
 - src/: src/, then each folder listed in versions/<version>/layers.txt, then versions/<version>/src/, each laid
   over the last (a file replaces the one of the same path before it, or adds one); paths listed in
-  versions/<version>/remove.txt are left out. The imports are corrected for the version's vanilla packages as
-  Kirmod's are (1.6.4: Minecraft in net.minecraft.src; 1.7.10: every class in a package), and for the vanilla
-  classes that became nested (NESTED: 1.7's EntityPainting.EnumArt and BiomeGenBase.SpawnListEntry).
+  versions/<version>/remove.txt are left out. The vanilla classes Kirmod's versions/<version>/renames.txt renames
+  (before 1.3: Vec3 is Vec3D, and Kirmod's KirTextField stands in for GuiTextField) are renamed as in Kirmod, then
+  those this repository's versions/<version>/renames.txt renames (Beta 1.7.3: EntityFishHook is EntityFish). The
+  imports are corrected for the version's vanilla packages as Kirmod's are (1.6.4: Minecraft in net.minecraft.src;
+  1.7.10: every class in a package), and for the vanilla classes that became nested (NESTED: 1.7's
+  EntityPainting.EnumArt and BiomeGenBase.SpawnListEntry).
 - src/net/minecraft/src/KirExtrasNames.java, generated: the obfuscated names of every vanilla field and method
   Extras looks up by reflection (KirExtrasUtil.findField(EntityLiving.class, "jumpTicks") and the like), from
   Kirmod's versions/<version>/mappings.tsv.gz. Kirmod's own KirNames only lists Kirmod's names and ships in
@@ -131,6 +134,40 @@ def patched_classes(patches):
                     if m and m.group(1) not in found:
                         found.append(m.group(1))
     return found
+
+
+def rename_types(kl, version, src):
+    """
+    Renames vanilla classes in every source as Kirmod's versions/<version>/renames.txt says (before 1.3: Vec3 is Vec3D,
+    and Kirmod's KirTextField stands in for GuiTextField), then as this repository's versions/<version>/renames.txt
+    says (Beta 1.7.3: EntityFishHook is EntityFish), one "<name> <new name>" a line, whole words only. Returns the
+    number of files changed.
+    """
+    pairs = []
+    for path in (os.path.join(kl.VERSIONS, version, 'renames.txt'), os.path.join(VERSIONS, version, 'renames.txt')):
+        for line in kl.read_list(path):
+            pair = line.split()
+            if len(pair) != 2:
+                fail('%s: "%s" is not "<name> <new name>"' % (os.path.relpath(path, ROOT), line))
+            pairs.append(pair)
+    if not pairs:
+        return 0
+    table = dict(pairs)
+    pattern = re.compile(r'\b(%s)\b' % '|'.join(re.escape(a) for a in table))
+    changed = 0
+    for base, _, files in os.walk(src):
+        for name in files:
+            if not name.endswith('.java'):
+                continue
+            path = os.path.join(base, name)
+            with open(path, encoding='utf-8') as fh:
+                text = fh.read()
+            new = pattern.sub(lambda m: table[m.group(1)], text)
+            if new != text:
+                with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+                    fh.write(new)
+                changed += 1
+    return changed
 
 
 def make_names(kl, version, src, lenient=False):
@@ -270,6 +307,7 @@ def main():
     if clash:
         fail('classes in both Kirmod Extras and Kirmod (one would replace the other): ' + ', '.join(clash))
 
+    rename_types(kl, args.version, src)
     kl.fix_imports(args.version, src)
     fix_nested_imports(kl, args.version, src)
     nf, nm = make_names(kl, args.version, src, args.lenient_names)

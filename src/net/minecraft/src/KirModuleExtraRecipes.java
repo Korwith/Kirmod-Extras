@@ -43,6 +43,7 @@ public class KirModuleExtraRecipes extends KirModule
             describeValue("Off", "vanilla recipes only."),
             describeValue("On", "9 sugar canes make 9 paper; seeds on dirt make grass; planks on a sticky piston unsticks it; mossy stone bricks from vines; nether bricks from netherrack; two slabs make their full block (and wooden slabs give planks back); stone bricks smelt to cracked ones and double stone slabs to smooth stone; potions can be brewed in the crafting grid."),
             describeValue("On", "wool: any color + a dye re-dyes it (bone meal turns it white again), and any color of wool gives 4 string."),
+            note("Recipes for blocks and items your Minecraft version doesn't have yet (stone bricks, nether bricks, wooden slabs, potions...) are left out."),
             note("Works in singleplayer and on a LAN world you host.")
         };
     }
@@ -129,8 +130,8 @@ public class KirModuleExtraRecipes extends KirModule
         this.shaped(stack(PISTON, 1, 0), "W", "P", 'W', PLANKS, 'P', STICKY_PISTON);
         this.shapeless(stack(STONE_BRICKS, 1, 1), stack(STONE_BRICKS, 1, 0), VINE);
         this.shaped(stack(NETHER_BRICKS, 1, 0), "NN", "NN", 'N', NETHERRACK);
-        this.smelting.put(Integer.valueOf(STONE_BRICKS), stack(STONE_BRICKS, 1, 2));
-        this.smelting.put(Integer.valueOf(DOUBLE_STONE_SLAB), stack(DOUBLE_STONE_SLAB, 1, 6));
+        this.smelt(STONE_BRICKS, stack(STONE_BRICKS, 1, 2));
+        this.smelt(DOUBLE_STONE_SLAB, stack(DOUBLE_STONE_SLAB, 1, 6));
         int[] var1 = new int[] {0, 1, 3, 4, 5, 6};
 
         for (int var2 = 0; var2 < var1.length; ++var2)
@@ -195,6 +196,27 @@ public class KirModuleExtraRecipes extends KirModule
         this.shapeless(stack(POTION, 1, 16388), var15, GUNPOWDER);
     }
 
+    /** Whether the game has everything in a recipe (an ID, or a stack): older versions lack some (KirExtrasCompat.hasStack). */
+    private static boolean exists(Object o)
+    {
+        if (o instanceof ItemStack)
+        {
+            ItemStack var1 = (ItemStack)o;
+            return KirExtrasCompat.hasStack(KirCompat.itemId(var1), var1.getItemDamage() == KirExtrasCompat.ANY_DAMAGE ? 0 : var1.getItemDamage());
+        }
+
+        return !(o instanceof Integer) || KirExtrasCompat.hasStack(((Integer)o).intValue(), 0);
+    }
+
+    /** A furnace recipe for an ID (any damage), if the game has both. */
+    private void smelt(int id, ItemStack output)
+    {
+        if (exists(Integer.valueOf(id)) && exists(output))
+        {
+            this.smelting.put(Integer.valueOf(id), output);
+        }
+    }
+
     /** An ingredient the way CraftingManager reads one: an ID; a block's (below 256) in a shaped recipe means any damage. */
     private static ItemStack ingredient(Object o, boolean shaped)
     {
@@ -211,9 +233,22 @@ public class KirModuleExtraRecipes extends KirModule
         throw new IllegalArgumentException("Not an ingredient: " + o);
     }
 
-    /** Like CraftingManager.addRecipe: pattern rows, then pairs of character and ingredient. */
+    /** Like CraftingManager.addRecipe: pattern rows, then pairs of character and ingredient. Left out if the game lacks any of it. */
     private void shaped(ItemStack output, Object ... args)
     {
+        if (!exists(output))
+        {
+            return;
+        }
+
+        for (int var12 = 0; var12 < args.length; ++var12)
+        {
+            if (!(args[var12] instanceof String) && !(args[var12] instanceof Character) && !exists(args[var12]))
+            {
+                return;
+            }
+        }
+
         StringBuilder var3 = new StringBuilder();
         int var4 = 0;
         int var5 = 0;
@@ -245,9 +280,22 @@ public class KirModuleExtraRecipes extends KirModule
         this.recipes.add(new ShapedRecipes(var4, var5, var9, output));
     }
 
-    /** Like CraftingManager.addShapelessRecipe. */
+    /** Like CraftingManager.addShapelessRecipe. Left out if the game lacks any of it. */
     private void shapeless(ItemStack output, Object ... args)
     {
+        if (!exists(output))
+        {
+            return;
+        }
+
+        for (int var5 = 0; var5 < args.length; ++var5)
+        {
+            if (!exists(args[var5]))
+            {
+                return;
+            }
+        }
+
         ArrayList var3 = new ArrayList();
 
         for (int var4 = 0; var4 < args.length; ++var4)

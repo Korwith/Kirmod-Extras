@@ -1,0 +1,3 @@
+# Vanilla classes the shared sources name as later versions do (see ci/layout.py).
+# Before 1.2 the sign's model is SignModel.
+ModelSign SignModel

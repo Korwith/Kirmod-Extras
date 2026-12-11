@@ -43,7 +43,7 @@ public class KirModuleFishing extends KirModule
             "What fishing catches, like the Fishing++ mod.",
             describeValue("Vanilla", "only raw fish."),
             describeValue("Treasure", "mostly fish, but also books, saddles, worn bows, fishing rods and leather boots, lily pads, sugar canes, cactus, leather, string, bones, sticks, bowls, bottles, rotten flesh, tripwire hooks and ink sacs. Fish bite a little sooner (every 20 s on average instead of 25)."),
-            note("Works in singleplayer and on a LAN world you host.")
+            note("Catches your Minecraft version doesn't have yet are left out. Works in singleplayer and on a LAN world you host.")
         };
     }
 
@@ -59,7 +59,7 @@ public class KirModuleFishing extends KirModule
 
     public void install()
     {
-        loot = new Object[][] {
+        Object[][] var5 = new Object[][] {
             {KirCompat.item(349), 0, 1, 1, 60, false},
             {KirCompat.item(340), 0, 1, 1, 3, false},
             {KirCompat.block(81), 0, 1, 2, 2, false},
@@ -79,12 +79,21 @@ public class KirModuleFishing extends KirModule
             {KirCompat.block(131), 0, 1, 1, 2, false},
             {KirCompat.item(351), 0, 1, 3, 2, false}
         };
+
+        // What the version doesn't have yet (before 1.3: tripwire hooks; Beta 1.7.3: lily pads, bottles, rotten flesh) is left out.
+        java.util.ArrayList var6 = new java.util.ArrayList();
         totalWeight = 0;
 
-        for (int var1 = 0; var1 < loot.length; ++var1)
+        for (int var1 = 0; var1 < var5.length; ++var1)
         {
-            totalWeight += ((Integer)loot[var1][4]).intValue();
+            if (var5[var1][0] != null)
+            {
+                var6.add(var5[var1]);
+                totalWeight += ((Integer)var5[var1][4]).intValue();
+            }
         }
+
+        loot = (Object[][])var6.toArray(new Object[var6.size()][]);
 
         Item var4 = KirCompat.item(346);
 
@@ -120,7 +129,8 @@ public class KirModuleFishing extends KirModule
                 if (((Boolean)var3[5]).booleanValue() && var8.isItemStackDamageable())
                 {
                     int var9 = var8.getMaxDamage();
-                    var8.setItemDamage(MathHelper.getRandomIntegerInRange(rand, (int)((float)var9 * 0.1F), (int)((float)var9 * 0.8F)));
+                    int var10 = (int)((float)var9 * 0.1F);
+                    var8.setItemDamage(var10 + rand.nextInt((int)((float)var9 * 0.8F) - var10 + 1));
                 }
 
                 return var8;
@@ -149,7 +159,7 @@ public class KirModuleFishing extends KirModule
 
             if (!KirCompat.isRemote(par2World))
             {
-                par2World.spawnEntityInWorld(new KirFishHook(par2World, par3EntityPlayer));
+                KirExtrasCompat.spawnEntity(par2World, new KirFishHook(par2World, par3EntityPlayer));
             }
 
             par3EntityPlayer.swingItem();
@@ -184,7 +194,7 @@ public class KirModuleFishing extends KirModule
 
             // Vanilla bites with a chance of 1/500 a tick (1/300 in rain); one more roll makes it 1/400
             // (1/240), Fishing++'s numbers.
-            boolean var1 = this.worldObj.canLightningStrikeAt(MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY) + 1, MathHelper.floor_double(this.posZ));
+            boolean var1 = KirExtrasCompat.isRainingAt(this.worldObj, MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY) + 1, MathHelper.floor_double(this.posZ));
 
             if (this.rand.nextInt(var1 ? 1196 : 1996) == 0)
             {
@@ -210,10 +220,10 @@ public class KirModuleFishing extends KirModule
             var1.motionX = var2 * var10;
             var1.motionY = var4 * var10 + (double)MathHelper.sqrt_double(var8) * 0.08D;
             var1.motionZ = var6 * var10;
-            this.worldObj.spawnEntityInWorld(var1);
+            KirExtrasCompat.spawnEntity(this.worldObj, var1);
             this.angler.addStat(StatList.fishCaughtStat, 1);
             int var12 = isInGround(this) ? 2 : 1;
-            this.setDead();
+            KirExtrasCompat.setDead(this);
             this.angler.fishEntity = null;
             return var12;
         }

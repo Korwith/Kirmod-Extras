@@ -2,9 +2,11 @@ package net.minecraft.src;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
 
 /**
  * Vanilla names and calls that differ between the Minecraft versions Kirmod Extras supports, behind one API, for
@@ -205,10 +207,16 @@ public final class KirExtrasCompat
         return (NBTTagCompound)list.tagAt(index);
     }
 
-    /** The subtypes of an item (id) a creative tab shows, into out (Item.getSubItems; with the Item from 1.7). */
-    public static void subItems(Item item, int id, CreativeTabs tab, List out)
+    /** Whether the creative inventory lists an item (it has a creative tab, from 1.3; before 1.3 all but technical blocks). */
+    public static boolean inCreativeInventory(Item item)
     {
-        item.getSubItems(id, tab, out);
+        return item.getCreativeTab() != null;
+    }
+
+    /** The subtypes of an item (id) its creative tab shows, into out (Item.getSubItems; with the Item from 1.7). */
+    public static void subItems(Item item, int id, List out)
+    {
+        item.getSubItems(id, item.getCreativeTab(), out);
     }
 
     /** Whether a character can be typed in chat and on signs (ChatAllowedCharacters). */
@@ -319,5 +327,288 @@ public final class KirExtrasCompat
     public static World tileWorld(TileEntity tile)
     {
         return tile.getWorldObj();
+    }
+
+    /** Removes an entity from its world (Entity.setDead; setEntityDead before 1.2). */
+    public static void setDead(Entity entity)
+    {
+        entity.setDead();
+    }
+
+    /** Adds an entity to a world (World.spawnEntityInWorld; entityJoinedWorld before 1.1). */
+    public static boolean spawnEntity(World world, Entity entity)
+    {
+        return world.spawnEntityInWorld(entity);
+    }
+
+    /** A world's provider (World.provider; worldProvider before 1.3). */
+    public static WorldProvider provider(World world)
+    {
+        return world.provider;
+    }
+
+    /**
+     * Whether world is the one the game itself runs, where the modules' world-side work belongs: a WorldServer (before
+     * 1.3, a singleplayer world, the client's own).
+     */
+    public static boolean isServerWorld(World world)
+    {
+        return world instanceof WorldServer;
+    }
+
+    /** Adds a tag to the end of a list (NBTTagList.appendTag; setTag before 1.2). */
+    public static void appendTag(NBTTagList list, NBTBase tag)
+    {
+        list.appendTag(tag);
+    }
+
+    /** A stack read from its tag (ItemStack.loadItemStackFromNBT; Beta 1.7.3's constructor), or null if it has no item. */
+    public static ItemStack loadStack(NBTTagCompound tag)
+    {
+        return ItemStack.loadItemStackFromNBT(tag);
+    }
+
+    /** Whether player is in creative mode (Beta 1.7.3 has none). */
+    public static boolean isCreative(EntityPlayer player)
+    {
+        return player.capabilities.isCreativeMode;
+    }
+
+    /** Whether rain falls at x, y, z (World.canLightningStrikeAt; canBlockBeRainedOn in Beta 1.7.3). */
+    public static boolean isRainingAt(World world, int x, int y, int z)
+    {
+        return world.canLightningStrikeAt(x, y, z);
+    }
+
+    /** Turns a painting to hang facing direction (EntityPainting.setDirection; func_412_b before 1.2). */
+    public static void setPaintingDirection(EntityPainting painting, int direction)
+    {
+        painting.setDirection(direction);
+    }
+
+    /** Whether a painting fits where it hangs (EntityPainting.onValidSurface; func_410_i before 1.2). */
+    public static boolean paintingFits(EntityPainting painting)
+    {
+        return painting.onValidSurface();
+    }
+
+    /** Whether the Use Item button is held (Beta 1.7.3 has no such key binding: the right mouse button). */
+    public static boolean useItemHeld(Minecraft mc)
+    {
+        return KirCompat.keyHeld(mc.gameSettings.keyBindUseItem);
+    }
+
+    /**
+     * Uses stack on side of the block at x, y, z through the player controller, as a right-click does
+     * (PlayerController.sendPlaceBlock before 1.1; onPlayerRightClick, with where the block was hit from 1.3).
+     */
+    public static boolean clickBlock(Minecraft mc, ItemStack stack, int x, int y, int z, int side, Vec3 hit)
+    {
+        return mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, x, y, z, side, hit);
+    }
+
+    /** The point on the rail at x, y, z a minecart there follows (EntityMinecart.func_70489_a; func_514_g before 1.3), or null. */
+    public static Vec3 railPos(EntityMinecart cart, double x, double y, double z)
+    {
+        return cart.func_70489_a(x, y, z);
+    }
+
+    /**
+     * What stands for the game being played, to tell when a new one starts (read a world's saved data again): from 1.3
+     * the integrated server; before 1.3 the singleplayer world's save handler, which its dimensions share.
+     */
+    public static Object gameSession(World world)
+    {
+        return MinecraftServer.getServer();
+    }
+
+    /** EntityEnderman.carriableBlocks: the blocks endermen pick up, by block ID (canCarryBlocks before 1.3), or null. */
+    public static Field endermanCarriableField()
+    {
+        return KirExtrasUtil.findField(EntityEnderman.class, "carriableBlocks");
+    }
+
+    /** How fast a creeper's fuse runs this tick: 1 while it swells, -1 while it shrinks back (EntityCreeper.getCreeperState). */
+    public static int creeperState(EntityCreeper creeper)
+    {
+        return creeper.getCreeperState();
+    }
+
+    /**
+     * WorldServer.newExplosion without breaking or burning blocks: entities are still hurt and pushed, and nearby
+     * players get the explosion packet (with no blocks in it) for the sound, particles and push.
+     */
+    public static void explodeWithoutBlocks(World world, Entity exploder, double x, double y, double z, float size, boolean flaming)
+    {
+        Explosion var9 = new Explosion(world, exploder, x, y, z, size);
+        var9.isFlaming = flaming;
+        var9.doExplosionA();
+        explosionBlocks(var9).clear();
+        var9.doExplosionB(false);
+        Iterator var10 = world.playerEntities.iterator();
+
+        while (var10.hasNext())
+        {
+            EntityPlayer var11 = (EntityPlayer)var10.next();
+
+            if (var11 instanceof EntityPlayerMP && var11.getDistanceSq(x, y, z) < 4096.0D)
+            {
+                sendExplosion((EntityPlayerMP)var11, x, y, z, size, explosionBlocks(var9), (Vec3)explosionKnockback(var9).get(var11));
+            }
+        }
+    }
+
+    /** Vanilla's damage to what a ghast's fireball hits (6 from 1.3; 4 before; none in Beta 1.7.3, only the explosion). */
+    public static void hurtByFireball(Entity hit, EntityFireball fireball)
+    {
+        hit.attackEntityFrom(DamageSource.causeFireballDamage(fireball, fireball.shootingEntity), 6);
+    }
+
+    /** Makes the singleplayer world save what the modules add to its player (KirExtrasHostSave; Kirmod does it from 1.3). */
+    public static void hookHostSave(World world)
+    {
+    }
+
+    /**
+     * The client's view of the host player's inventory container on the integrated server it plays on, or null: from
+     * 1.3 only (before 1.3 a singleplayer world's player is the client's own).
+     */
+    public static Container hostInventoryContainer(Minecraft mc)
+    {
+        try
+        {
+            IntegratedServer var1 = mc.getIntegratedServer();
+            EntityPlayerMP var2 = var1 != null ? KirCompat.playerByName(var1, var1.getServerOwner()) : null;
+            return var2 != null ? KirCompat.inventoryContainer(var2) : null;
+        }
+        catch (RuntimeException var3)
+        {
+            return null;
+        }
+    }
+
+    /** Sends a container's slots to its player, if the player is a server's (from 1.3; before, nothing to send). */
+    public static void sendContainer(EntityPlayer player, Container container)
+    {
+        if (player instanceof EntityPlayerMP)
+        {
+            container.addCraftingToCrafters((EntityPlayerMP)player);
+        }
+    }
+
+    /** Whether a player's inventory container is a singleplayer world's (ContainerPlayer.isLocalWorld; isSinglePlayer before 1.2). */
+    public static boolean isLocalWorld(ContainerPlayer container)
+    {
+        return container.isLocalWorld;
+    }
+
+    /** The heights a natural spawn in chunk may try, from 0 (SpawnerAnimals: up to the chunk's top filled section). */
+    public static int spawnHeight(World world, Chunk chunk)
+    {
+        return chunk == null ? world.getActualHeight() : chunk.getTopFilledSegment() + 16 - 1;
+    }
+
+    /** The world's spawn point: x, y, z (ChunkCoordinates' fields are x, y, z in Beta 1.7.3). */
+    public static int[] spawnPoint(World world)
+    {
+        ChunkCoordinates var1 = world.getSpawnPoint();
+        return new int[] {var1.posX, var1.posY, var1.posZ};
+    }
+
+    /** Whether there is any liquid in a box (World.isAnyLiquid; getIsAnyLiquid before 1.2). */
+    public static boolean isAnyLiquid(World world, AxisAlignedBB box)
+    {
+        return world.isAnyLiquid(box);
+    }
+
+    /** A random mob of type for the biome at x, y, z, or null (WorldServer.spawnRandomCreature; World's before 1.3). */
+    public static SpawnListEntry randomSpawn(World world, EnumCreatureType type, int x, int y, int z)
+    {
+        return ((WorldServer)world).spawnRandomCreature(type, x, y, z);
+    }
+
+    /** Whether a mob of type can spawn at x, y, z (SpawnerAnimals.canCreatureTypeSpawnAtLocation; private before 1.2). */
+    public static boolean canSpawnAt(EnumCreatureType type, World world, int x, int y, int z)
+    {
+        return SpawnerAnimals.canCreatureTypeSpawnAtLocation(type, world, x, y, z);
+    }
+
+    /** Draws a block as in the inventory, with the inventory's tint (RenderBlocks.renderBlockAsItem; renderBlockOnInventory before 1.1). */
+    public static void renderBlockAsItem(RenderBlocks renderer, Block block, int meta)
+    {
+        renderer.useInventoryTint = true;
+        renderer.renderBlockAsItem(block, meta, 1.0F);
+    }
+
+    /** How many render passes an item's icon has (2 for Item.requiresMultipleRenderPasses; 1 before 1.1). */
+    public static int renderPasses(Item item)
+    {
+        return item.requiresMultipleRenderPasses() ? 2 : 1;
+    }
+
+    /** Whether a block is a cocoa pod (BlockCocoa; cocoa pods came with 1.3). */
+    public static boolean isCocoa(Block block)
+    {
+        return block instanceof BlockCocoa;
+    }
+
+    /** Whether a material stops liquids and entities (Material.blocksMovement; getIsSolid before 1.2). */
+    public static boolean blocksMovement(Material material)
+    {
+        return material.blocksMovement();
+    }
+
+    /** Lets an experience orb be absorbed straight away (its pickup delay, EntityXPOrb.field_70532_c). */
+    public static void clearXpOrbDelay(EntityXPOrb orb)
+    {
+        orb.field_70532_c = 0;
+    }
+
+    /** Draws a sign's board and stick (ModelSign.renderSign; SignModel.func_887_a in Beta 1.7.3). */
+    public static void renderSignModel(ModelSign model)
+    {
+        model.renderSign();
+    }
+
+    /** The parameters of Block.onBlockActivated (blockActivated before 1.3, without the side and the hit point). */
+    public static final Class[] BLOCK_ACTIVATED_PARAMS = new Class[] {World.class, Integer.TYPE, Integer.TYPE, Integer.TYPE, EntityPlayer.class, Integer.TYPE, Float.TYPE, Float.TYPE, Float.TYPE};
+
+    /**
+     * Whether the modules' world tick (KirWorldHook) comes after the world's entities have ticked: before 1.3 it is
+     * hooked into the tile entities' loop, which follows the entities'; from 1.3 it runs right before the entities.
+     */
+    public static final boolean WORLD_TICK_AFTER_ENTITIES = false;
+
+    /**
+     * The host player's tag as the world last saved it, with what the modules added (KirModule.onSaveHostPlayer), or
+     * null: before 1.3 read from level.dat (KirExtrasHostSave.savedPlayerTag), as the world forgets it once the
+     * player spawns; from 1.3 the world's own copy.
+     */
+    public static NBTTagCompound hostPlayerTag(World world)
+    {
+        return world.getWorldInfo().getPlayerNBTTagCompound();
+    }
+
+    /** Whether the game has an item (or block) of this ID and damage: Beta 1.7.3 also has only 4 kinds of slab (stone, sandstone, wooden, cobblestone). */
+    public static boolean hasStack(int id, int damage)
+    {
+        return KirCompat.item(id) != null;
+    }
+
+    private static final Field fieldBlockHitDelay = KirExtrasUtil.findField(PlayerControllerMP.class, "blockHitDelay");
+
+    /**
+     * The field of a player controller that counts the ticks before the next block starts breaking (blockHitDelay of
+     * PlayerControllerMP, which plays every world from 1.3), or null.
+     */
+    public static Field blockHitDelayField(Object controller)
+    {
+        return controller instanceof PlayerControllerMP ? fieldBlockHitDelay : null;
+    }
+
+    /** Whether blockHitDelayField found the fields it needs. */
+    public static boolean hasBlockHitDelay()
+    {
+        return fieldBlockHitDelay != null;
     }
 }

@@ -46,7 +46,7 @@ public class KirModuleFullbright extends KirModule
 
     public void update(Minecraft mc)
     {
-        WorldProvider var2 = mc.theWorld == null ? null : mc.theWorld.provider;
+        WorldProvider var2 = mc.theWorld == null ? null : KirExtrasCompat.provider(mc.theWorld);
         boolean var3 = this.getValue() == 1;
 
         if (this.litProvider != null && (this.litProvider != var2 || !var3))

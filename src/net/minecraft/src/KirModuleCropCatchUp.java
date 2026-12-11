@@ -498,7 +498,7 @@ public class KirModuleCropCatchUp extends KirModule
         {
             return KIND_NETHER_WART;
         }
-        else if (block instanceof BlockCocoa)
+        else if (KirExtrasCompat.isCocoa(block))
         {
             return KIND_COCOA;
         }

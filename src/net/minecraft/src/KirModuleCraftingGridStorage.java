@@ -2,7 +2,6 @@ package net.minecraft.src;
 
 import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.MinecraftServer;
 
 /**
  * Crafting Grid Storage: "On" makes the inventory's 2x2 crafting grid keep its items when the inventory
@@ -19,7 +18,7 @@ public class KirModuleCraftingGridStorage extends KirModule
     private static final String[] VALUES = new String[] {"Off", "On"};
     private static final String TAG = "KirmodCraftingGrid";
 
-    /** The server whose level.dat grid has been read, and the host player last seen on it. */
+    /** The game (KirExtrasCompat.gameSession) whose level.dat grid has been read, and the host player last seen in it. */
     private WeakReference loadedServer = new WeakReference((Object)null);
     private WeakReference lastHost = new WeakReference((Object)null);
     private NBTTagList pendingLoad;
@@ -63,6 +62,7 @@ public class KirModuleCraftingGridStorage extends KirModule
     public void update(Minecraft mc)
     {
         KirWorldHook.installAll(mc);
+        KirExtrasCompat.hookHostSave(mc.theWorld);
 
         if (mc.thePlayer != null && !(mc.currentScreen instanceof GuiContainer))
         {
@@ -95,16 +95,7 @@ public class KirModuleCraftingGridStorage extends KirModule
             return false;
         }
 
-        try
-        {
-            IntegratedServer var3 = var2.getIntegratedServer();
-            EntityPlayerMP var4 = KirCompat.playerByName(var3, var3.getServerOwner());
-            return var4 != null && KirCompat.inventoryContainer(var4) instanceof KirContainerPlayer;
-        }
-        catch (RuntimeException var5)
-        {
-            return false;
-        }
+        return KirExtrasCompat.hostInventoryContainer(var2) instanceof KirContainerPlayer;
     }
 
     /** Gives player a KirContainerPlayer with the same grid; returns the new one, or null if it already had one. */
@@ -116,7 +107,7 @@ public class KirModuleCraftingGridStorage extends KirModule
         }
 
         ContainerPlayer var1 = (ContainerPlayer)KirCompat.inventoryContainer(player);
-        KirContainerPlayer var2 = new KirContainerPlayer(player.inventory, var1.isLocalWorld, player);
+        KirContainerPlayer var2 = new KirContainerPlayer(player.inventory, KirExtrasCompat.isLocalWorld(var1), player);
 
         for (int var3 = 0; var3 < 4; ++var3)
         {
@@ -134,13 +125,13 @@ public class KirModuleCraftingGridStorage extends KirModule
 
     public void onServerPlayerTick(EntityPlayer player)
     {
-        MinecraftServer var2 = MinecraftServer.getServer();
+        Object var2 = KirExtrasCompat.gameSession(player.worldObj);
 
         if (this.loadedServer.get() != var2)
         {
             this.loadedServer = new WeakReference(var2);
             this.lastHost = new WeakReference((Object)null);
-            NBTTagCompound var3 = player.worldObj.getWorldInfo().getPlayerNBTTagCompound();
+            NBTTagCompound var3 = KirExtrasCompat.hostPlayerTag(player.worldObj);
             this.pendingLoad = var3 != null && var3.hasKey(TAG) ? KirExtrasCompat.tagList(var3, TAG) : null;
         }
 
@@ -159,7 +150,7 @@ public class KirModuleCraftingGridStorage extends KirModule
 
                     if (var8 < 4 && var4.craftMatrix.getStackInSlot(var8) == null)
                     {
-                        var4.craftMatrix.setInventorySlotContents(var8, ItemStack.loadItemStackFromNBT(var7));
+                        var4.craftMatrix.setInventorySlotContents(var8, KirExtrasCompat.loadStack(var7));
                     }
                 }
 
@@ -178,7 +169,7 @@ public class KirModuleCraftingGridStorage extends KirModule
                     {
                         var9.craftMatrix.setInventorySlotContents(var10, (ItemStack)null);
 
-                        if (var5.getHealth() > 0)
+                        if (KirCompat.health(var5) > 0.0F)
                         {
                             var4.craftMatrix.setInventorySlotContents(var10, var11);
                         }
@@ -190,15 +181,12 @@ public class KirModuleCraftingGridStorage extends KirModule
                 }
             }
 
-            if (player instanceof EntityPlayerMP)
-            {
-                var4.addCraftingToCrafters((EntityPlayerMP)player);
-            }
+            KirExtrasCompat.sendContainer(player, var4);
         }
 
         this.lastHost = new WeakReference(player);
 
-        if (player.getHealth() <= 0 && KirCompat.inventoryContainer(player) instanceof KirContainerPlayer)
+        if (KirCompat.health(player) <= 0.0F && KirCompat.inventoryContainer(player) instanceof KirContainerPlayer)
         {
             empty(player, true);
         }
@@ -247,7 +235,7 @@ public class KirModuleCraftingGridStorage extends KirModule
                 NBTTagCompound var7 = new NBTTagCompound();
                 var7.setByte("Slot", (byte)var5);
                 var6.writeToNBT(var7);
-                var4.appendTag(var7);
+                KirExtrasCompat.appendTag(var4, var7);
             }
         }
 

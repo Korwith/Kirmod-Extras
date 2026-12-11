@@ -34,7 +34,7 @@ public class KirModuleStackSizes extends KirModule
             "Lets items that normally stack to 1 or 16 stack to 64.",
             describeValue("Vanilla", "vanilla stack sizes."),
             describeValue("64", "boats, minecarts (all three), wooden and iron doors, signs, saddles, eggs, snowballs and ender pearls stack to 64."),
-            note("Potions, buckets and mushroom stew are left alone: using one empties the whole stack. Works in singleplayer and on a LAN world you host.")
+            note("Potions, buckets and mushroom stew are left alone: using one empties the whole stack. Items your Minecraft version doesn't have yet are left out. Works in singleplayer and on a LAN world you host.")
         };
     }
 
@@ -47,12 +47,18 @@ public class KirModuleStackSizes extends KirModule
     {
         // By id: boat, minecart, storage and powered minecart, wooden and iron door, sign, saddle, egg, snowball, ender pearl.
         int[] var3 = new int[] {333, 328, 342, 343, 324, 330, 323, 329, 344, 332, 368};
-        this.items = new Item[var3.length];
+        java.util.ArrayList var5 = new java.util.ArrayList();
 
+        // Ender pearls came with Beta 1.8: what the version doesn't have is left out.
         for (int var4 = 0; var4 < var3.length; ++var4)
         {
-            this.items[var4] = KirCompat.item(var3[var4]);
+            if (KirCompat.item(var3[var4]) != null)
+            {
+                var5.add(KirCompat.item(var3[var4]));
+            }
         }
+
+        this.items = (Item[])var5.toArray(new Item[var5.size()]);
 
         this.vanillaSizes = new int[this.items.length];
 

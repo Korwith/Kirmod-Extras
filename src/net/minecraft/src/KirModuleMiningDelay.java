@@ -5,7 +5,8 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Mining Delay (from ClickMiningFix): after a block breaks, vanilla's player controller waits 5 ticks
- * (blockHitDelay) before it starts on the next one. Every frame, a delay above the chosen value is
+ * (blockHitDelay; before 1.3 singleplayer's controllers have their own, see KirExtrasCompat.blockHitDelayField)
+ * before it starts on the next one. Every frame, a delay above the chosen value is
  * lowered to it, so the next block starts after 2, 1 or 0 ticks. ClickMiningFix did the same by
  * replacing PlayerControllerMP, which took Forge's copy of that class out of the game.
  */
@@ -13,8 +14,6 @@ public class KirModuleMiningDelay extends KirModule
 {
     private static final String[] VALUES = new String[] {"Default", "2 ticks", "1 tick", "0 ticks"};
     private static final int[] DELAYS = new int[] {5, 2, 1, 0};
-
-    private static final Field fieldBlockHitDelay = KirExtrasUtil.findField(PlayerControllerMP.class, "blockHitDelay");
 
     public KirModuleMiningDelay()
     {
@@ -45,18 +44,20 @@ public class KirModuleMiningDelay extends KirModule
 
     public boolean isAvailable()
     {
-        return fieldBlockHitDelay != null;
+        return KirExtrasCompat.hasBlockHitDelay();
     }
 
     public void update(Minecraft mc)
     {
-        if (this.getValue() > 0 && mc.playerController != null && fieldBlockHitDelay != null)
+        Field var3 = this.getValue() > 0 ? KirExtrasCompat.blockHitDelayField(mc.playerController) : null;
+
+        if (var3 != null)
         {
             int var2 = DELAYS[this.getValue()];
 
-            if (KirUtil.getInt(fieldBlockHitDelay, mc.playerController, 0) > var2)
+            if (KirUtil.getInt(var3, mc.playerController, 0) > var2)
             {
-                KirUtil.setInt(fieldBlockHitDelay, mc.playerController, var2);
+                KirUtil.setInt(var3, mc.playerController, var2);
             }
         }
     }

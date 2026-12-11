@@ -128,7 +128,7 @@ public class KirModulePaintingPicker extends KirModule
         if (!searched)
         {
             searched = true;
-            Class[] var5 = new Class[] {World.class, Integer.TYPE, Integer.TYPE, Integer.TYPE, EntityPlayer.class, Integer.TYPE, Float.TYPE, Float.TYPE, Float.TYPE};
+            Class[] var5 = KirExtrasCompat.BLOCK_ACTIVATED_PARAMS;
             Method[] var6 = Block.class.getDeclaredMethods();
 
             for (int var7 = 0; var7 < var6.length; ++var7)
@@ -166,9 +166,9 @@ public class KirModulePaintingPicker extends KirModule
         for (int var8 = 0; var8 < var6.length; ++var8)
         {
             var5.art = var6[var8];
-            var5.setDirection(direction);
+            KirExtrasCompat.setPaintingDirection(var5, direction);
 
-            if (var5.onValidSurface())
+            if (KirExtrasCompat.paintingFits(var5))
             {
                 var7.add(var6[var8]);
             }
@@ -204,16 +204,16 @@ public class KirModulePaintingPicker extends KirModule
 
                 EntityPainting var3 = new EntityPainting(player.worldObj, x, y, z, direction);
                 var3.art = art;
-                var3.setDirection(direction);
+                KirExtrasCompat.setPaintingDirection(var3, direction);
 
-                if (!var3.onValidSurface())
+                if (!KirExtrasCompat.paintingFits(var3))
                 {
                     return "\u00a7c" + art.title + " doesn't fit there any more.";
                 }
 
-                player.worldObj.spawnEntityInWorld(var3);
+                KirExtrasCompat.spawnEntity(player.worldObj, var3);
 
-                if (!player.capabilities.isCreativeMode)
+                if (!KirExtrasCompat.isCreative(player))
                 {
                     --var2.stackSize;
 

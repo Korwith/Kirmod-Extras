@@ -25,7 +25,8 @@ import net.minecraft.client.Minecraft;
  * the world at all but once for each movement packet the player sends. Like vanilla, a ridden cart moves
  * 3/4 of its speed. Off the rails the vanilla limit still applies.
  * It runs on the integrated server only (for every cart in the world); on a remote server carts move
- * as the server decides.
+ * as the server decides. Before 1.3 it runs on the singleplayer world, right after its entities tick
+ * (KirExtrasCompat.WORLD_TICK_AFTER_ENTITIES): the cart's vanilla move of the tick is then already done.
  */
 public class KirModuleMinecartSpeed extends KirModule
 {
@@ -162,8 +163,10 @@ public class KirModuleMinecartSpeed extends KirModule
         // The distance vanilla would move this tick without its limit (3/4 of the speed when ridden),
         // less the world update's own move and what the cart moved since the last one. The world does
         // not update a cart with a player in it; the player's movement packets do (see WorldServer).
+        // Before 1.3 this runs after the world's entities have ticked, so the update's move is already
+        // in what the cart moved since the last one.
         double var6 = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ) * (cart.riddenByEntity != null ? 0.75D : 1.0D);
-        double var8 = Math.min(var6, limit) - (cart.riddenByEntity instanceof EntityPlayer ? 0.0D : STEP);
+        double var8 = Math.min(var6, limit) - (KirExtrasCompat.WORLD_TICK_AFTER_ENTITIES || cart.riddenByEntity instanceof EntityPlayer ? 0.0D : STEP);
         double[] var10 = (double[])this.endOfTick.get(cart);
 
         if (var10 != null)
@@ -231,7 +234,7 @@ public class KirModuleMinecartSpeed extends KirModule
             return false;
         }
 
-        Vec3 var12 = cart.func_70489_a(cart.posX, cart.posY, cart.posZ);
+        Vec3 var12 = KirExtrasCompat.railPos(cart, cart.posX, cart.posY, cart.posZ);
         int[][] var13 = RAIL_ENDS[var9];
 
         // Point the motion along the rail, whichever way the cart is going.
@@ -285,7 +288,7 @@ public class KirModuleMinecartSpeed extends KirModule
         }
 
         // Faster for each block down, slower for each block up, as in vanilla.
-        Vec3 var36 = cart.func_70489_a(cart.posX, cart.posY, cart.posZ);
+        Vec3 var36 = KirExtrasCompat.railPos(cart, cart.posX, cart.posY, cart.posZ);
 
         if (var36 != null && var12 != null)
         {

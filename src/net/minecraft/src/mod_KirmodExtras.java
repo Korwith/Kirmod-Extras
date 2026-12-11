@@ -10,12 +10,14 @@ package net.minecraft.src;
  *   - Camera: Freecam, Freecam Speed
  *   - Signs (under Gameplay): Sign Editing, Sign Item Display
  *
- * Needs Kirmod 1.39 or later, built for the same Minecraft version (1.3.2, 1.4.7, 1.5.2, 1.6.4 or 1.7.10; see
- * versions/ and ci/layout.py). The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
+ * Needs Kirmod 1.39 or later, built for the same Minecraft version (Beta 1.7.3, 1.0, 1.1, 1.2.5, 1.3.2, 1.4.7, 1.5.2,
+ * 1.6.4 or 1.7.10; see versions/ and ci/layout.py). It extends Kirmod's KirBaseMod, which passes ModLoader's
+ * capitalized hooks of the versions before 1.2 on to load() and getVersion(). A module for something a version
+ * doesn't have stays registered (its key stays in Kirmod.cfg) and shows as unavailable, with the reason. The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
  * Fullbright U, Item Magnet L), so moving from Kirmod 1.25 keeps every value. Without this mod those
  * features are simply missing, and their values stay in Kirmod.cfg for when it comes back.
  */
-public class mod_KirmodExtras extends BaseMod
+public class mod_KirmodExtras extends KirBaseMod
 {
     /** Extras' own tabs; Gameplay (and World under it) and Camera are the names Kirmod uses too. */
     public static final String CATEGORY_MINECARTS = "Minecarts";
@@ -119,10 +121,10 @@ public class mod_KirmodExtras extends BaseMod
         mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Item Magnet", 38), ITEM_MAGNET);
         mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Instant XP Pickup", 37), XP_PICKUP);
 
-        if (AUTO_TRADER.isEnabled())
+        if (AUTO_TRADER.isEnabled() && AUTO_TRADER.isAvailable())
         {
             // Read by Auto Trader in the trading screen, not through keyboardEvent.
-            ModLoader.registerKey(this, KirModuleAutoTrader.KEY, false);
+            KirBaseMod.registerKey(this, KirModuleAutoTrader.KEY, false);
             mod_Kirmod.registerPluginKey(PLUGIN, (String)null, KirModuleAutoTrader.KEY, "In a villager's trading screen, makes the trade shown as many times as your items allow.");
         }
     }

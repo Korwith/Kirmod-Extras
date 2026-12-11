@@ -1,0 +1,4 @@
+# Shared folders laid over src/ before this version's own (see ci/layout.py).
+# What the versions before 1.3 share: stand-ins for the modules of what came with 1.3 (villager trading, tripwire,
+# sideways logs), and the copies of the modules whose world-side work ran on the integrated server.
+layers/pre-1.3

@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.MinecraftServer;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
@@ -51,7 +50,7 @@ public class KirModuleSignItems extends KirModule
     /** The sign of the sign screen that is open (vanilla's too), which shows its text while it is typed. */
     private TileEntitySign screenSign;
 
-    /** The server whose level.dat signs have been read (server thread). */
+    /** The game (KirExtrasCompat.gameSession) whose level.dat signs have been read (server thread). */
     private WeakReference loadedServer = new WeakReference((Object)null);
 
     /** Normalized item name to the item it names; built when first needed, in the game's language. */
@@ -143,6 +142,7 @@ public class KirModuleSignItems extends KirModule
     public void update(Minecraft mc)
     {
         KirWorldHook.installAll(mc);
+        KirExtrasCompat.hookHostSave(mc.theWorld);
         this.choicesActive = mc.theWorld != null && (KirInteraction.isOnIntegratedServer(mc) || KirLocalGame.isLocal(mc));
         this.screenSign = null;
 
@@ -196,7 +196,7 @@ public class KirModuleSignItems extends KirModule
     private static String key(TileEntitySign sign)
     {
         World var1 = KirExtrasCompat.tileWorld(sign);
-        return key(var1 != null && var1.provider != null ? KirCompat.dimension(var1.provider) : 0, KirCompat.tileX(sign), KirCompat.tileY(sign), KirCompat.tileZ(sign));
+        return key(var1 != null && KirExtrasCompat.provider(var1) != null ? KirCompat.dimension(KirExtrasCompat.provider(var1)) : 0, KirCompat.tileX(sign), KirCompat.tileY(sign), KirCompat.tileZ(sign));
     }
 
     /** Whether this sign was set to show its text (only counts where choices are saved). */
@@ -336,9 +336,9 @@ public class KirModuleSignItems extends KirModule
                     continue;
                 }
 
-                CreativeTabs var6 = var5.getCreativeTab();
+                boolean var6 = KirExtrasCompat.inCreativeInventory(var5);
 
-                if ((var3 == 0) != (var6 != null))
+                if ((var3 == 0) != var6)
                 {
                     continue;
                 }
@@ -347,9 +347,9 @@ public class KirModuleSignItems extends KirModule
 
                 try
                 {
-                    if (var6 != null && var5.getHasSubtypes())
+                    if (var6 && var5.getHasSubtypes())
                     {
-                        KirExtrasCompat.subItems(var5, var4, var6, var7);
+                        KirExtrasCompat.subItems(var5, var4, var7);
                     }
                 }
                 catch (RuntimeException var11)
@@ -397,7 +397,7 @@ public class KirModuleSignItems extends KirModule
 
     public void onServerPlayerTick(EntityPlayer player)
     {
-        MinecraftServer var2 = MinecraftServer.getServer();
+        Object var2 = KirExtrasCompat.gameSession(player.worldObj);
 
         if (this.loadedServer.get() == var2)
         {
@@ -406,7 +406,7 @@ public class KirModuleSignItems extends KirModule
 
         this.loadedServer = new WeakReference(var2);
         Set var3 = Collections.synchronizedSet(new HashSet());
-        NBTTagCompound var4 = player.worldObj.getWorldInfo().getPlayerNBTTagCompound();
+        NBTTagCompound var4 = KirExtrasCompat.hostPlayerTag(player.worldObj);
 
         if (var4 != null && var4.hasKey(TAG))
         {
@@ -452,7 +452,7 @@ public class KirModuleSignItems extends KirModule
                 var11.setInteger("X", var8);
                 var11.setInteger("Y", var9);
                 var11.setInteger("Z", var10);
-                var4.appendTag(var11);
+                KirExtrasCompat.appendTag(var4, var11);
             }
         }
 
@@ -512,7 +512,7 @@ public class KirModuleSignItems extends KirModule
             KirExtrasCompat.bindSignTexture(this);
             GL11.glPushMatrix();
             GL11.glScalef(var12, -var12, -var12);
-            this.modelSign.renderSign();
+            KirExtrasCompat.renderSignModel(this.modelSign);
             GL11.glPopMatrix();
 
             // The text's space: x right, y down, z out of the sign, one unit a pixel of the font.
@@ -561,7 +561,7 @@ public class KirModuleSignItems extends KirModule
                 KirCompat.bindTexture(var6, "/terrain.png");
 
                 // Lit like in the inventory: the GUI's lights, set in this space, which is turned like the GUI's.
-                RenderHelper.enableGUIStandardItemLighting();
+                KirCompat.enableGuiItemLighting();
                 GL11.glEnable(GL11.GL_NORMALIZE);
                 boolean var9 = this.pushFlattening();
 
@@ -575,8 +575,7 @@ public class KirModuleSignItems extends KirModule
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
                 setColor(KirExtrasCompat.itemColor(stack, 0));
                 GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-                this.renderBlocks.useInventoryTint = true;
-                this.renderBlocks.renderBlockAsItem(var8, var7, 1.0F);
+                KirExtrasCompat.renderBlockAsItem(this.renderBlocks, var8, var7);
                 GL11.glPopMatrix();
 
                 if (var9)
@@ -589,7 +588,7 @@ public class KirModuleSignItems extends KirModule
             else
             {
                 GL11.glDisable(GL11.GL_LIGHTING);
-                int var10 = var5.requiresMultipleRenderPasses() ? 2 : 1;
+                int var10 = KirExtrasCompat.renderPasses(var5);
 
                 for (int var11 = 0; var11 < var10; ++var11)
                 {

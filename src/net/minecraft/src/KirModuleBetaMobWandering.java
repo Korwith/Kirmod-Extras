@@ -62,7 +62,7 @@ public class KirModuleBetaMobWandering extends KirModule
     public String[] getTooltip()
     {
         return new String[] {
-            "Whether mobs more than 32 blocks from you keep moving. Since 1.2 they stand still 5 seconds after you walk away; in Beta they kept wandering, swimming and pathing wherever they were.",
+            "Whether mobs more than 32 blocks from you keep moving. Since Beta 1.8 they stand still 5 seconds after you walk away; in Beta they kept wandering, swimming and pathing wherever they were.",
             describeValue("Off", "vanilla: far mobs stop moving."),
             describeValue("On", "like Beta 1.7.3: every mob in loaded chunks keeps moving. Far mobs still despawn as often as before."),
             note("Works in singleplayer and on a LAN world you host.")
@@ -96,7 +96,7 @@ public class KirModuleBetaMobWandering extends KirModule
     /** Called on the server thread right before a server world ticks its entities. */
     public void onServerWorldTick(World world)
     {
-        if (this.getValue() == 0 || !(world instanceof WorldServer) || world.playerEntities.isEmpty())
+        if (this.getValue() == 0 || !KirExtrasCompat.isServerWorld(world) || world.playerEntities.isEmpty())
         {
             return;
         }
@@ -156,7 +156,7 @@ public class KirModuleBetaMobWandering extends KirModule
 
         if (var5[0] > 0 && var5[0] + var4 > DESPAWN_AGE && this.rand.nextInt(DESPAWN_CHANCE) == 0 && canDespawn(mob))
         {
-            mob.setDead();
+            KirExtrasCompat.setDead(mob);
             this.counters.remove(mob);
         }
     }

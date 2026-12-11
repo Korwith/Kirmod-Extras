@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
  * neighbours is solid, at most every 140 ms. Walking backwards off an edge, or forwards while looking
  * up, builds a bridge without sneaking to the edge.
  *
- * Placement goes through mc.playerController.onPlayerRightClick like a normal click, so it works on
+ * Placement goes through mc.playerController like a normal click (KirExtrasCompat.clickBlock), so it works on
  * servers too, and Sneak Place and the Tile Suppressor see it like any other click.
  */
 public class KirModuleBridgeAssist extends KirModule
@@ -48,7 +48,7 @@ public class KirModuleBridgeAssist extends KirModule
 
     public void update(Minecraft mc)
     {
-        if (this.getValue() != 1 || mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null || mc.playerController == null || !KirCompat.keyHeld(mc.gameSettings.keyBindUseItem))
+        if (this.getValue() != 1 || mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null || mc.playerController == null || !KirExtrasCompat.useItemHeld(mc))
         {
             return;
         }
@@ -101,7 +101,7 @@ public class KirModuleBridgeAssist extends KirModule
                 // The hit point is the middle of the neighbour's face that touches the target.
                 Vec3 var11 = KirCompat.vec3(mc.theWorld, (double)var8 + 0.5D - (double)var7[0] * 0.5D, (double)var9 + 0.5D - (double)var7[1] * 0.5D, (double)var10 + 0.5D - (double)var7[2] * 0.5D);
 
-                if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, var8, var9, var10, var7[3], var11))
+                if (KirExtrasCompat.clickBlock(mc, stack, var8, var9, var10, var7[3], var11))
                 {
                     return true;
                 }
