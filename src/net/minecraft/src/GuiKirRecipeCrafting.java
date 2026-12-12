@@ -32,9 +32,10 @@ public class GuiKirRecipeCrafting extends KirGuiCraftingBase implements KirRecip
     protected void drawBackgroundLayer(float partialTicks, int mouseX, int mouseY)
     {
         // GuiCrafting centres its texture itself; draw it at guiLeft so it moves with the book.
-        // KirTheme.textureColor: Kirmod's Dark Theme darkens the texture like the book's panel.
-        KirTheme.textureColor();
+        // KirTheme.textureColor: Kirmod's Dark Theme darkens the texture like the book's panel. It reads the bound
+        // texture to allow for crafting.png being darkened by Kirmod already, so bind it first.
         KirCompat.bindTexture(this.mc, "/gui/crafting.png");
+        KirTheme.textureColor();
         this.drawTexturedModalRect(this.getGuiLeft(), this.getGuiTop(), 0, 0, this.getXSize(), this.getYSize());
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.book.drawBackground(mouseX, mouseY);

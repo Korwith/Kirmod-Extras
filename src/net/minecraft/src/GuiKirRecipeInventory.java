@@ -32,6 +32,11 @@ public class GuiKirRecipeInventory extends KirGuiInventoryBase implements KirRec
         int var4 = this.getGuiLeft();
         int var5 = this.getGuiTop();
         // Kirmod's Dark Theme: coat inventory.png like the book, but not the player model in its black box.
+        // coatPanel only makes up what Kirmod hasn't already darkened inventory.png by, which it reads from the bound
+        // texture: vanilla's background leaves the player's skin bound (it draws the model last), so bind
+        // inventory.png again first, or the already-dark panel is coated a second time and comes out darker
+        // than the tint.
+        KirCompat.bindTexture(this.mc, "/gui/inventory.png");
         KirTheme.coatPanel(var4, var5, var4 + this.getXSize(), var5 + this.getYSize(), var4 + 26, var5 + 8, var4 + 78, var5 + 78);
         this.book.drawBackground(mouseX, mouseY);
     }
