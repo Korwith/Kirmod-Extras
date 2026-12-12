@@ -110,7 +110,7 @@ Things to know:
 
 ## Building
 
-Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 9 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag publishes a release.
+Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 9 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag (`v1.6`, or `v1.6-build2` for a rebuild) publishes a GitHub release and uploads every zip to [Modrinth](https://modrinth.com/mod/kirmod-extras).
 
 Local build (Kirmod and MCPCommit cloned next to this repo, Python 3.8+, JDK 8):
 
