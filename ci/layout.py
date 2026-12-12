@@ -15,7 +15,10 @@ files of its own over them. The build folder gets:
   so Extras never ships a vanilla class: those come with Kirmod.
 - src/: src/, then each folder listed in versions/<version>/layers.txt, then versions/<version>/src/, each laid
   over the last (a file replaces the one of the same path before it, or adds one); paths listed in
-  versions/<version>/remove.txt are left out. The vanilla classes Kirmod's versions/<version>/renames.txt renames
+  versions/<version>/remove.txt are left out. Each source then keeps the lines meant for the version, with Kirmod's
+  preprocessor: what differs between versions (KirExtrasCompat, the Kir*Base classes...) is written once, with each
+  version's lines between //#if MC >= 1.5 / //#elif / //#else / //#endif, and a source with no code left for the
+  version is left out (see Kirmod's ci/layout.py, preprocess). The vanilla classes Kirmod's versions/<version>/renames.txt renames
   (before 1.3: Vec3 is Vec3D, and Kirmod's KirTextField stands in for GuiTextField) are renamed as in Kirmod, then
   those this repository's versions/<version>/renames.txt renames (Beta 1.7.3: EntityFishHook is EntityFish). The
   imports are corrected for the version's vanilla packages as Kirmod's are (1.6.4: Minecraft in net.minecraft.src;
@@ -303,6 +306,9 @@ def main():
             os.remove(path)
         else:
             fail('remove: %s is not in the build' % rel)
+    if not hasattr(kl, 'preprocess'):
+        fail('Kirmod (%s) is too old: its ci/layout.py has no //#if preprocessor (update the Kirmod checkout)' % kirmod)
+    kl.preprocess(args.version, src)
 
     clash = sorted(class_names(src) & class_names(libs))
     if clash:

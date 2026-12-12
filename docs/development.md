@@ -21,18 +21,18 @@ The same scheme as Kirmod's:
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The code every version shares: nearly all of Kirmod Extras. |
-| `layers/liquids-pre-1.3/`, `layers/liquids-1.3/`, `layers/liquids-1.5/` | `KirBlockFlowing` (Lava Decay, Infinite Water), a copy of vanilla's flowing liquid: 1.0's to 1.2.5's, 1.3's and 1.4's, and 1.5's and 1.6's. Listed in the versions' `layers.txt`. |
+| `src/` | The code every version shares: nearly all of Kirmod Extras, `KirExtrasCompat` and the `Kir*Base` classes included. Where versions differ, a class holds each version's lines between `//#if MC` lines, as in Kirmod (see Kirmod's development.md, One source for every version); a class only some versions have is wrapped in one `//#if` (`KirBlockLogBase`, `KirGuiMerchantBase`: `MC >= 1.3`). `KirBlockFlowing` (Lava Decay, Infinite Water) is each version's copy of vanilla's flowing liquid in one file. |
 | `layers/pre-1.3/` | What the versions before the integrated server (Beta 1.7.3, 1.0, 1.1, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
-| `versions/<minecraft>/src/` | That version's own files: `KirExtrasCompat`, small `Kir*Base` classes, and its copies of the classes that differ too much to share (1.7.10: `KirBlockFlowing`, the tripwire block, Fishing Loot; Beta 1.7.3: `KirBlockFlowing` and the stand-ins of the modules it has no use for). Before 1.3 `KirAnvilChunkLoaderBase` is that version's chunk loader with Crop Catch-Up's two hooks: a copy of McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), and AnvilChunkLoader in 1.2.5. |
-| `versions/<minecraft>/src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so its copies move the screen by widening `width` while vanilla's drawing and clicks run. |
+| `versions/<minecraft>/src/` | What only that version has: stand-ins that replace a shared module whole (Beta 1.7.3: the modules it has no use for; 1.7.10: Fishing Loot). A version's own way of making a call goes in the shared class under `//#if MC`, never in a copy here. |
+| `src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so there the screen is moved by widening `width` while vanilla's drawing and clicks run. |
+| `src/.../KirAnvilChunkLoaderBase.java` | Each version's chunk loader with Crop Catch-Up's two hooks: before 1.2 a copy of McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), from 1.2.5 AnvilChunkLoader. |
 | `resources/` | Packed into every zip as it is (`kirrecipebook/book.png`, the Recipe Book's button icon). |
 | `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, and Beta 1.7.3's fishing hook is `EntityFish`. Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3). |
 | `versions/<minecraft>/omnimcp.json` | Overrides for that version's build (usually none). |
 | `omnimcp.json` | The mod's name, version and file name. The MCP pack, ModLoader, patches and `exclude` come from Kirmod's `versions/<minecraft>/omnimcp.json`. |
 
 The layout copies `src/`, then each layer, then the version's folder over it (a file replaces the one of the same
-path), renames the vanilla classes Kirmod's and this repository's `renames.txt` list, corrects the imports for the
+path), keeps each source's lines for the version (`//#if MC`), renames the vanilla classes Kirmod's and this repository's `renames.txt` list, corrects the imports for the
 version's vanilla packages (as Kirmod's does), and generates `KirExtrasNames.java`. Kirmod's laid-out `src/` is the build's `libraries`: compiled, never shipped. Kirmod's patches
 are applied for compiling, and every class they touch (`Tessellator`, from 1.6 `Main`) is excluded, so the zip only
 ever holds Extras' own classes.
@@ -41,8 +41,8 @@ ever holds Extras' own classes.
 
 - Write against 1.3.2's MCP names in `src/`. Where a vanilla name or call differs, use Kirmod's `KirCompat` if it has
   it (`KirCompat.itemID`, `KirCompat.block(id)`, `KirCompat.blockIdAt`, `KirCompat.isRemote`, `KirCompat.buttons`...);
-  otherwise add a method to **every** `versions/*/src/net/minecraft/src/KirExtrasCompat.java` and call that
-  (`KirExtrasCompat.signText(sign)`, `KirExtrasCompat.setBlockMetadataWithNotify(...)`...).
+  otherwise add a method to `KirExtrasCompat`, with each version's call under `//#if MC` where they differ, and call
+  that (`KirExtrasCompat.signText(sign)`, `KirExtrasCompat.setBlockMetadataWithNotify(...)`...).
 - Where a vanilla method you override changed its name or signature, extend the version's base class instead
   (`KirBlockLogBase.onPlaced`, `KirContainerPlayerBase.onClosed`, `KirAnvilChunkLoaderBase.beforeSave`,
   `KirGuiMerchantBase`, `KirFireballBase`), or add one the same way. Sources have no `@Override`, so a vanilla
@@ -58,7 +58,7 @@ ever holds Extras' own classes.
 - `KirEdition.MC_VERSION` is the version being built, as players know it ("Beta 1.7.3").
 - `mod_KirmodExtras` extends `KirExtrasBaseMod`, never Kirmod's `KirBaseMod` directly: Forge's FML only loads a
   `mod_` class from a mods/ zip whose superclass is `BaseMod` or a subclass in the *same* zip, so the mod's base class
-  ships in Extras' zip. It extends `BaseMod`, and before 1.2 (`versions/b1.7.3`, `1.0`, `1.1`, no FML) `KirBaseMod`,
+  ships in Extras' zip. It extends `BaseMod`, and before 1.2 (Beta 1.7.3, 1.0, 1.1, no FML; `//#if MC < 1.2`) `KirBaseMod`,
   which passes ModLoader's capitalized hooks on. Register keys with `KirBaseMod.registerKey`.
 - Before 1.3 there is no integrated server: a singleplayer world is the client's own, and the modules' world-side work
   (`onServerWorldTick`, `onServerPlayerTick`) runs on it, from Kirmod's world hook, which comes right *after* the

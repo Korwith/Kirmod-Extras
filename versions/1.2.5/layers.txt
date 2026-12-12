@@ -2,5 +2,3 @@
 # What the versions before 1.3 share: stand-ins for the modules of what came with 1.3 (villager trading, tripwire,
 # sideways logs), and the copies of the modules whose world-side work ran on the integrated server.
 layers/pre-1.3
-# KirBlockFlowing, Lava Decay's and Infinite Water's copy of vanilla's flowing liquid, as of this version.
-layers/liquids-pre-1.3
