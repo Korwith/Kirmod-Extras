@@ -41,6 +41,26 @@ swapped, so other mods' replacements are left alone. It follows Kirmod's Dark Th
 | Recipe Book (`recipeBook`, `/recipebook`) | On | Off = the vanilla screens. |
 | Recipe Book Shows (`recipeBookFilter`, `/recipebookfilter`) | All | All / Craftable; the switch in the book changes it too. |
 
+## Interface
+
+Three settings on the **Interface** tab of Extras' section change the HUD above the hotbar. Only the look changes:
+you still get hungry, armor still protects you, and the world's mode stays what it is.
+
+| Setting | Default | What it does |
+|---|---|---|
+| HUD Bars (`hudBars`, `/hudbars`) | Default | Default / Hide Hunger / Hide Armor / Hide Both. With Hide Hunger the armor bar moves into the hunger bar's place, right of the hearts. The hearts always stay. |
+| Heart Color (`heartColor`, `/heartcolor`) | Red | Red / Blue / Green / Pink / Purple / Orange / Black / White. The arrow at the left of the row opens a heart of each color, like Kirmod's Global Grass Color; click one to pick it. |
+| Hardcore Hearts (`hardcoreHearts`, `/hardcorehearts`) | Off | On = the hearts of a hardcore world, in any world (Heart Color recolors them too). |
+
+Every version from Beta 1.7.3 to 1.7.10 draws the hearts, armor and food as 9 x 9 cells of the icons texture at the
+same places in it, so `KirExtrasHud`, a subclass of the vanilla `GuiIngame` put in its place (with its fields copied
+over, so the chat is kept), changes only its `drawTexturedModalRect`: it leaves out food or armor cells, moves the armor
+cells, draws hearts from the hardcore row, and draws the red hearts from a copy of the icons texture with their red
+pixels given the new color's hue (made from the texture pack's own icons, again when the pack changes). Only a HUD of
+exactly the vanilla class is replaced, so with another mod's HUD in place (Forge's `GuiIngameForge` on 1.6.4 and
+1.7.10) these settings do nothing. In 1.6 and later the armor bar stays above the hearts while you ride a horse or
+pig, whose health then takes the hunger bar's place.
+
 ## Building
 
 Every push is built by GitHub Actions with [MCPCommit](https://github.com/Korwith/MCPCommit): one build per Minecraft
@@ -128,11 +148,14 @@ settings and show as unavailable, with the reason):
 | Beta Mob Wandering | Beta 1.7.3 | It brings back Beta 1.7.3's own behaviour (far mobs stop moving since Beta 1.8). |
 | Passive Spawning, Passive Spawn Ground | Beta 1.7.3 | Beta 1.7.3 already spawns animals every tick, like hostile mobs, and they despawn; the 20-second pass with a full cap came with Beta 1.8. |
 | Fishing Loot | 1.7.10 | Vanilla 1.7 fishing already catches treasure and junk. |
+| Hardcore Hearts | Beta 1.7.3 | Hardcore mode and its hearts came with 1.0. |
 
 And these work with what the version has:
 
 - **Vertical Logs** on 1.7.10 covers oak, spruce, birch and jungle logs; acacia and dark oak (1.7's second log block)
   are placed as vanilla places them.
+- **HUD Bars** on Beta 1.7.3 can hide the armor bar only: there is no hunger bar yet, and the armor bar is right of
+  the hearts already.
 - **Mob Griefing** on Beta 1.7.3 changes creepers and ghasts only (endermen came with Beta 1.8).
 - **Fishing Loot**, **Stack Sizes** and **Extra Recipes** leave out the items, blocks and recipes a version doesn't have
   yet (before 1.3: tripwire hooks, wooden slabs; before 1.0: potions, nether bricks; Beta 1.7.3: stone bricks, vines,

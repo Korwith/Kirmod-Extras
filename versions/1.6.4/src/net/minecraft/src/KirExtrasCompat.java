@@ -592,4 +592,16 @@ public final class KirExtrasCompat
     {
         return fieldBlockHitDelay != null;
     }
+
+    /** The HUD's icons texture (hearts, armor, food), for KirCompat.textureId. */
+    public static final String ICONS_TEXTURE = "textures/gui/icons.png";
+
+    /** Whether the HUD draws the armor bar above the hearts, on the left (from Beta 1.8; Beta 1.7.3 draws it right of them). */
+    public static final boolean ARMOR_ABOVE_HEARTS = true;
+
+    /** Whether the HUD shows the health of the player's mount where the food bar is (from 1.6, riding a living entity). */
+    public static boolean mountHealthShown(EntityPlayer player)
+    {
+        return player != null && player.ridingEntity instanceof EntityLivingBase;
+    }
 }

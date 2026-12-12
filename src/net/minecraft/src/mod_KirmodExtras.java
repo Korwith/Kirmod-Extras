@@ -9,6 +9,7 @@ package net.minecraft.src;
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
  *   - Camera: Freecam, Freecam Speed
  *   - Signs (under Gameplay): Sign Editing, Sign Item Display
+ *   - Interface: HUD Bars (hide the hunger or armor bar), Heart Color, Hardcore Hearts
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
@@ -33,11 +34,11 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     /** The recipe book and what it shows (the Kirmod Recipe Book plugin's tab before Extras 1.5). */
     public static final String CATEGORY_RECIPE_BOOK = "Recipe Book";
 
-    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.5", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam and the Recipe Book.", 266)
+    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.5", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam, the Recipe Book and HUD tweaks (HUD Bars, Heart Color, Hardcore Hearts).", 266)
     {
         public String getCategoryDescription(String category)
         {
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering and crops growing while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
+            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering and crops growing while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : (KirModule.CATEGORY_INTERFACE.equals(category) ? "The HUD: the hunger and armor bars, and how the hearts look." : null)))))));
         }
 
         public String getParentCategory(String category)
@@ -78,6 +79,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleFreecamSpeed FREECAM_SPEED = new KirModuleFreecamSpeed();
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
+    public static final KirModuleHudBars HUD_BARS = new KirModuleHudBars();
+    public static final KirModuleHeartColor HEART_COLOR = new KirModuleHeartColor();
+    public static final KirModuleHardcoreHearts HARDCORE_HEARTS = new KirModuleHardcoreHearts();
 
     public String getVersion()
     {
@@ -125,6 +129,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
+        mod_Kirmod.registerModule(PLUGIN, HUD_BARS);
+        mod_Kirmod.registerModule(PLUGIN, HEART_COLOR);
+        mod_Kirmod.registerModule(PLUGIN, HARDCORE_HEARTS);
         mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Freecam", 21), FREECAM);
         mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Fullbright", 22), FULLBRIGHT);
         mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Item Magnet", 38), ITEM_MAGNET);
