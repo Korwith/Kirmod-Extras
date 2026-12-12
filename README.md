@@ -4,7 +4,7 @@
 
 **Gameplay plugin for [Kirmod](https://github.com/Korwith/Kirmod), from Beta 1.7.3 to 1.7.10.**
 
-[![Version](https://img.shields.io/badge/Kirmod%20Extras-1.5-2ea44f?style=for-the-badge)](#versions)
+[![Version](https://img.shields.io/badge/Kirmod%20Extras-1.6-2ea44f?style=for-the-badge)](#versions)
 [![Minecraft](https://img.shields.io/badge/Minecraft-b1.7.3%20→%201.7.10-8250df?style=for-the-badge)](#where-each-one-works)
 [![Requires](https://img.shields.io/badge/Requires-Kirmod-1f6feb?style=for-the-badge)](https://github.com/Korwith/Kirmod)
 
@@ -102,7 +102,8 @@ Things to know:
 
 | Version | Minecraft | Changes |
 |:--|:--|:--|
-| **1.5** | b1.7.3 → 1.7.10 | Every version from Beta 1.7.3 to 1.7.10. Recipe Book merged in. Sign Editing, Sign Item Display, HUD Bars, Heart Color, Hardcore Hearts. |
+| **1.6** | b1.7.3 → 1.7.10 | HUD customization on the new Interface tab: HUD Bars (hide hunger and/or armor), Heart Color, Hardcore Hearts. |
+| **1.5** | b1.7.3 → 1.7.10 | Every version from Beta 1.7.3 to 1.7.10. Recipe Book merged in. Sign Editing, Sign Item Display. |
 | **1.4** | 1.3.2 | First release: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam and more. |
 
 ---
