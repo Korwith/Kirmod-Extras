@@ -130,6 +130,43 @@ public final class KirExtrasCompat
         }
     }
 
+    /** FurnaceRecipes.experienceList: the experience smelting gives, by output item ID (private, with no setter). */
+    private static final Field fieldSmeltingXp = KirExtrasUtil.findField(FurnaceRecipes.class, "experienceList");
+
+    /** Sets the experience smelting gives for output (per item, like vanilla's 0.3 for a brick). */
+    public static void setSmeltingXp(ItemStack output, float xp)
+    {
+        Map var2 = smeltingXp();
+
+        if (var2 != null)
+        {
+            var2.put(Integer.valueOf(KirCompat.itemId(output)), Float.valueOf(xp));
+        }
+    }
+
+    /** Takes back what setSmeltingXp set for output. */
+    public static void removeSmeltingXp(ItemStack output)
+    {
+        Map var1 = smeltingXp();
+
+        if (var1 != null)
+        {
+            var1.remove(Integer.valueOf(KirCompat.itemId(output)));
+        }
+    }
+
+    private static Map smeltingXp()
+    {
+        try
+        {
+            return fieldSmeltingXp != null ? (Map)fieldSmeltingXp.get(FurnaceRecipes.smelting()) : null;
+        }
+        catch (IllegalAccessException var1)
+        {
+            return null;
+        }
+    }
+
     /** Binds the paintings' image (/art/kz.png; a resource from 1.6). */
     public static void bindPaintingTexture(Minecraft mc)
     {

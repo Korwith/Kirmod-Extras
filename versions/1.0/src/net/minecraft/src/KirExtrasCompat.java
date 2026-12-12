@@ -111,6 +111,16 @@ public final class KirExtrasCompat
         }
     }
 
+    /** Sets the experience smelting gives for output: none before 1.3, whose furnace has no experience per recipe. */
+    public static void setSmeltingXp(ItemStack output, float xp)
+    {
+    }
+
+    /** Takes back what setSmeltingXp set for output: nothing before 1.3. */
+    public static void removeSmeltingXp(ItemStack output)
+    {
+    }
+
     /** Binds the paintings' image (/art/kz.png; a resource from 1.6). */
     public static void bindPaintingTexture(Minecraft mc)
     {

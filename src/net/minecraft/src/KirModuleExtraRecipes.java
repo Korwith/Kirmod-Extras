@@ -24,6 +24,12 @@ public class KirModuleExtraRecipes extends KirModule
     /** Furnace input block/item ID to output, for the smelting recipes. */
     private final Map smelting = new HashMap();
 
+    /** Furnace output to the experience it gives (from 1.3; KirExtrasCompat.setSmeltingXp), for the smelting recipes that set one. */
+    private final Map smeltingXp = new HashMap();
+
+    /** The outputs apply() set the experience of, to take it back when switched off. */
+    private final List xpSet = new ArrayList();
+
     private boolean added = false;
 
     public KirModuleExtraRecipes()
@@ -41,7 +47,7 @@ public class KirModuleExtraRecipes extends KirModule
         return new String[] {
             "Adds the crafting recipes of PaperMaster, MoreCraftables and PotionMaster.",
             describeValue("Off", "vanilla recipes only."),
-            describeValue("On", "9 sugar canes make 9 paper; seeds on dirt make grass; planks on a sticky piston unsticks it; mossy stone bricks from vines; nether bricks from netherrack; two slabs make their full block (and wooden slabs give planks back); stone bricks smelt to cracked ones and double stone slabs to smooth stone; potions can be brewed in the crafting grid."),
+            describeValue("On", "9 sugar canes make 9 paper; seeds on dirt make grass; planks on a sticky piston unsticks it; mossy stone bricks from vines; nether bricks from netherrack; two slabs make their full block (and wooden slabs give planks back); stone bricks smelt to cracked ones, double stone slabs to smooth stone and clay blocks to bricks (4 XP from 1.3); potions can be brewed in the crafting grid."),
             describeValue("On", "wool: any color + a dye re-dyes it (bone meal turns it white again), and any color of wool gives 4 string."),
             note("Recipes for blocks and items your Minecraft version doesn't have yet (stone bricks, nether bricks, wooden slabs, potions...) are left out."),
             note("Works in singleplayer and on a LAN world you host.")
@@ -89,6 +95,12 @@ public class KirModuleExtraRecipes extends KirModule
                 if (!KirExtrasCompat.hasSmelting(var6))
                 {
                     KirExtrasCompat.addSmelting(var6, (ItemStack)var5.getValue());
+
+                    if (this.smeltingXp.containsKey(var5.getValue()))
+                    {
+                        KirExtrasCompat.setSmeltingXp((ItemStack)var5.getValue(), ((Float)this.smeltingXp.get(var5.getValue())).floatValue());
+                        this.xpSet.add(var5.getValue());
+                    }
                 }
             }
         }
@@ -102,6 +114,16 @@ public class KirModuleExtraRecipes extends KirModule
                 Map.Entry var8 = (Map.Entry)var7.next();
                 KirExtrasCompat.removeSmelting(((Integer)var8.getKey()).intValue(), (ItemStack)var8.getValue());
             }
+
+            // Only the experience apply() set: a recipe another mod or vanilla had was left alone, and so is its experience.
+            Iterator var9 = this.xpSet.iterator();
+
+            while (var9.hasNext())
+            {
+                KirExtrasCompat.removeSmeltingXp((ItemStack)var9.next());
+            }
+
+            this.xpSet.clear();
         }
 
         this.added = var1;
@@ -109,7 +131,7 @@ public class KirModuleExtraRecipes extends KirModule
 
     // Vanilla's blocks and items, by id: their fields are renamed from version to version (and objects from 1.7).
     private static final int GRASS = 2, DIRT = 3, COBBLESTONE = 4, PLANKS = 5, SANDSTONE = 24, STICKY_PISTON = 29,
-        PISTON = 33, WOOL = 35, DOUBLE_STONE_SLAB = 43, STONE_SLAB = 44, BRICKS = 45, NETHERRACK = 87, STONE_BRICKS = 98,
+        PISTON = 33, WOOL = 35, DOUBLE_STONE_SLAB = 43, STONE_SLAB = 44, BRICKS = 45, CLAY = 82, NETHERRACK = 87, STONE_BRICKS = 98,
         VINE = 106, NETHER_BRICKS = 112, WOODEN_SLAB = 126;
     private static final int STRING = 287, GUNPOWDER = 289, SEEDS = 295, REDSTONE = 331, SUGAR_CANE = 338, PAPER = 339,
         GLOWSTONE_DUST = 348, DYE = 351, SUGAR = 353, GHAST_TEAR = 370, NETHER_WART = 372, POTION = 373, SPIDER_EYE = 375,
@@ -132,6 +154,9 @@ public class KirModuleExtraRecipes extends KirModule
         this.shaped(stack(NETHER_BRICKS, 1, 0), "NN", "NN", 'N', NETHERRACK);
         this.smelt(STONE_BRICKS, stack(STONE_BRICKS, 1, 2));
         this.smelt(DOUBLE_STONE_SLAB, stack(DOUBLE_STONE_SLAB, 1, 6));
+        // A clay block is 4 clay balls, so it smelts straight into a block of bricks (4 bricks), for 4 XP. From 1.6
+        // vanilla smelts it into hardened clay, which apply() keeps.
+        this.smelt(CLAY, stack(BRICKS, 1, 0), 4.0F);
         int[] var1 = new int[] {0, 1, 3, 4, 5, 6};
 
         for (int var2 = 0; var2 < var1.length; ++var2)
@@ -214,6 +239,17 @@ public class KirModuleExtraRecipes extends KirModule
         if (exists(Integer.valueOf(id)) && exists(output))
         {
             this.smelting.put(Integer.valueOf(id), output);
+        }
+    }
+
+    /** A furnace recipe for an ID (any damage) giving xp experience per item (from 1.3), if the game has both. */
+    private void smelt(int id, ItemStack output, float xp)
+    {
+        this.smelt(id, output);
+
+        if (this.smelting.get(Integer.valueOf(id)) == output)
+        {
+            this.smeltingXp.put(output, Float.valueOf(xp));
         }
     }
 
