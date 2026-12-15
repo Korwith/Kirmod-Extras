@@ -1,7 +1,7 @@
 package net.minecraft.src;
 
 /**
- * Passive Spawn Ground (Beta 1.7.3 copy): unavailable. It only changes Passive Spawning's Like Hostile pass, which Beta 1.7.3 does not need (see KirModulePassiveSpawning). Kept so its key stays in Kirmod.cfg.
+ * Passive Spawn Ground (copy for Beta 1.7.3 and Alpha): unavailable. It only changes Passive Spawning's Like Hostile pass, which Beta 1.7.3 does not need (see KirModulePassiveSpawning). Kept so its key stays in Kirmod.cfg.
  */
 public class KirModulePassiveSpawnGround extends KirModule
 {

@@ -53,6 +53,11 @@ JAVA_DIR = os.path.join('net', 'minecraft', 'src')
 # The keys of Kirmod's version config Extras takes as they are: what to build against, not what to call it.
 TOOLCHAIN = ('minecraft', 'mcp', 'sides', 'exclude', 'jar_mods', 'java')
 
+# The keys of Kirmod's version config whose paths are Kirmod's (relative to its versions/<version>/) and are taken
+# too: Alpha's compile-only BaseMod and ModLoader ("libraries", added to Kirmod's sources), and Alpha 1.1.2_01's
+# "names" (the decompiled game renamed to Alpha 1.2.6's names).
+KIRMOD_PATHS = ('libraries', 'names')
+
 # The Extras helpers whose (owner, name) arguments are checked at their callers, like KirUtil in Kirmod.
 HELPERS = ('KirExtrasUtil.java',)
 
@@ -93,8 +98,16 @@ def fail(msg):
     sys.exit('layout: ' + msg)
 
 
+def version_key(version):
+    """Sorts Minecraft versions as Kirmod's ci/optifine.py does: alpha (a1.2.6) before beta (b1.7.3) before 1.0."""
+    stage = {'a': 0, 'b': 1}.get(version[:1], 2)
+    return (stage, [int(x) for x in re.findall(r'\d+', version)])
+
+
 def versions():
-    return sorted(v for v in os.listdir(VERSIONS) if os.path.isfile(os.path.join(VERSIONS, v, 'omnimcp.json')))
+    """The versions, oldest first (CI's build matrix and ci/modrinth.py's order)."""
+    return sorted((v for v in os.listdir(VERSIONS) if os.path.isfile(os.path.join(VERSIONS, v, 'omnimcp.json'))),
+                  key=version_key)
 
 
 def find_kirmod(arg):
@@ -144,20 +157,53 @@ def rename_types(kl, version, src):
     """
     Renames vanilla classes in every source as Kirmod's versions/<version>/renames.txt says (before 1.3: Vec3 is Vec3D,
     and Kirmod's KirTextField stands in for GuiTextField), then as this repository's versions/<version>/renames.txt
-    says (Beta 1.7.3: EntityFishHook is EntityFish), one "<name> <new name>" a line, whole words only. Returns the
+    says (Beta 1.7.3: EntityFishHook is EntityFish), one "<name> <new name>" a line, whole words only.
+
+    Both files may also have Kirmod's other lines (see Kirmod's ci/layout.py, rename_types): "members <version>" (Alpha:
+    the members the sources name as Beta 1.7.3's MCP does, renamed to this version's names for the same searge number,
+    in code only), "keep <name>" (a name left out of those) and "package -" (see Kirmod's default_package). Returns the
     number of files changed.
     """
-    pairs = []
+    pairs, members_of, keep = [], None, set()
     for path in (os.path.join(kl.VERSIONS, version, 'renames.txt'), os.path.join(VERSIONS, version, 'renames.txt')):
         for line in kl.read_list(path):
             pair = line.split()
-            if len(pair) != 2:
+            if len(pair) == 2 and pair[0] == 'members':
+                members_of = pair[1]
+            elif len(pair) == 2 and pair[0] == 'keep':
+                keep.add(pair[1])
+            elif len(pair) == 2 and pair[0] == 'package':
+                continue
+            elif len(pair) != 2:
                 fail('%s: "%s" is not "<name> <new name>"' % (os.path.relpath(path, ROOT), line))
-            pairs.append(pair)
-    if not pairs:
+            else:
+                pairs.append(pair)
+    members = {}
+    if members_of:
+        if not hasattr(kl, 'member_renames'):
+            fail('Kirmod is too old for "members" in renames.txt (update the Kirmod checkout)')
+        members, _ = kl.member_renames(version, members_of)
+        for name in keep:
+            members.pop(name, None)
+    if not pairs and not members:
         return 0
     table = dict(pairs)
-    pattern = re.compile(r'\b(%s)\b' % '|'.join(re.escape(a) for a in table))
+    pattern = re.compile(r'\b(%s)\b' % '|'.join(re.escape(a) for a in table)) if table else None
+    word = re.compile(r'\b[A-Za-z_]\w*\b')
+
+    def member_rename(text):
+        code = lambda t: word.sub(lambda m: members.get(m.group(0), m.group(0)), t)
+        out, at = [], 0
+        for m in kl.MEMBER_NOISE.finditer(text):
+            out.append(code(text[at:m.start()]))
+            noise = m.group(0)
+            if noise.startswith('"') and noise[1:-1] in members:
+                noise = '"%s"' % members[noise[1:-1]]  # KirExtrasUtil.findField(X.class, "name")
+            out.append(noise)
+            at = m.end()
+        out.append(code(text[at:]))
+        return ''.join(out)
+
     changed = 0
     for base, _, files in os.walk(src):
         for name in files:
@@ -166,7 +212,9 @@ def rename_types(kl, version, src):
             path = os.path.join(base, name)
             with open(path, encoding='utf-8') as fh:
                 text = fh.read()
-            new = pattern.sub(lambda m: table[m.group(1)], text)
+            new = pattern.sub(lambda m: table[m.group(1)], text) if pattern else text
+            if members:
+                new = member_rename(new)
             if new != text:
                 with open(path, 'w', encoding='utf-8', newline='\n') as fh:
                     fh.write(new)
@@ -322,10 +370,16 @@ def main():
     kl.fix_imports(args.version, src)
     fix_nested_imports(kl, args.version, src)
     nf, nm = make_names(kl, args.version, src, args.lenient_names)
+    if hasattr(kl, 'ascii_sources'):
+        kl.ascii_sources(src)  # MCP 2.x (Alpha) compiles with ISO-8859-1
+    # Alpha 1.1.2_01 (RevEng): every class in the default package (Kirmod's own layout did the same to kirmod/src).
+    flat = hasattr(kl, 'default_package') and kl.default_package(args.version, src)
 
     kcfg = load_json(os.path.join(kvdir, 'omnimcp.json'))
     cfg = {k: kcfg[k] for k in TOOLCHAIN if k in kcfg}
     cfg.update(load_json(os.path.join(ROOT, 'omnimcp.json')))
+    if flat:
+        cfg['version'] = dict(cfg['version'], file=cfg['version']['file'].replace('src/net/minecraft/src/', 'src/'))
     cfg.update(load_json(os.path.join(vdir, 'omnimcp.json')))
     if 'jar_mods' in cfg:
         # Kirmod's paths (ModLoader-1.4.7.zip) are relative to Kirmod's version folder.
@@ -333,11 +387,22 @@ def main():
                                   for i in items] for side, items in cfg['jar_mods'].items()}
     exclude = list(cfg.get('exclude') or [])
     for cls in patched_classes(patches):
+        if flat:
+            cls = cls[len('net/minecraft/src/'):] if cls.startswith('net/minecraft/src/') else cls
         if cls not in exclude:
             exclude.append(cls)
     cfg['exclude'] = exclude
     cfg['sources'] = {'client': 'src'}
-    cfg['libraries'] = {'client': 'kirmod/src'}
+    libraries = ['kirmod/src']
+    kpaths = {}
+    for key in KIRMOD_PATHS:
+        for side, v in (kcfg.get(key) or {}).items():
+            kpaths.setdefault(key, {})[side] = [os.path.relpath(os.path.join(kvdir, p), out)
+                                                for p in (v if isinstance(v, list) else [v])]
+    libraries += kpaths.get('libraries', {}).get('client', [])
+    cfg['libraries'] = {'client': libraries if len(libraries) > 1 else libraries[0]}
+    if 'names' in kpaths:
+        cfg['names'] = {side: v[0] for side, v in kpaths['names'].items()}
     cfg['patches'] = {'client': 'patches'}
     if os.path.isdir(resources):
         cfg['resources'] = {'client': 'resources'}

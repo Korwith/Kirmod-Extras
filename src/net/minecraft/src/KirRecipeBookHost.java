@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import net.minecraft.client.Minecraft;
@@ -26,3 +27,4 @@ public interface KirRecipeBookHost
 
     int getBookButtonY();
 }
+//#endif

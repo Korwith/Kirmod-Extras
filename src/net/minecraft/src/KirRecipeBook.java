@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import java.lang.reflect.Method;
@@ -634,3 +635,4 @@ public class KirRecipeBook
         }
     }
 }
+//#endif

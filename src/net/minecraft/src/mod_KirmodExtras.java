@@ -60,7 +60,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModulePaintingPicker PAINTING_PICKER = new KirModulePaintingPicker();
     public static final KirModuleSignEditing SIGN_EDITING = new KirModuleSignEditing();
     public static final KirModuleSignItems SIGN_ITEMS = new KirModuleSignItems();
+//#if MC >= b1.0
     public static final KirModuleCraftingGridStorage CRAFTING_GRID_STORAGE = new KirModuleCraftingGridStorage();
+//#endif
     public static final KirModuleLavaDecay LAVA_DECAY = new KirModuleLavaDecay();
     public static final KirModuleInfiniteWater INFINITE_WATER = new KirModuleInfiniteWater();
     public static final KirModuleItemMagnet ITEM_MAGNET = new KirModuleItemMagnet();
@@ -77,8 +79,10 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleMinecartSpeedLimit MINECART_SPEED_LIMIT = new KirModuleMinecartSpeedLimit();
     public static final KirModuleFreecam FREECAM = new KirModuleFreecam();
     public static final KirModuleFreecamSpeed FREECAM_SPEED = new KirModuleFreecamSpeed();
+//#if MC >= b1.0
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
+//#endif
     public static final KirModuleHudBars HUD_BARS = new KirModuleHudBars();
     public static final KirModuleHeartColor HEART_COLOR = new KirModuleHeartColor();
     public static final KirModuleHardcoreHearts HARDCORE_HEARTS = new KirModuleHardcoreHearts();
@@ -112,7 +116,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, FISHING);
         mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER);
         mod_Kirmod.registerModule(PLUGIN, PAINTING_PICKER);
+//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, CRAFTING_GRID_STORAGE);
+//#endif
         mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);
         mod_Kirmod.registerModule(PLUGIN, SIGN_ITEMS);
         mod_Kirmod.registerModule(PLUGIN, LAVA_DECAY);
@@ -127,8 +133,10 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED_LIMIT);
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
+//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
+//#endif
         mod_Kirmod.registerModule(PLUGIN, HUD_BARS);
         mod_Kirmod.registerModule(PLUGIN, HEART_COLOR);
         mod_Kirmod.registerModule(PLUGIN, HARDCORE_HEARTS);

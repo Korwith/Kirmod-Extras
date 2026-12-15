@@ -1,7 +1,7 @@
 package net.minecraft.src;
 
 /**
- * Beta Mob Wandering (Beta 1.7.3 copy): unavailable. It brings back how Beta 1.7.3 itself moves mobs far from the player: there is nothing to change. Kept so its key stays in Kirmod.cfg.
+ * Beta Mob Wandering (copy for Beta 1.7.3 and Alpha): unavailable. It brings back how Beta 1.7.3 itself moves mobs far from the player: there is nothing to change. Kept so its key stays in Kirmod.cfg.
  */
 public class KirModuleBetaMobWandering extends KirModule
 {

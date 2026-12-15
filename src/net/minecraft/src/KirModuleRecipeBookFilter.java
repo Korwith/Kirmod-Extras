@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /** The recipe book's switch between all recipes and craftable ones only; the switch in the book sets it too. */
@@ -29,3 +30,4 @@ public class KirModuleRecipeBookFilter extends KirModule
         };
     }
 }
+//#endif

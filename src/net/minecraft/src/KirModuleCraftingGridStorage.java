@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import java.lang.ref.WeakReference;
@@ -175,7 +176,7 @@ public class KirModuleCraftingGridStorage extends KirModule
                         }
                         else
                         {
-                            var5.dropPlayerItemWithRandomChoice(var11, true);
+                            KirExtrasCompat.dropPlayerItem(var5, var11, true);
                         }
                     }
                 }
@@ -209,7 +210,7 @@ public class KirModuleCraftingGridStorage extends KirModule
                 {
                     if (var4.stackSize > 0)
                     {
-                        player.dropPlayerItemWithRandomChoice(var4, drop);
+                        KirExtrasCompat.dropPlayerItem(player, var4, drop);
                     }
                 }
             }
@@ -262,3 +263,4 @@ public class KirModuleCraftingGridStorage extends KirModule
         }
     }
 }
+//#endif

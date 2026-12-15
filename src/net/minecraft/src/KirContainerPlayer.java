@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -44,3 +45,4 @@ public class KirContainerPlayer extends KirContainerPlayerBase
         return false;
     }
 }
+//#endif

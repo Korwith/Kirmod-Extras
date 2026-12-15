@@ -396,7 +396,11 @@ public final class KirExtrasCompat
             {
                 EntityOcelot var7 = new EntityOcelot(world);
                 var7.setLocationAndAngles((double)x, (double)y, (double)z, mob.rotationYaw, 0.0F);
+//#if MC < 1.2.4
+                var7.func_48122_d(-24000);
+//#else
                 var7.setGrowingAge(-24000);
+//#endif
                 world.spawnEntityInWorld(var7);
             }
 //#endif
@@ -619,7 +623,9 @@ public final class KirExtrasCompat
     public static int blockIdIn(ExtendedBlockStorage storage, int x, int y, int z)
     {
 //#endif
-//#if MC >= 1.2 && MC < 1.7
+//#if MC >= 1.2 && MC < 1.2.4
+        return storage.func_48703_a(x, y, z);
+//#elif MC >= 1.2 && MC < 1.7
         return storage.getExtBlockID(x, y, z);
 //#elif MC >= 1.7
         return Block.getIdFromBlock(storage.func_150819_a(x, y, z));
@@ -806,10 +812,20 @@ public final class KirExtrasCompat
 //#endif
     }
 
-    /** Removes an entity from its world (Entity.setDead; setEntityDead before 1.2). */
+    /** Drops stack from player as dropped (or, with random, flung in a random direction) (EntityPlayer.dropPlayerItemWithRandomChoice). */
+    public static void dropPlayerItem(EntityPlayer player, ItemStack stack, boolean random)
+    {
+//#if MC >= 1.2 && MC < 1.2.4
+        player.func_48151_a(stack, random);
+//#else
+        player.dropPlayerItemWithRandomChoice(stack, random);
+//#endif
+    }
+
+    /** Removes an entity from its world (Entity.setDead; setEntityDead before 1.2.4). */
     public static void setDead(Entity entity)
     {
-//#if MC < 1.2
+//#if MC < 1.2.4
         entity.setEntityDead();
 //#else
         entity.setDead();
@@ -875,7 +891,7 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.0
         return false;
-//#elif MC < 1.2
+//#elif MC < 1.2.4
         return player.capabilities.depleteBuckets;
 //#else
         return player.capabilities.isCreativeMode;
@@ -1112,7 +1128,9 @@ public final class KirExtrasCompat
 //#endif
 //#if MC >= 1.0 && MC < 1.2
         return 128;
-//#elif MC == 1.2.5
+//#elif MC >= 1.2 && MC < 1.2.4
+        return chunk == null ? 128 : chunk.func_48498_h() + 16 - 1;
+//#elif MC >= 1.2 && MC < 1.3
         return chunk == null ? 128 : chunk.getTopFilledSegment() + 16 - 1;
 //#elif MC >= 1.3
         return chunk == null ? world.getActualHeight() : chunk.getTopFilledSegment() + 16 - 1;
@@ -1145,7 +1163,7 @@ public final class KirExtrasCompat
 //#endif
 //#if MC >= 1.0 && MC < 1.2
         return world.func_40474_a(type, x, y, z);
-//#elif MC == 1.2.5
+//#elif MC >= 1.2 && MC < 1.3
         return world.getRandomMob(type, x, y, z);
 //#elif MC >= 1.3
         return ((WorldServer)world).spawnRandomCreature(type, x, y, z);
@@ -1235,7 +1253,7 @@ public final class KirExtrasCompat
 //#endif
 //#if MC >= 1.0 && MC < 1.2
         orb.unusedPickupCooldown = 0;
-//#elif MC == 1.2.5
+//#elif MC >= 1.2 && MC < 1.3
         orb.field_35126_c = 0;
 //#endif
 //#if MC >= 1.0 && MC < 1.3
@@ -1248,6 +1266,8 @@ public final class KirExtrasCompat
     private static final Field fieldLoaderDir = KirExtrasUtil.findField(ThreadedChunkLoader.class, "field_40553_d");
 //#elif MC < 1.2
     private static final Field fieldLoaderDir = KirExtrasUtil.findField(ThreadedChunkLoader.class, "chunkSaveLocation");
+//#elif MC < 1.2.4
+    private static final Field fieldLoaderDir = KirExtrasUtil.findField(AnvilChunkLoader.class, "field_48448_d");
 //#elif MC < 1.3
     private static final Field fieldLoaderDir = KirExtrasUtil.findField(AnvilChunkLoader.class, "chunkSaveLocation");
 //#endif
@@ -1317,6 +1337,8 @@ public final class KirExtrasCompat
 //#endif
 //#if MC < 1.2
         return 128;
+//#elif MC < 1.2.4
+        return world.func_48453_b();
 //#elif MC < 1.3
         return world.getHeight();
 //#endif

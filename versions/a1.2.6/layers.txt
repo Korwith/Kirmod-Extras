@@ -1,0 +1,9 @@
+# Shared folders laid over src/ before this version's own (see ci/layout.py).
+# What the versions before 1.3 share: stand-ins for the modules of what came with 1.3 (villager trading, tripwire,
+# sideways logs), and the copies of the modules whose world-side work ran on the integrated server.
+layers/pre-1.3
+# What the versions before 1.0 share (Beta 1.7.3 and Alpha): stand-ins for the modules of what came with Beta 1.8
+# and 1.0 (experience, the jump delay, the 20-second animal spawn pass, hardcore mode).
+layers/pre-1.0
+# What Alpha leaves out on top of that (see docs/development.md, The Minecraft versions).
+layers/alpha

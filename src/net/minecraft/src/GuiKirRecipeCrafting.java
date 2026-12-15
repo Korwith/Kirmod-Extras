@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import net.minecraft.client.Minecraft;
@@ -99,3 +100,4 @@ public class GuiKirRecipeCrafting extends KirGuiCraftingBase implements KirRecip
     public int getBookButtonX() { return 5; }
     public int getBookButtonY() { return 34; }
 }
+//#endif

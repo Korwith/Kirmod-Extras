@@ -1,7 +1,7 @@
 package net.minecraft.src;
 
 /**
- * Passive Spawning (Beta 1.7.3 copy): unavailable. Beta 1.7.3 already spawns animals every tick, the way it spawns hostile mobs, and lets them despawn; the 20-second pass this module works around came with Beta 1.8. Kept so its key stays in Kirmod.cfg.
+ * Passive Spawning (copy for Beta 1.7.3 and Alpha): unavailable. Beta 1.7.3 already spawns animals every tick, the way it spawns hostile mobs, and lets them despawn; the 20-second pass this module works around came with Beta 1.8. Kept so its key stays in Kirmod.cfg.
  */
 public class KirModulePassiveSpawning extends KirModule
 {

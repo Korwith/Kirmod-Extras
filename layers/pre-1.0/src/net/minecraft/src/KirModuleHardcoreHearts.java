@@ -1,7 +1,7 @@
 package net.minecraft.src;
 
 /**
- * Hardcore Hearts (copy for Beta 1.7.3): unavailable. Hardcore mode and its hearts came with 1.0, so Beta 1.7.3's
+ * Hardcore Hearts (copy for Beta 1.7.3 and Alpha): unavailable. Hardcore mode and its hearts came with 1.0, so Beta 1.7.3's
  * icons texture has none to draw. Kept so its key stays in Kirmod.cfg.
  */
 public class KirModuleHardcoreHearts extends KirModule
