@@ -116,7 +116,7 @@ public class KirModuleItemMagnet extends KirModule
                 var12.motionX = var13 * var21;
                 var12.motionY = var15 * var21;
                 var12.motionZ = var17 * var21;
-                var12.noClip = true;
+                KirExtrasCompat.setNoClip(var12, true);
                 var3.add(var12);
             }
         }
@@ -130,7 +130,7 @@ public class KirModuleItemMagnet extends KirModule
 
             if (!var3.contains(var24))
             {
-                var24.noClip = false;
+                KirExtrasCompat.setNoClip(var24, false);
             }
         }
 

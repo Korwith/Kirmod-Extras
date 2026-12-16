@@ -43,10 +43,90 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** Lets an entity move through blocks or not (Entity.noClip; field_633_aN in Alpha 1.1.2). */
+    public static void setNoClip(Entity entity, boolean noClip)
+    {
+//#if MC < a1.2
+        entity.field_633_aN = noClip;
+//#else
+        entity.noClip = noClip;
+//#endif
+    }
+
+    /** How far an entity's position is above the bottom of its box (Entity.yOffset; field_645_aB in Alpha 1.1.2). */
+    public static float yOffset(Entity entity)
+    {
+//#if MC < a1.2
+        return entity.field_645_aB;
+//#else
+        return entity.yOffset;
+//#endif
+    }
+
+    /** A stack's damage or subtype (ItemStack.getItemDamage; Alpha has only the itemDamage field). */
+    public static int itemDamage(ItemStack stack)
+    {
+//#if MC < a1.2
+        return stack.itemDmg;
+//#elif MC < b1.0
+        return stack.itemDamage;
+//#else
+        return stack.getItemDamage();
+//#endif
+    }
+
+    /** Sets a stack's damage (ItemStack.setItemDamage; Alpha has only the itemDamage field). */
+    public static void setItemDamage(ItemStack stack, int damage)
+    {
+//#if MC < a1.2
+        stack.itemDmg = damage;
+//#elif MC < b1.0
+        stack.itemDamage = damage;
+//#else
+        stack.setItemDamage(damage);
+//#endif
+    }
+
+    /** Whether a stack's item wears out (ItemStack.isItemStackDamageable; in Alpha, whether it has a max damage). */
+    public static boolean isDamageable(ItemStack stack)
+    {
+//#if MC < b1.0
+        return stack.getMaxDamage() > 0;
+//#else
+        return stack.isItemStackDamageable();
+//#endif
+    }
+
+    /** Whether an item's damage is a subtype (Item.getHasSubtypes; no item has subtypes in Alpha). */
+    public static boolean hasSubtypes(Item item)
+    {
+//#if MC < b1.0
+        return false;
+//#else
+        return item.getHasSubtypes();
+//#endif
+    }
+
+//#if MC < b1.0
+    private static final Field fieldMaxStackSize = KirExtrasUtil.findField(Item.class, "maxStackSize");
+
+//#endif
+    /** Sets how many of an item stack together (Item.setMaxStackSize; Alpha's maxStackSize is protected and has no setter). */
+    public static void setMaxStackSize(Item item, int size)
+    {
+//#if MC < b1.0
+        KirUtil.setInt(fieldMaxStackSize, item, size);
+//#else
+        item.setMaxStackSize(size);
+//#endif
+    }
+
     /** The tint of an item's render pass (Item.getColorFromDamage; getColorFromItemStack from 1.4). */
     public static int itemColor(ItemStack stack, int pass)
     {
-//#if MC < 1.1
+//#if MC < b1.0
+        return 16777215;
+//#elif MC < 1.1
         return stack.getItem().getColorFromDamage(stack.getItemDamage());
 //#elif MC < 1.4
         return stack.getItem().getColorFromDamage(stack.getItemDamage(), pass);
@@ -145,24 +225,29 @@ public final class KirExtrasCompat
     }
 
 //#endif
+//#if MC >= b1.0
     /** Sets the container a container screen shows (GuiContainer.inventorySlots; field_147002_h in 1.7's MCP). */
     public static void setContainerOf(GuiContainer gui, Container container)
     {
-//#if MC < 1.7
-        gui.inventorySlots = container;
 //#endif
-//#if MC < 1.3
+//#if MC >= b1.0 && MC < 1.7
+        gui.inventorySlots = container;
+//#elif MC >= 1.7
+        gui.field_147002_h = container;
+//#endif
+//#if MC >= b1.0
     }
 
+//#endif
+//#if MC < 1.3
     /** Binds the sign's texture for a tile entity renderer (bindTextureByName("/item/sign.png"); a ResourceLocation from 1.6). */
     public static void bindSignTexture(TileEntitySpecialRenderer renderer)
     {
         renderer.bindTextureByName("/item/sign.png");
-//#elif MC >= 1.7
-        gui.field_147002_h = container;
-//#endif
     }
 
+//#endif
+//#if MC >= b1.0
     /** Sets a player's own inventory container (EntityPlayer.inventorySlots; inventoryContainer from 1.4). */
     public static void setInventoryContainer(EntityPlayer player, Container container)
     {
@@ -172,6 +257,7 @@ public final class KirExtrasCompat
         player.inventoryContainer = container;
 //#endif
     }
+//#endif
 
     /** Sets the metadata at x, y, z, telling neighbours and clients (World.setBlockMetadataWithNotify; with flags 3 from 1.5). */
     public static void setBlockMetadataWithNotify(World world, int x, int y, int z, int meta)
@@ -212,6 +298,7 @@ public final class KirExtrasCompat
     public static final int ANY_DAMAGE = 32767;
 //#endif
 
+//#if MC >= b1.0
     /** Whether the furnace already smelts an ID (any damage; from 1.7 the furnace's recipes are keyed by ItemStack). */
     public static boolean hasSmelting(int id)
     {
@@ -221,7 +308,9 @@ public final class KirExtrasCompat
         return FurnaceRecipes.smelting().func_151395_a(KirCompat.stack(id, 1, 0)) != null;
 //#endif
     }
+//#endif
 
+//#if MC >= b1.0
     /** Makes the furnace smelt an ID (any damage) into output. */
     public static void addSmelting(int id, ItemStack output)
     {
@@ -231,7 +320,9 @@ public final class KirExtrasCompat
         FurnaceRecipes.smelting().getSmeltingList().put(KirCompat.stack(id, 1, ANY_DAMAGE), output);
 //#endif
     }
+//#endif
 
+//#if MC >= b1.0
     /** Takes back a smelting recipe addSmelting made, if it is still that one. */
     public static void removeSmelting(int id, ItemStack output)
     {
@@ -259,6 +350,7 @@ public final class KirExtrasCompat
 //#endif
         }
     }
+//#endif
 
 //#if MC < 1.3
     /** Sets the experience smelting gives for output: none before 1.3, whose furnace has no experience per recipe. */
@@ -347,6 +439,7 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= b1.0
     /** EntityLivingBase.entityAge: the ticks since a mob last saw a player, for despawning. */
     public static Field entityAgeField()
     {
@@ -356,11 +449,13 @@ public final class KirExtrasCompat
         return KirExtrasUtil.findField(EntityLivingBase.class, "entityAge");
 //#endif
     }
+//#endif
 
-//#if MC < 1.6
+//#if MC >= b1.0 && MC < 1.6
     private static final Method methodSpecificInit = KirExtrasUtil.findMethod(SpawnerAnimals.class, "creatureSpecificInit", new Class[] {EntityLiving.class, World.class, Float.TYPE, Float.TYPE, Float.TYPE});
 
 //#endif
+//#if MC >= b1.0
     /**
      * Vanilla's per-mob setup after a natural spawn at x, y, z: SpawnerAnimals.creatureSpecificInit (Forge hooks
      * LivingSpecialSpawnEvent there), or else EntityLiving.initCreature, which it calls; from 1.6
@@ -418,6 +513,7 @@ public final class KirExtrasCompat
         return mob.onSpawnWithEgg((IEntityLivingData)groupData);
 //#endif
     }
+//#endif
 
     /** A sign's four lines (TileEntitySign.signText; field_145915_a in 1.7's MCP). */
     public static String[] signText(TileEntitySign sign)
@@ -533,10 +629,17 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC < b1.0
+    /** What Alpha's sign screen lets you type (GuiEditSign.keyTyped has the list itself: there is no ChatAllowedCharacters). */
+    private static final String ALPHA_ALLOWED_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_'abcdefghijklmnopqrstuvwxyz{|}~\u2302\u00c7\u00fc\u00e9\u00e2\u00e4\u00e0\u00e5\u00e7\u00ea\u00eb\u00e8\u00ef\u00ee\u00ec\u00c4\u00c5\u00c9\u00e6\u00c6\u00f4\u00f6\u00f2\u00fb\u00f9\u00ff\u00d6\u00dc\u00f8\u00a3\u00d8\u00d7\u0192\u00e1\u00ed\u00f3\u00fa\u00f1\u00d1\u00aa\u00ba\u00bf\u00ae\u00ac\u00bd\u00bc\u00a1\u00ab\u00bb";
+
+//#endif
     /** Whether a character can be typed in chat and on signs (ChatAllowedCharacters). */
     public static boolean isAllowedChar(char c)
     {
-//#if MC < 1.7
+//#if MC < b1.0
+        return ALPHA_ALLOWED_CHARS.indexOf(c) >= 0;
+//#elif MC < 1.7
         return ChatAllowedCharacters.allowedCharacters.indexOf(c) >= 0;
 //#else
         return ChatAllowedCharacters.isAllowedCharacter(c);
@@ -608,6 +711,7 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= b1.0
     /** Whether the block at x, y, z is a full opaque cube (World.isBlockNormalCube; the block's from 1.7). */
     public static boolean isNormalCube(World world, int x, int y, int z)
     {
@@ -617,6 +721,7 @@ public final class KirExtrasCompat
         return world.getBlock(x, y, z).isNormalCube();
 //#endif
     }
+//#endif
 
     /** The block ID at x, y, z of a 16-block section (ExtendedBlockStorage.getExtBlockID; the block from 1.7). */
 //#if MC >= 1.2
@@ -673,7 +778,9 @@ public final class KirExtrasCompat
     /** Whether there is a rail at x, y, z (BlockRailBase.func_150049_b_ in 1.7's MCP). */
     public static boolean isRailAt(World world, int x, int y, int z)
     {
-//#if MC < 1.5
+//#if MC < b1.0
+        return world.getBlockId(x, y, z) == Block.minecartTrack.blockID;
+//#elif MC < 1.5
         return BlockRail.isRailBlockAt(world, x, y, z);
 //#elif MC < 1.7
         return BlockRailBase.isRailBlockAt(world, x, y, z);
@@ -685,7 +792,9 @@ public final class KirExtrasCompat
     /** Whether a block ID is a rail (BlockRailBase.func_150051_a in 1.7's MCP, which takes the block). */
     public static boolean isRail(int id)
     {
-//#if MC < 1.5
+//#if MC < b1.0
+        return id == Block.minecartTrack.blockID;
+//#elif MC < 1.5
         return BlockRail.isRailBlock(id);
 //#elif MC < 1.7
         return BlockRailBase.isRailBlock(id);
@@ -698,7 +807,9 @@ public final class KirExtrasCompat
     /** Whether a rail keeps its power in metadata bit 8 and never curves (powered, detector, activator rails). */
     public static boolean isPoweredRail(Block block)
     {
-//#if MC < 1.2
+//#if MC < b1.0
+        return false;
+//#elif MC < 1.2
         return block instanceof BlockRail && ((BlockRail)block).getIsPowered();
 //#elif MC < 1.5
         return block instanceof BlockRail && ((BlockRail)block).isPowered();
@@ -796,7 +907,9 @@ public final class KirExtrasCompat
 //#endif
     public static int guiHeight(GuiContainer gui)
     {
-//#if MC < 1.7
+//#if MC < a1.2
+        return gui.ySize_ee;
+//#elif MC < 1.7
         return gui.ySize;
 //#else
         return KirUtil.getInt(fieldGuiHeight, gui, 166);
@@ -805,7 +918,9 @@ public final class KirExtrasCompat
     /** A tile entity's world (TileEntity.worldObj, protected; getWorldObj from 1.4). */
     public static World tileWorld(TileEntity tile)
     {
-//#if MC < 1.4
+//#if MC < a1.2
+        return tile.world;
+//#elif MC < 1.4
         return tile.worldObj;
 //#else
         return tile.getWorldObj();
@@ -842,6 +957,7 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= a1.2
     /** A world's provider (World.provider; worldProvider before 1.3). */
     public static WorldProvider provider(World world)
     {
@@ -849,6 +965,70 @@ public final class KirExtrasCompat
         return world.worldProvider;
 //#else
         return world.provider;
+//#endif
+    }
+
+//#endif
+    /** A world's dimension: 0 overworld, -1 Nether, 1 End (always 0 before Alpha 1.2, which has no others). */
+    public static int dimension(World world)
+    {
+//#if MC < a1.2
+        return 0;
+//#else
+        return KirCompat.dimension(provider(world));
+//#endif
+    }
+
+    /** The dimension a player is in (EntityPlayer.dimension; always 0 before Alpha 1.2). */
+    public static int dimension(EntityPlayer player)
+    {
+//#if MC < a1.2
+        return 0;
+//#else
+        return player.dimension;
+//#endif
+    }
+
+    /** Whether a world is the Nether (WorldProvider.isHellWorld; no Nether before Alpha 1.2). */
+    public static boolean isHellWorld(World world)
+    {
+//#if MC < a1.2
+        return false;
+//#else
+        return provider(world).isHellWorld;
+//#endif
+    }
+
+    /** The sun's angle at a world time (WorldProvider.calculateCelestialAngle; World.getCelestialAngle's formula in Alpha 1.1.2, which takes no time). */
+    public static float celestialAngle(World world, long time)
+    {
+//#if MC < a1.2
+        float var3 = (float)(int)(time % 24000L) / 24000.0F - 0.25F;
+
+        if (var3 < 0.0F)
+        {
+            ++var3;
+        }
+
+        if (var3 > 1.0F)
+        {
+            --var3;
+        }
+
+        float var4 = 1.0F - (float)((Math.cos((double)var3 * Math.PI) + 1.0D) / 2.0D);
+        return var3 + (var4 - var3) / 3.0F;
+//#else
+        return provider(world).calculateCelestialAngle(time, 1.0F);
+//#endif
+    }
+
+    /** How bright each light level looks in a world (WorldProvider.lightBrightnessTable; Alpha 1.1.2's one static table on World). */
+    public static float[] brightnessTable(World world)
+    {
+//#if MC < a1.2
+        return World.field_1042_i;
+//#else
+        return provider(world).lightBrightnessTable;
 //#endif
     }
 
@@ -898,10 +1078,12 @@ public final class KirExtrasCompat
 //#endif
     }
 
-    /** Whether rain falls at x, y, z (World.canLightningStrikeAt; canBlockBeRainedOn in Beta 1.7.3). */
+    /** Whether rain falls at x, y, z (World.canLightningStrikeAt; canBlockBeRainedOn in Beta 1.7.3; no weather before Beta 1.5). */
     public static boolean isRainingAt(World world, int x, int y, int z)
     {
-//#if MC < 1.0
+//#if MC < b1.0
+        return false;
+//#elif MC < 1.0
         return world.canBlockBeRainedOn(x, y, z);
 //#else
         return world.canLightningStrikeAt(x, y, z);
@@ -1004,7 +1186,11 @@ public final class KirExtrasCompat
 //#endif
     }
 
-//#if MC < 1.2
+//#if MC < b1.0
+    private static final Field fieldCreeperState = KirExtrasUtil.findField(EntityCreeper.class, "creeperState");
+
+    /** How fast a creeper's fuse runs this tick: 1 while it swells, -1 while it shrinks back (Alpha's private EntityCreeper.creeperState, which is 2 while it looks for its target again). */
+//#elif MC < 1.2
     private static final Method methodCreeperState = KirExtrasUtil.findMethod(EntityCreeper.class, "getCreeperState");
 
     /** How fast a creeper's fuse runs this tick: 1 while it swells, -1 while it shrinks back (EntityCreeper.getCreeperState, private before 1.2). */
@@ -1013,7 +1199,9 @@ public final class KirExtrasCompat
 //#endif
     public static int creeperState(EntityCreeper creeper)
     {
-//#if MC < 1.2
+//#if MC < b1.0
+        return KirUtil.getInt(fieldCreeperState, creeper, -1) > 0 ? 1 : -1;
+//#elif MC < 1.2
         try
         {
             return methodCreeperState != null ? ((Integer)methodCreeperState.invoke(creeper, new Object[0])).intValue() : 0;
@@ -1027,16 +1215,81 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** Whether a creeper is charged (EntityCreeper.getPowered; no charged creepers before Beta 1.7). */
+    public static boolean isPowered(EntityCreeper creeper)
+    {
+//#if MC < b1.0
+        return false;
+//#else
+        return creeper.getPowered();
+//#endif
+    }
+
+//#if MC >= a1.2 && MC < b1.0
+    private static final Field fieldExplosionBlocks = KirExtrasUtil.findField(Explosion.class, "field_12251_g");
+//#if MC >= a1.2
+    private static final Field fieldFireballShooter = KirExtrasUtil.findField(EntityFireball.class, "field_9397_j");
+//#endif
+
+//#endif
     /**
      * WorldServer.newExplosion without breaking or burning blocks: entities are still hurt and pushed, and nearby
      * players get the explosion packet (with no blocks in it) for the sound, particles and push.
      */
     public static void explodeWithoutBlocks(World world, Entity exploder, double x, double y, double z, float size, boolean flaming)
     {
+//#if MC < a1.2
+        // Alpha 1.1.2's explosion is one method that breaks the blocks it reaches, so this is its sound and its harm to
+        // the entities around, as there (with no blocks broken there are no particles, as in the later versions).
+        world.playSoundEffect(x, y, z, "random.explode", 4.0F, (1.0F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.2F) * 0.7F);
+        double var9 = (double)size * 2.0D;
+        java.util.List var11 = world.getEntitiesWithinAABBExcludingEntity(exploder, AxisAlignedBB.getBoundingBoxFromPool((double)MathHelper.floor_double(x - var9 - 1.0D), (double)MathHelper.floor_double(y - var9 - 1.0D), (double)MathHelper.floor_double(z - var9 - 1.0D), (double)MathHelper.floor_double(x + var9 + 1.0D), (double)MathHelper.floor_double(y + var9 + 1.0D), (double)MathHelper.floor_double(z + var9 + 1.0D)));
+        Vec3D var12 = Vec3D.createVector(x, y, z);
+
+        for (int var13 = 0; var13 < var11.size(); ++var13)
+        {
+            Entity var14 = (Entity)var11.get(var13);
+            double var15 = var14.getDistance(x, y, z) / var9;
+
+            if (var15 <= 1.0D)
+            {
+                double var17 = var14.posX - x;
+                double var19 = var14.posY - y;
+                double var21 = var14.posZ - z;
+                double var23 = (double)MathHelper.sqrt_double(var17 * var17 + var19 * var19 + var21 * var21);
+                double var25 = (1.0D - var15) * (double)world.func_675_a(var12, var14.boundingBox);
+                var14.attackEntityFrom(exploder, (int)((var25 * var25 + var25) / 2.0D * 8.0D * var9 + 1.0D));
+                var14.motionX += var17 / var23 * var25;
+                var14.motionY += var19 / var23 * var25;
+                var14.motionZ += var21 / var23 * var25;
+            }
+        }
+//#else
         Explosion var9 = new Explosion(world, exploder, x, y, z, size);
+//#endif
+//#if MC < a1.2
+//#elif MC < b1.0
+        // Alpha lights the fires in doExplosionA, from the blocks it would break: too early to clear them first.
+        var9.isFlaming = false;
+//#else
         var9.isFlaming = flaming;
+//#endif
+//#if MC >= a1.2
         var9.doExplosionA();
-//#if MC < 1.3
+//#endif
+//#if MC < a1.2
+//#elif MC < b1.0
+        // Alpha keeps the blocks to break private, and its second half (sound, particles, breaking) takes no flag.
+        try
+        {
+            ((java.util.Set)fieldExplosionBlocks.get(var9)).clear();
+            var9.doExplosionB();
+        }
+        catch (Exception var10)
+        {
+            KirUtil.log("Could not make a creeper explode without breaking blocks", var10);
+        }
+//#elif MC < 1.3
         var9.destroyedBlockPositions.clear();
         var9.doExplosionB(true);
 //#else
@@ -1056,10 +1309,21 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= a1.2
     /** Vanilla's damage to what a ghast's fireball hits (6 from 1.3; 4 before; none in Beta 1.7.3, only the explosion). */
     public static void hurtByFireball(Entity hit, EntityFireball fireball)
     {
-//#if MC < 1.0
+//#if MC < b1.0
+        // As Alpha's own fireball does: the hit is "attacked" by the ghast for no damage (the shooter is private).
+        try
+        {
+            hit.attackEntityFrom((Entity)fieldFireballShooter.get(fireball), 0);
+        }
+        catch (Exception var3)
+        {
+            hit.attackEntityFrom(fireball, 0);
+        }
+//#elif MC < 1.0
         hit.attackEntityFrom(fireball.field_9397_j, 0);
 //#elif MC < 1.3
         hit.attackEntityFrom(DamageSource.causeFireballDamage(fireball, fireball.shootingEntity), 4);
@@ -1067,6 +1331,7 @@ public final class KirExtrasCompat
         hit.attackEntityFrom(DamageSource.causeFireballDamage(fireball, fireball.shootingEntity), 6);
 //#endif
     }
+//#endif
 
     /** Makes the singleplayer world save what the modules add to its player (KirExtrasHostSave; Kirmod does it from 1.3). */
     public static void hookHostSave(World world)
@@ -1109,6 +1374,7 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= b1.0
     /** Whether a player's inventory container is a singleplayer world's (ContainerPlayer.isLocalWorld; isSinglePlayer before 1.2). */
     public static boolean isLocalWorld(ContainerPlayer container)
     {
@@ -1118,9 +1384,10 @@ public final class KirExtrasCompat
         return container.isLocalWorld;
 //#endif
     }
+//#endif
 
 //#if MC < 1.0
-    /** Draws a block as in the inventory (RenderBlocks.renderBlockOnInventory before 1.1; Beta 1.7.3 has no inventory tint). */
+    /** Draws a block as in the inventory (RenderBlocks.renderBlockOnInventory before 1.1, which takes only the block in Alpha; Beta 1.7.3 has no inventory tint). */
 //#else
     /** The heights a natural spawn in chunk may try, from 0 (SpawnerAnimals: up to the chunk's top filled section). */
     public static int spawnHeight(World world, Chunk chunk)
@@ -1203,7 +1470,9 @@ public final class KirExtrasCompat
 //#if MC >= 1.0
         renderer.useInventoryTint = true;
 //#endif
-//#if MC < 1.1
+//#if MC < b1.0
+        renderer.renderBlockOnInventory(block);
+//#elif MC < 1.1
         renderer.renderBlockOnInventory(block, meta, 1.0F);
 //#else
         renderer.renderBlockAsItem(block, meta, 1.0F);
@@ -1238,7 +1507,10 @@ public final class KirExtrasCompat
 //#endif
     }
 
-//#if MC < 1.0
+//#if MC < b1.0
+    private static final Field fieldLoaderDir = KirExtrasUtil.findField(ChunkLoader.class, "saveDir");
+    private static final Field fieldChunkProvider = KirExtrasUtil.findField(World.class, "chunkProvider");
+//#elif MC < 1.0
     private static final Field fieldLoaderDir = KirExtrasUtil.findField(McRegionChunkLoader.class, "worldDir");
 //#elif MC < 1.2
     /** Lets an experience orb be absorbed straight away (its pickup delay: unusedPickupCooldown in 1.0 and 1.1). */
@@ -1260,7 +1532,22 @@ public final class KirExtrasCompat
     }
 //#endif
 
-//#if MC < 1.0
+//#if MC < b1.0
+    /** A world's chunk provider (World.chunkProvider, private in Alpha), or null. */
+    public static IChunkProvider chunkProvider(World world)
+    {
+        try
+        {
+            return fieldChunkProvider != null ? (IChunkProvider)fieldChunkProvider.get(world) : null;
+        }
+        catch (IllegalAccessException var2)
+        {
+            return null;
+        }
+    }
+
+    /** The folder of a world's vanilla chunk loader (ChunkLoader, one file a chunk, in Alpha), or null for any other loader. */
+//#elif MC < 1.0
     /** The folder of a world's vanilla chunk loader (McRegionChunkLoader before 1.0), or null for any other loader. */
 //#elif MC < 1.1
     private static final Field fieldLoaderDir = KirExtrasUtil.findField(ThreadedChunkLoader.class, "field_40553_d");
@@ -1279,7 +1566,9 @@ public final class KirExtrasCompat
         try
         {
 //#endif
-//#if MC < 1.0
+//#if MC < b1.0
+            return loader != null && loader.getClass() == ChunkLoader.class && fieldLoaderDir != null ? (java.io.File)fieldLoaderDir.get(loader) : null;
+//#elif MC < 1.0
             return loader != null && loader.getClass() == McRegionChunkLoader.class && fieldLoaderDir != null ? (java.io.File)fieldLoaderDir.get(loader) : null;
 //#elif MC < 1.2
             return loader != null && loader.getClass() == ThreadedChunkLoader.class && fieldLoaderDir != null ? (java.io.File)fieldLoaderDir.get(loader) : null;
@@ -1319,17 +1608,22 @@ public final class KirExtrasCompat
 //#if MC < 1.3
     }
 
+//#if MC >= b1.0
     /** A chunk's tag from its region file stream (CompressedStreamTools.read; func_1141_a before 1.1). */
     public static NBTTagCompound readChunkTag(java.io.DataInputStream in) throws java.io.IOException
     {
 //#endif
-//#if MC < 1.1
+//#endif
+//#if MC >= b1.0 && MC < 1.1
         return CompressedStreamTools.func_1141_a(in);
-//#elif MC < 1.3
+//#elif MC >= 1.1 && MC < 1.3
         return CompressedStreamTools.read(in);
 //#endif
-//#if MC < 1.3
+//#if MC >= b1.0 && MC < 1.3
     }
+
+//#endif
+//#if MC < 1.3
 
     /** How many blocks high the world is (128 before 1.2). */
     public static int worldHeight(World world)

@@ -20,8 +20,8 @@ import net.minecraft.client.Minecraft;
  * this tick is blown up there by Kirmod with an explosion whose block list is emptied, and removed; a
  * ghast's fireball is swapped for a KirFireball, whose impact does the same. Endermen read a static
  * table of carriable blocks, which is changed in place. So this works in singleplayer and on a LAN world
- * you host, and never on a remote server. Endermen came with Beta 1.8: in Beta 1.7.3 only creepers and ghasts
- * are changed.
+ * you host, and never on a remote server. Endermen came with Beta 1.8: in Beta 1.7.3 and Alpha 1.2 only creepers
+ * and ghasts are changed, and before Alpha 1.2 (no Nether) only creepers.
  */
 public class KirModuleMobGriefing extends KirModule
 {
@@ -153,6 +153,7 @@ public class KirModuleMobGriefing extends KirModule
             {
                 this.tickCreeper(world, (EntityCreeper)var6, var2);
             }
+//#if MC >= a1.2
             else if (var6 instanceof EntityGhast && var2 == HARMLESS)
             {
                 EntityGhast var7 = (EntityGhast)var6;
@@ -172,8 +173,10 @@ public class KirModuleMobGriefing extends KirModule
 
                 var4.add(var6);
             }
+//#endif
         }
 
+//#if MC >= a1.2
         if (var4 != null)
         {
             Iterator var8 = var4.iterator();
@@ -183,6 +186,7 @@ public class KirModuleMobGriefing extends KirModule
                 swapFireball(world, (Entity)var8.next());
             }
         }
+//#endif
     }
 
     private void tickCreeper(World world, EntityCreeper creeper, int value)
@@ -200,11 +204,12 @@ public class KirModuleMobGriefing extends KirModule
         else if (creeper.isEntityAlive() && KirExtrasCompat.creeperState(creeper) > 0 && var4 + KirExtrasCompat.creeperState(creeper) >= FUSE)
         {
             // It would explode during this tick: explode it here without the block damage instead.
-            KirExtrasCompat.explodeWithoutBlocks(world, creeper, creeper.posX, creeper.posY, creeper.posZ, creeper.getPowered() ? 6.0F : 3.0F, false);
+            KirExtrasCompat.explodeWithoutBlocks(world, creeper, creeper.posX, creeper.posY, creeper.posZ, KirExtrasCompat.isPowered(creeper) ? 6.0F : 3.0F, false);
             KirExtrasCompat.setDead(creeper);
         }
     }
 
+//#if MC >= a1.2
     /** Replaces a ghast's fireball with a KirFireball, which flies the same but breaks no blocks. */
     private static void swapFireball(World world, Entity fireball)
     {
@@ -251,4 +256,5 @@ public class KirModuleMobGriefing extends KirModule
             }
         }
     }
+//#endif
 }

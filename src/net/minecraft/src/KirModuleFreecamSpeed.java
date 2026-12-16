@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -70,3 +71,4 @@ public class KirModuleFreecamSpeed extends KirModule
         return MIN_SPEED + this.getValue();
     }
 }
+//#endif

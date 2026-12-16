@@ -1,10 +1,11 @@
+//#if MC >= a1.2
 package net.minecraft.src;
 
 import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
 
 /**
- * Passive Mob Cap: a slider from 5 to 200 (vanilla 15), how many animals may be around the players
+ * Passive Mob Cap: a slider from 5 to 200 (vanilla 15; 20 in Alpha), how many animals may be around the players
  * before passive spawning stops, the same way the hostile cap (70) works.
  *
  * Vanilla's rule is "animals counted <= cap * spawn chunks / 256"; with one player there are 17x17 = 289
@@ -18,7 +19,12 @@ public class KirModulePassiveMobCap extends KirModule
     public static final int STEP = 5;
     public static final int MIN_CAP = 5;
     public static final int MAX_CAP = 200;
+//#if MC < b1.0
+    /** Alpha's EnumCreatureType.creature allows 20. */
+    public static final int VANILLA_CAP = 20;
+//#else
     public static final int VANILLA_CAP = 15;
+//#endif
 
     /** "5" to "200" in steps of 5: value i is a cap of (i + 1) * 5. */
     private static final String[] VALUES = new String[MAX_CAP / STEP];
@@ -57,9 +63,11 @@ public class KirModulePassiveMobCap extends KirModule
     {
         return new String[] {
             "How many animals (cows, pigs, sheep, chickens, wolves, ocelots) may be around you before new ones stop spawning. Hostile mobs have a cap of 70.",
-            describeValue("15", "vanilla."),
+            describeValue(String.valueOf(VANILLA_CAP), "vanilla."),
             describeValue(MIN_CAP + " to " + MAX_CAP, "that many animals in the 17x17 chunks around you."),
+//#if MC >= b1.0
             note("With Passive Spawning on Vanilla, every loaded animal counts (the spawn chunks are full of them), so a higher cap helps far less than with Like Hostile."),
+//#endif
             note("Works in singleplayer and on a LAN world you host.")
         };
     }
@@ -108,9 +116,10 @@ public class KirModulePassiveMobCap extends KirModule
         KirUtil.setInt(fieldMaxCreatures, EnumCreatureType.creature, this.getCap());
     }
 
-    /** The cap: 5 to 200, vanilla 15. */
+    /** The cap: 5 to 200, vanilla VANILLA_CAP. */
     public int getCap()
     {
         return (this.getValue() + 1) * STEP;
     }
 }
+//#endif

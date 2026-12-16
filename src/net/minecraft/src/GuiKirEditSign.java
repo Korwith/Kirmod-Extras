@@ -109,6 +109,6 @@ public class GuiKirEditSign extends GuiEditSign
 
         Keyboard.enableRepeatEvents(false);
         KirExtrasCompat.setSignEditable(this.sign, this.wasEditable);
-        KirModuleSignEditing.save(this.mc.thePlayer != null ? this.mc.thePlayer.dimension : 0, KirCompat.tileX(this.sign), KirCompat.tileY(this.sign), KirCompat.tileZ(this.sign), KirExtrasCompat.signText(this.sign));
+        KirModuleSignEditing.save(this.mc.thePlayer != null ? KirExtrasCompat.dimension(this.mc.thePlayer) : 0, KirCompat.tileX(this.sign), KirCompat.tileY(this.sign), KirCompat.tileZ(this.sign), KirExtrasCompat.signText(this.sign));
     }
 }

@@ -61,7 +61,12 @@ public class KirExtrasHud extends GuiIngame
 
     private static boolean isNeeded()
     {
+//#if MC < b1.0
+        // No Hardcore Hearts on Alpha.
+        return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0;
+//#else
         return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0 || mod_KirmodExtras.HARDCORE_HEARTS.getValue() != 0;
+//#endif
     }
 
     private static void copyFields(Class owner, Object from, Object to) throws IllegalAccessException
@@ -115,12 +120,16 @@ public class KirExtrasHud extends GuiIngame
             }
         }
 
+//#if MC < b1.0
+        if (v == 0 && KirModuleHeartColor.isRedHeart(u) && usable(mod_KirmodExtras.HEART_COLOR))
+//#else
         if (v == 0 && usable(mod_KirmodExtras.HARDCORE_HEARTS))
         {
             v = KirModuleHardcoreHearts.HARDCORE_ROW;
         }
 
         if ((v == 0 || v == KirModuleHardcoreHearts.HARDCORE_ROW) && KirModuleHeartColor.isRedHeart(u) && usable(mod_KirmodExtras.HEART_COLOR))
+//#endif
         {
             int var10 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
             int var11 = mod_KirmodExtras.HEART_COLOR.recoloredIcons(var10);

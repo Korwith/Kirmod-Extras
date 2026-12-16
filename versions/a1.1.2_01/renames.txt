@@ -1,0 +1,6 @@
+# Vanilla classes and members the shared sources name otherwise (see ci/layout.py), on top of Kirmod's renames.txt.
+# Before 1.2 the sign's model is SignModel.
+ModelSign SignModel
+# RevEng's own names for Chunk's position (every xPosition/zPosition Kirmod Extras names is a chunk's).
+xPosition xPos
+zPosition zPos

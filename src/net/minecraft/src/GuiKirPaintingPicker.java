@@ -177,10 +177,18 @@ public class GuiKirPaintingPicker extends GuiScreen
             int var8 = this.places[var6][0];
             int var9 = this.places[var6][1] - this.scroll;
             // The art texture is 256x256 at any texture pack resolution, so its UVs are /256.
-            double var10 = (double)var7.offsetX / 256.0D;
-            double var12 = (double)var7.offsetY / 256.0D;
-            double var14 = (double)(var7.offsetX + var7.sizeX) / 256.0D;
-            double var16 = (double)(var7.offsetY + var7.sizeY) / 256.0D;
+//#if MC < b1.0
+            // Alpha's MCP leaves the offsets unnamed (offsetX and offsetY name other fields too, so they aren't renamed).
+            int var18 = var7.field_1634_B;
+            int var19 = var7.field_1632_C;
+//#else
+            int var18 = var7.offsetX;
+            int var19 = var7.offsetY;
+//#endif
+            double var10 = (double)var18 / 256.0D;
+            double var12 = (double)var19 / 256.0D;
+            double var14 = (double)(var18 + var7.sizeX) / 256.0D;
+            double var16 = (double)(var19 + var7.sizeY) / 256.0D;
             var5.startDrawingQuads();
             var5.addVertexWithUV((double)var8, (double)(var9 + var7.sizeY), (double)this.zLevel, var10, var16);
             var5.addVertexWithUV((double)(var8 + var7.sizeX), (double)(var9 + var7.sizeY), (double)this.zLevel, var14, var16);

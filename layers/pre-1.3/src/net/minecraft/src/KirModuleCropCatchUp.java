@@ -1,6 +1,8 @@
 package net.minecraft.src;
 
+//#if MC >= b1.0
 import java.io.DataInputStream;
+//#endif
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -59,8 +61,14 @@ public class KirModuleCropCatchUp extends KirModule
     private static final int KIND_COLUMN = 5;
     private static final int KIND_SAPLING = 6;
 
+//#if MC < b1.0
+    // Alpha's provider keeps its loaded chunks in a 32 x 32 cache (chunks), not a list.
+    private static final Field fieldChunkLoader = KirExtrasUtil.findField(ChunkProviderLoadOrGenerate.class, "chunkLoader");
+    private static final Field fieldLoadedChunks = KirExtrasUtil.findField(ChunkProviderLoadOrGenerate.class, "chunks");
+//#else
     private static final Field fieldChunkLoader = KirExtrasUtil.findField(ChunkProvider.class, "chunkLoader");
     private static final Field fieldLoadedChunks = KirExtrasUtil.findField(ChunkProvider.class, "chunkList");
+//#endif
 
     /** Worlds seen so far (any value), and those whose chunk loader is someone else's. Server thread only. */
     private final Map seenWorlds = new WeakHashMap();
@@ -113,7 +121,11 @@ public class KirModuleCropCatchUp extends KirModule
     /** Called on the server thread right before a server world ticks its entities. */
     public void onServerWorldTick(World world)
     {
-        if (!KirExtrasCompat.isServerWorld(world) || !(world.chunkProvider instanceof ChunkProvider))
+//#if MC < b1.0
+        if (!KirExtrasCompat.isServerWorld(world) || !(provider(world) instanceof ChunkProviderLoadOrGenerate))
+//#else
+        if (!KirExtrasCompat.isServerWorld(world) || !(provider(world) instanceof ChunkProvider))
+//#endif
         {
             return;
         }
@@ -185,7 +197,7 @@ public class KirModuleCropCatchUp extends KirModule
     {
         try
         {
-            return fieldChunkLoader.get(world.chunkProvider);
+            return fieldChunkLoader.get(provider(world));
         }
         catch (IllegalAccessException var2)
         {
@@ -200,7 +212,7 @@ public class KirModuleCropCatchUp extends KirModule
 
         if (var3 == null)
         {
-            KirUtil.log("Crop Catch-Up: the chunk loader of dimension " + KirCompat.dimension(KirExtrasCompat.provider(world)) + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
+            KirUtil.log("Crop Catch-Up: the chunk loader of dimension " + KirExtrasCompat.dimension(world) + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
             return null;
         }
 
@@ -210,7 +222,7 @@ public class KirModuleCropCatchUp extends KirModule
 
             // Chunks the old loader is still writing must be on disk before this one reads them.
             KirExtrasCompat.waitForChunkWrites();
-            fieldChunkLoader.set(world.chunkProvider, var4);
+            fieldChunkLoader.set(provider(world), var4);
             return var4;
         }
         catch (Exception var4)
@@ -227,7 +239,20 @@ public class KirModuleCropCatchUp extends KirModule
 
         try
         {
-            var3 = new ArrayList((List)fieldLoadedChunks.get(world.chunkProvider));
+//#if MC < b1.0
+            var3 = new ArrayList();
+            Chunk[] var10 = (Chunk[])fieldLoadedChunks.get(provider(world));
+
+            for (int var11 = 0; var10 != null && var11 < var10.length; ++var11)
+            {
+                if (var10[var11] != null)
+                {
+                    var3.add(var10[var11]);
+                }
+            }
+//#else
+            var3 = new ArrayList((List)fieldLoadedChunks.get(provider(world)));
+//#endif
         }
         catch (Exception var9)
         {
@@ -240,12 +265,20 @@ public class KirModuleCropCatchUp extends KirModule
 
             try
             {
+//#if MC < b1.0
+                NBTTagCompound var6 = loader.readSavedTag(var5.xPosition, var5.zPosition);
+
+                if (var6 != null)
+                {
+                    NBTTagCompound var7 = var6.getCompoundTag("Level");
+//#else
                 DataInputStream var6 = RegionFileCache.getChunkInputStream(loader.saveLocation, var5.xPosition, var5.zPosition);
 
                 if (var6 != null)
                 {
                     NBTTagCompound var7 = KirExtrasCompat.readChunkTag(var6).getCompoundTag("Level");
                     var6.close();
+//#endif
 
                     if (var7.hasKey("LastUpdate"))
                     {
@@ -275,9 +308,9 @@ public class KirModuleCropCatchUp extends KirModule
             var3 = new ArrayList(loader.pending.entrySet());
         }
 
-        IChunkProvider var4 = world.chunkProvider;
+        IChunkProvider var4 = provider(world);
         long var5 = System.nanoTime();
-        long var7 = world.getWorldTime();
+        long var7 = KirCompat.worldTime(world);
         int var9 = this.getValue();
 
         for (int var10 = 0; var10 < var3.size(); ++var10)
@@ -319,6 +352,16 @@ public class KirModuleCropCatchUp extends KirModule
                 loader.pending.remove(key);
             }
         }
+    }
+
+    /** The world's chunk provider (World.chunkProvider, private in Alpha). */
+    private static IChunkProvider provider(World world)
+    {
+//#if MC < b1.0
+        return KirExtrasCompat.chunkProvider(world);
+//#else
+        return world.chunkProvider;
+//#endif
     }
 
     private static boolean neighboursLoaded(IChunkProvider provider, int chunkX, int chunkZ)
@@ -513,7 +556,7 @@ public class KirModuleCropCatchUp extends KirModule
     /** World.calculateSkylightSubtracted for another time of day, in clear weather. */
     private static int skylightSubtractedAt(World world, long time)
     {
-        float var3 = KirExtrasCompat.provider(world).calculateCelestialAngle(time, 1.0F);
+        float var3 = KirExtrasCompat.celestialAngle(world, time);
         float var4 = 1.0F - (MathHelper.cos(var3 * (float)Math.PI * 2.0F) * 2.0F + 0.5F);
 
         if (var4 < 0.0F)

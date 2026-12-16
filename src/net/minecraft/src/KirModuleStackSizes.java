@@ -84,7 +84,7 @@ public class KirModuleStackSizes extends KirModule
 
         for (int var1 = 0; var1 < this.items.length; ++var1)
         {
-            this.items[var1].setMaxStackSize(this.getValue() == 1 ? 64 : this.vanillaSizes[var1]);
+            KirExtrasCompat.setMaxStackSize(this.items[var1], this.getValue() == 1 ? 64 : this.vanillaSizes[var1]);
         }
     }
 }

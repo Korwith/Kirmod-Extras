@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import net.minecraft.client.Minecraft;
@@ -54,3 +55,4 @@ public class KirModuleFreecam extends KirModule
         }
     }
 }
+//#endif

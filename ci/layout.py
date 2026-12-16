@@ -15,7 +15,7 @@ files of its own over them. The build folder gets:
   so Extras never ships a vanilla class: those come with Kirmod.
 - src/: src/, then each folder listed in versions/<version>/layers.txt, then versions/<version>/src/, each laid
   over the last (a file replaces the one of the same path before it, or adds one); paths listed in
-  versions/<version>/remove.txt are left out. Each source then keeps the lines meant for the version, with Kirmod's
+  versions/<version>/remove.txt (src/... or resources/...) are left out. Each source then keeps the lines meant for the version, with Kirmod's
   preprocessor: what differs between versions (KirExtrasCompat, the Kir*Base classes...) is written once, with each
   version's lines between //#if MC >= 1.5 / //#elif / //#else / //#endif, and a source with no code left for the
   version is left out (see Kirmod's ci/layout.py, preprocess). The vanilla classes Kirmod's versions/<version>/renames.txt renames
@@ -34,7 +34,8 @@ files of its own over them. The build folder gets:
   ModLoader, exclude), then omnimcp.json at the root of this repository (name, version, file name), then
   versions/<version>/omnimcp.json, each overriding the one before, with its paths pointed at the above.
 
-The versions are the folders of versions/ that have an omnimcp.json (and Kirmod must have the same version).
+The versions are the folders of versions/ that have an omnimcp.json (and Kirmod must have the same version); --list
+leaves out those with a disabled.txt (not built by CI until they are ported).
 
 KIRMOD_DIR (or --kirmod): checkout of the Kirmod repository (default: <repo>/kirmod if present, else <repo>/../Kirmod).
 """
@@ -104,9 +105,14 @@ def version_key(version):
     return (stage, [int(x) for x in re.findall(r'\d+', version)])
 
 
-def versions():
-    """The versions, oldest first (CI's build matrix and ci/modrinth.py's order)."""
-    return sorted((v for v in os.listdir(VERSIONS) if os.path.isfile(os.path.join(VERSIONS, v, 'omnimcp.json'))),
+def versions(include_disabled=False):
+    """
+    The versions, oldest first (CI's build matrix and ci/modrinth.py's order). A version with a disabled.txt (why, in
+    a comment) is left out of the list, and so out of CI, the release and Modrinth, while it is still being ported; it
+    can still be laid out by name.
+    """
+    return sorted((v for v in os.listdir(VERSIONS) if os.path.isfile(os.path.join(VERSIONS, v, 'omnimcp.json'))
+                   and (include_disabled or not os.path.isfile(os.path.join(VERSIONS, v, 'disabled.txt')))),
                   key=version_key)
 
 
@@ -301,6 +307,22 @@ final class KirExtrasNames
     return len(used_f), len(used_m)
 
 
+def is_resource(rel):
+    return rel.replace('\\', '/').split('/')[0] == 'resources'
+
+
+def remove_paths(out, rels):
+    """Deletes these paths (relative to the build folder) from the build; each must be there."""
+    for rel in rels:
+        path = os.path.join(out, rel)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.isfile(path):
+            os.remove(path)
+        else:
+            fail('remove: %s is not in the build' % rel)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('version', nargs='?')
@@ -313,8 +335,8 @@ def main():
     if args.list:
         print('\n'.join(versions()))
         return
-    if args.version not in versions():
-        fail('no versions/%s/omnimcp.json; versions: %s' % (args.version, ', '.join(versions())))
+    if args.version not in versions(include_disabled=True):
+        fail('no versions/%s/omnimcp.json; versions: %s' % (args.version, ', '.join(versions(include_disabled=True))))
 
     kirmod = find_kirmod(args.kirmod)
     kvdir = os.path.join(kirmod, 'versions', args.version)
@@ -346,14 +368,8 @@ def main():
         if not os.path.isdir(os.path.join(ROOT, layer)):
             fail('versions/%s/layers.txt: no folder %s' % (args.version, layer))
         kl.overlay(os.path.join(ROOT, layer, 'src'), src)
-    for rel in kl.read_list(os.path.join(vdir, 'remove.txt')):
-        path = os.path.join(out, rel)
-        if os.path.isdir(path):
-            shutil.rmtree(path)
-        elif os.path.isfile(path):
-            os.remove(path)
-        else:
-            fail('remove: %s is not in the build' % rel)
+    removals = kl.read_list(os.path.join(vdir, 'remove.txt'))
+    remove_paths(out, [r for r in removals if not is_resource(r)])
     if not hasattr(kl, 'preprocess'):
         fail('Kirmod (%s) is too old: its ci/layout.py has no //#if preprocessor (update the Kirmod checkout)' % kirmod)
     kl.preprocess(args.version, src)
@@ -365,6 +381,7 @@ def main():
     resources = os.path.join(out, 'resources')
     if os.path.isdir(os.path.join(ROOT, 'resources')):
         shutil.copytree(os.path.join(ROOT, 'resources'), resources)
+    remove_paths(out, [r for r in removals if is_resource(r)])
 
     rename_types(kl, args.version, src)
     kl.fix_imports(args.version, src)

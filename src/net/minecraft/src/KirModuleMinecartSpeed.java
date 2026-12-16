@@ -272,7 +272,7 @@ public class KirModuleMinecartSpeed extends KirModule
         }
 
         double var30 = var9 >= 2 && var9 <= 5 ? (double)(var6 + 1) : (double)var6;
-        cart.setPosition(var20 + var24 * var28, var30 + (double)cart.yOffset, var22 + var26 * var28);
+        cart.setPosition(var20 + var24 * var28, var30 + (double)KirExtrasCompat.yOffset(cart), var22 + var26 * var28);
         double var32 = cart.posX;
         double var34 = cart.posZ;
         cart.moveEntity(cart.motionX / var10 * distance, 0.0D, cart.motionZ / var10 * distance);

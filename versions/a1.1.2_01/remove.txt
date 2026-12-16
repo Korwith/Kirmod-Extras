@@ -1,0 +1,3 @@
+# Paths of the build left out for this version (see ci/layout.py).
+# The Recipe Book's icon: Alpha has no Recipe Book (its crafting has no recipe objects to list).
+resources/kirrecipebook

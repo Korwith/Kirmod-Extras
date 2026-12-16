@@ -16,6 +16,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch (or PR) cancels the run it makes obsolete, instead of both building all the
+# versions. Tag runs publish releases, so they are never cancelled.
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   versions:
     runs-on: ubuntu-latest

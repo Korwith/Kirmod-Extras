@@ -59,7 +59,12 @@ public class KirModuleSneakPlace extends KirModule
         }
 
         Item var1 = stack.getItem();
+//#if MC < b1.0
+        // No beds before Beta 1.3.
+        return var1 instanceof ItemBlock || var1 instanceof ItemSign || var1 instanceof ItemReed || var1 instanceof ItemRedstone || var1 instanceof ItemDoor;
+//#else
         return var1 instanceof ItemBlock || var1 instanceof ItemSign || var1 instanceof ItemReed || var1 instanceof ItemRedstone || var1 instanceof ItemDoor || var1 instanceof ItemBed;
+//#endif
     }
 
     /** Gets the host player Kirmod's server-side click handler, which places on its side too. */

@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -40,3 +41,4 @@ public class KirModuleVerticalLogs extends KirModule
         return false;
     }
 }
+//#endif

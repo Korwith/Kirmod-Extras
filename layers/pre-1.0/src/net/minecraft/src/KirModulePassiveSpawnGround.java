@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -37,3 +38,4 @@ public class KirModulePassiveSpawnGround extends KirModule
         return false;
     }
 }
+//#endif

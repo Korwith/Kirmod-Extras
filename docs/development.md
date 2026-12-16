@@ -12,7 +12,7 @@ layouts in `build/<minecraft>/` (Kirmod's with Kirmod's own `ci/layout.py`, from
 python3 ci/layout.py 1.4.7 && python3 ../MCPCommit/backend/build_mod.py all --config build/1.4.7/omnimcp.json --out dist
 ```
 
-(Python 3.8+, JDK 8; Beta 1.7.3 to 1.2.5 decompile with JAD through wine, as Kirmod's do. `python3 ci/layout.py --list`
+(Python 3.8+, JDK 8; Alpha to 1.2.5 decompile with JAD through wine, as Kirmod's do. `python3 ci/layout.py --list`
 lists the versions. Every version needs a Kirmod checkout that has it.)
 
 ## How the sources are laid out
@@ -22,12 +22,15 @@ The same scheme as Kirmod's:
 | Path | What it is |
 | --- | --- |
 | `src/` | The code every version shares: nearly all of Kirmod Extras, `KirExtrasCompat` and the `Kir*Base` classes included. Where versions differ, a class holds each version's lines between `//#if MC` lines, as in Kirmod (see Kirmod's development.md, One source for every version); a class only some versions have is wrapped in one `//#if` (`KirBlockLogBase`, `KirGuiMerchantBase`: `MC >= 1.3`). `KirBlockFlowing` (Lava Decay, Infinite Water) is each version's copy of vanilla's flowing liquid in one file. |
-| `layers/pre-1.3/` | What the versions before the integrated server (Beta 1.7.3, 1.0, 1.1, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
+| `layers/alpha/`, `layers/pre-1.0/` | What Alpha (Alpha 1.1.2_01, Alpha 1.2.6) and the versions before 1.0 (those and Beta 1.7.3) share: stand-ins for what came later (see The Minecraft versions; on Alpha those stand-ins are left out whole), and Alpha's `KirExtrasHostSave`. |
+| `layers/pre-1.3/` | What the versions before the integrated server (Alpha, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
 | `versions/<minecraft>/src/` | What only that version has: stand-ins that replace a shared module whole (Beta 1.7.3: the modules it has no use for; 1.7.10: Fishing Loot). A version's own way of making a call goes in the shared class under `//#if MC`, never in a copy here. |
 | `src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so there the screen is moved by widening `width` while vanilla's drawing and clicks run. |
-| `src/.../KirAnvilChunkLoaderBase.java` | Each version's chunk loader with Crop Catch-Up's two hooks: before 1.2 a copy of McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), from 1.2.5 AnvilChunkLoader. |
+| `src/.../KirAnvilChunkLoaderBase.java` | Each version's chunk loader with Crop Catch-Up's two hooks: before 1.2 a copy of ChunkLoader (Alpha: a file a chunk), McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), from 1.2 AnvilChunkLoader. |
 | `resources/` | Packed into every zip as it is (`kirrecipebook/book.png`, the Recipe Book's button icon). |
-| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, and Beta 1.7.3's fishing hook is `EntityFish`. Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3). |
+| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, Beta 1.7.3's and Alpha 1.2.6's fishing hook is `EntityFish`, and Alpha 1.1.2_01's chunk position is `xPos`/`zPos`. Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3; on Alpha, `members b1.7.3`, which renames the members the sources name as Beta 1.7.3's MCP does to Alpha's names by searge number). |
+| `versions/<minecraft>/remove.txt` | Paths of the build left out for that version (`src/...` or `resources/...`; Alpha: the Recipe Book's icon). |
+| `versions/<minecraft>/disabled.txt` | Leaves the version out of `ci/layout.py --list`, and so out of CI, the release and Modrinth, while it is being ported (it can still be laid out by name). |
 | `versions/<minecraft>/omnimcp.json` | Overrides for that version's build (usually none). |
 | `omnimcp.json` | The mod's name, version and file name. The MCP pack, ModLoader, patches and `exclude` come from Kirmod's `versions/<minecraft>/omnimcp.json`. |
 
@@ -102,3 +105,42 @@ And these work with what the version has:
   1.7.3 draws blocks on signs without the inventory's tint.
 - Before 1.3 the world-side modules work in singleplayer only (there is no LAN), and **Sign Editing** writes the sign
   directly, as the singleplayer world is the client's own.
+
+### Alpha
+
+Alpha 1.1.2_01 and Alpha 1.2.6 build against Kirmod's Alpha builds (see Kirmod's docs/porting-alpha.md). As in
+Kirmod, what Alpha can't have is left out rather than shown as unavailable: those modules aren't registered (`//#if MC
+>= b1.0` around them in `mod_KirmodExtras`, and their classes wrapped whole), so they never appear in Alpha's settings.
+The shared code names members as Beta 1.7.3's MCP does, and the layout renames them to Alpha's by searge number; a name
+the renaming skips (it names other classes' members too: `inGround`, `offsetX`, the portal material, the explosion's
+block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names in Alpha 1.1.2_01 (`itemDmg`,
+`ySize_ee`, a tile entity's `world`) get `//#if MC < a1.2` lines, as in Kirmod.
+
+| Left out on Alpha | Why |
+| --- | --- |
+| Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
+| Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
+| Freecam, Freecam Speed | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
+| Auto Trader, Tripwire Transmutation, Vertical Logs, XP Pickup, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground, Hardcore Hearts | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
+| Fishing Loot, ghasts in Mob Griefing (Alpha 1.1.2_01) | No fishing rods and no Nether before Alpha 1.2. |
+| Passive Mob Cap (Alpha 1.1.2_01) | Its animal cap is the player controller's SpawnerAnimals, counted over the whole world, not a creature type's cap. |
+
+What is kept works with what Alpha has:
+
+- **Mob Griefing**: creepers (and on Alpha 1.2.6 ghasts). Alpha's creeper has a private `creeperState`; there are no
+  charged creepers. Alpha's ghast fireball explodes inside its own tick, so `KirFireballBase` makes vanilla's hit test
+  first and gives that tick to `onImpact`. Alpha 1.2.6 lights an explosion's fires before its block list can be emptied,
+  so Off explodes without fire there; Alpha 1.1.2_01's explosion is one method, so Off plays its sound and hurts and
+  pushes as it would, with no blocks.
+- **Crop Catch-Up**: Alpha saves each chunk in its own file and writes LastUpdate like the later versions, so it works
+  through Alpha's ChunkLoader (the provider's loaded chunks are a 32 x 32 cache there). Alpha 1.1.2_01 has no
+  `getCelestialAngle(time)`: the time of day uses its formula.
+- **Passive Mob Cap** (Alpha 1.2.6): vanilla's cap is 20 there, not 15.
+- **Fullbright**: Alpha 1.1.2_01 has one static light table (on World) instead of one per WorldProvider.
+- **Fishing Loot** (Alpha 1.2.6), **Stack Sizes**, **Sign Item Display**, **Sneak Place** leave out what Alpha lacks
+  (no item damage methods or subtypes, no beds, no stats, no rain).
+
+**Checked:** strict layout, MCPCommit recompile, reobfuscation and packaging; an override check of the compiled classes
+(every method meant to override vanilla does, on both Alpha versions); and a link check of the reobfuscated zips: every
+reference to a game class, field and method resolves in that version's game jar (0 problems on each; an a1.2.6 zip
+checked against the a1.1.2_01 jar gives 310). Not yet run in game.

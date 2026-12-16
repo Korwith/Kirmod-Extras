@@ -1,6 +1,143 @@
 package net.minecraft.src;
 
-//#if MC < 1.0
+//#if MC < b1.0
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+/**
+ * The chunk loader KirCatchUpChunkLoader extends, for Alpha. There are no region files before Beta 1.3: Alpha keeps
+ * each chunk in its own file (c.X.Z.dat in two levels of folders named after X and Z in base 36) and writes it straight
+ * away, with ChunkLoader, whose folder and file lookup are private. So this is a copy of ChunkLoader's loading and
+ * saving with the two hooks the 1.3 one has over AnvilChunkLoader: checkedReadChunkFromNBT turns a chunk's tag into the
+ * chunk (vanilla's checks), and beforeSave gets a chunk's tag right before it is written. Chunks are read and written
+ * exactly as vanilla does; anything else (entities, tile entities) is still ChunkLoader's.
+ */
+public class KirAnvilChunkLoaderBase extends ChunkLoader
+{
+    private final File saveLocation;
+
+    public KirAnvilChunkLoaderBase(File saveLocation)
+    {
+        super(saveLocation, true);
+        this.saveLocation = saveLocation;
+    }
+
+    /** ChunkLoader's file for chunk x, z (making its folders, as the world's own loader does), as vanilla names it. */
+    private File chunkFile(int x, int z)
+    {
+        File var3 = new File(new File(this.saveLocation, Integer.toString(x & 63, 36)), Integer.toString(z & 63, 36));
+        var3.mkdirs();
+        return new File(var3, "c." + Integer.toString(x, 36) + "." + Integer.toString(z, 36) + ".dat");
+    }
+
+    /** The saved tag of chunk x, z (root, with the chunk in "Level"), or null if it was never saved. */
+    public NBTTagCompound readSavedTag(int x, int z) throws IOException
+    {
+        File var3 = this.chunkFile(x, z);
+
+        if (!var3.exists())
+        {
+            return null;
+        }
+
+        FileInputStream var4 = new FileInputStream(var3);
+
+        try
+        {
+            return CompressedStreamTools.func_1138_a(var4);
+        }
+        finally
+        {
+            var4.close();
+        }
+    }
+
+    public Chunk loadChunk(World par1World, int par2, int par3)
+    {
+        try
+        {
+            NBTTagCompound var4 = this.readSavedTag(par2, par3);
+            return var4 != null ? this.checkedReadChunkFromNBT(par1World, par2, par3, var4) : null;
+        }
+        catch (Exception var5)
+        {
+            var5.printStackTrace();
+            return null;
+        }
+    }
+
+    /** Makes the chunk at x, z from its saved tag (root, with the chunk in "Level"), or null if the tag has none. */
+    protected Chunk checkedReadChunkFromNBT(World par1World, int par2, int par3, NBTTagCompound par4NBTTagCompound)
+    {
+        if (!par4NBTTagCompound.hasKey("Level"))
+        {
+            System.out.println("Chunk file at " + par2 + "," + par3 + " is missing level data, skipping");
+            return null;
+        }
+
+        if (!par4NBTTagCompound.getCompoundTag("Level").hasKey("Blocks"))
+        {
+            System.out.println("Chunk file at " + par2 + "," + par3 + " is missing block data, skipping");
+            return null;
+        }
+
+        Chunk var5 = ChunkLoader.loadChunkIntoWorldFromCompound(par1World, par4NBTTagCompound.getCompoundTag("Level"));
+
+        if (!var5.isAtLocation(par2, par3))
+        {
+            System.out.println("Chunk file at " + par2 + "," + par3 + " is in the wrong location; relocating. (Expected " + par2 + ", " + par3 + ", got " + var5.xPosition + ", " + var5.zPosition + ")");
+            par4NBTTagCompound.setInteger("xPos", par2);
+            par4NBTTagCompound.setInteger("zPos", par3);
+            var5 = ChunkLoader.loadChunkIntoWorldFromCompound(par1World, par4NBTTagCompound.getCompoundTag("Level"));
+        }
+
+        return var5;
+    }
+
+    public void saveChunk(World par1World, Chunk par2Chunk)
+    {
+        par1World.checkSessionLock();
+        File var3 = this.chunkFile(par2Chunk.xPosition, par2Chunk.zPosition);
+
+        if (var3.exists())
+        {
+            par1World.sizeOnDisk -= var3.length();
+        }
+
+        try
+        {
+            File var4 = new File(this.saveLocation, "tmp_chunk.dat");
+            FileOutputStream var5 = new FileOutputStream(var4);
+            NBTTagCompound var6 = new NBTTagCompound();
+            NBTTagCompound var7 = new NBTTagCompound();
+            var6.setTag("Level", var7);
+            this.storeChunkInCompound(par2Chunk, par1World, var7);
+            this.beforeSave(new ChunkCoordIntPair(par2Chunk.xPosition, par2Chunk.zPosition), var6);
+            CompressedStreamTools.writeGzippedCompoundToOutputStream(var6, var5);
+            var5.close();
+
+            if (var3.exists())
+            {
+                var3.delete();
+            }
+
+            var4.renameTo(var3);
+            par1World.sizeOnDisk += var3.length();
+        }
+        catch (Exception var8)
+        {
+            var8.printStackTrace();
+        }
+    }
+
+    /** Called with a chunk's tag (root, with the chunk in "Level") right before it is written. */
+    protected void beforeSave(ChunkCoordIntPair chunk, NBTTagCompound tag)
+    {
+    }
+}
+//#elif MC < 1.0
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;

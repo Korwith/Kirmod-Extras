@@ -147,7 +147,11 @@ public class KirModuleHeartColor extends KirModule
 
         int var6 = var5.getWidth() / 256;
         int var7 = Math.max(1, var6);
+//#if MC < b1.0
+        int[] var8 = new int[] {0};
+//#else
         int[] var8 = new int[] {0, KirModuleHardcoreHearts.HARDCORE_ROW};
+//#endif
 
         for (int var9 = 0; var9 < var8.length; ++var9)
         {
@@ -304,7 +308,11 @@ public class KirModuleHeartColor extends KirModule
         }
 
         int var2 = KirCompat.textureId(mc, KirExtrasCompat.ICONS_TEXTURE);
+//#if MC < b1.0
+        int var3 = 0;
+//#else
         int var3 = mod_KirmodExtras.HARDCORE_HEARTS.isEnabled() && mod_KirmodExtras.HARDCORE_HEARTS.isAvailable() && mod_KirmodExtras.HARDCORE_HEARTS.getValue() != 0 ? KirModuleHardcoreHearts.HARDCORE_ROW : 0;
+//#endif
         Object var4 = KirCompat.selectedPack(mc);
 
         if (var2 == this.previewSource && var3 == this.previewRow && equal(var4, this.previewPack))

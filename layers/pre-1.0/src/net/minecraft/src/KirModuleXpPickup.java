@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -32,3 +33,4 @@ public class KirModuleXpPickup extends KirModule
         return VALUES;
     }
 }
+//#endif

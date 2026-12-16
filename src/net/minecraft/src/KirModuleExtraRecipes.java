@@ -1,3 +1,4 @@
+//#if MC >= b1.0
 package net.minecraft.src;
 
 import java.util.ArrayList;
@@ -342,3 +343,4 @@ public class KirModuleExtraRecipes extends KirModule
         this.recipes.add(new ShapelessRecipes(output, var3));
     }
 }
+//#endif

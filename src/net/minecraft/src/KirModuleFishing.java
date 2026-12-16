@@ -1,3 +1,4 @@
+//#if MC >= a1.2
 package net.minecraft.src;
 
 import java.lang.reflect.Field;
@@ -19,7 +20,12 @@ public class KirModuleFishing extends KirModule
     private static final String[] VALUES = new String[] {"Vanilla", "Treasure"};
 
     private static final Field fieldTicksCatchable = KirExtrasUtil.findField(EntityFishHook.class, "ticksCatchable");
+//#if MC < b1.0
+    // inGround names other classes' fields too, so Alpha's (unnamed) one isn't found through Beta 1.7.3's name.
+    private static final Field fieldInGround = KirExtrasUtil.findField(EntityFishHook.class, "field_4091_h");
+//#else
     private static final Field fieldInGround = KirExtrasUtil.findField(EntityFishHook.class, "inGround");
+//#endif
 
     /** Fishing++'s loot table: item, damage, least and most of it, weight, worn (random damage). */
     private static Object[][] loot;
@@ -126,11 +132,11 @@ public class KirModuleFishing extends KirModule
                 int var7 = var5 + (var6 > var5 ? rand.nextInt(var6 - var5 + 1) : 0);
                 ItemStack var8 = KirCompat.stack(var4 instanceof Block ? KirCompat.blockId((Block)var4) : KirCompat.itemID((Item)var4), var7, ((Integer)var3[1]).intValue());
 
-                if (((Boolean)var3[5]).booleanValue() && var8.isItemStackDamageable())
+                if (((Boolean)var3[5]).booleanValue() && KirExtrasCompat.isDamageable(var8))
                 {
                     int var9 = var8.getMaxDamage();
                     int var10 = (int)((float)var9 * 0.1F);
-                    var8.setItemDamage(var10 + rand.nextInt((int)((float)var9 * 0.8F) - var10 + 1));
+                    KirExtrasCompat.setItemDamage(var8, var10 + rand.nextInt((int)((float)var9 * 0.8F) - var10 + 1));
                 }
 
                 return var8;
@@ -221,7 +227,9 @@ public class KirModuleFishing extends KirModule
             var1.motionY = var4 * var10 + (double)MathHelper.sqrt_double(var8) * 0.08D;
             var1.motionZ = var6 * var10;
             KirExtrasCompat.spawnEntity(this.worldObj, var1);
+//#if MC >= b1.0
             this.angler.addStat(StatList.fishCaughtStat, 1);
+//#endif
             int var12 = isInGround(this) ? 2 : 1;
             KirExtrasCompat.setDead(this);
             this.angler.fishEntity = null;
@@ -241,3 +249,4 @@ public class KirModuleFishing extends KirModule
         }
     }
 }
+//#endif

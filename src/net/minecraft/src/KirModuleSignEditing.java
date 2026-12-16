@@ -109,7 +109,7 @@ public class KirModuleSignEditing extends KirModule
             {
                 World var2 = host.worldObj;
 
-                if (host.dimension != dimension || !var2.blockExists(x, y, z))
+                if (KirExtrasCompat.dimension(host) != dimension || !var2.blockExists(x, y, z))
                 {
                     return null;
                 }

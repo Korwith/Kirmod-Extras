@@ -196,7 +196,7 @@ public class KirModuleSignItems extends KirModule
     private static String key(TileEntitySign sign)
     {
         World var1 = KirExtrasCompat.tileWorld(sign);
-        return key(var1 != null && KirExtrasCompat.provider(var1) != null ? KirCompat.dimension(KirExtrasCompat.provider(var1)) : 0, KirCompat.tileX(sign), KirCompat.tileY(sign), KirCompat.tileZ(sign));
+        return key(var1 != null ? KirExtrasCompat.dimension(var1) : 0, KirCompat.tileX(sign), KirCompat.tileY(sign), KirCompat.tileZ(sign));
     }
 
     /** Whether this sign was set to show its text (only counts where choices are saved). */
@@ -347,7 +347,7 @@ public class KirModuleSignItems extends KirModule
 
                 try
                 {
-                    if (var6 && var5.getHasSubtypes())
+                    if (var6 && KirExtrasCompat.hasSubtypes(var5))
                     {
                         KirExtrasCompat.subItems(var5, var4, var7);
                     }
@@ -441,7 +441,7 @@ public class KirModuleSignItems extends KirModule
                 int var10 = Integer.parseInt(var6[3]);
 
                 // A sign that is gone (in a loaded chunk of the host's world) loses its choice.
-                if (var7 == player.dimension && player.worldObj.blockExists(var8, var9, var10) && !(KirCompat.tileEntityAt(player.worldObj, var8, var9, var10) instanceof TileEntitySign))
+                if (var7 == KirExtrasCompat.dimension(player) && player.worldObj.blockExists(var8, var9, var10) && !(KirCompat.tileEntityAt(player.worldObj, var8, var9, var10) instanceof TileEntitySign))
                 {
                     var5.remove();
                     continue;
@@ -551,7 +551,7 @@ public class KirModuleSignItems extends KirModule
             }
 
             Minecraft var6 = ModLoader.getMinecraftInstance();
-            int var7 = stack.getItemDamage();
+            int var7 = KirExtrasCompat.itemDamage(stack);
             Block var8 = var4 < 256 ? KirCompat.block(var4) : null;
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_DEPTH_TEST);

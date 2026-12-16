@@ -147,11 +147,7 @@ public class KirBlockFlowing extends BlockDynamicLiquid
 //#endif
         byte var8 = 1;
 
-//#if MC < 1.3
-        if (var6 && !par1World.worldProvider.isHellWorld)
-//#else
-        if (var6 && !par1World.provider.isHellWorld)
-//#endif
+        if (var6 && !KirExtrasCompat.isHellWorld(par1World))
         {
             var8 = 2;
         }
@@ -236,7 +232,11 @@ public class KirBlockFlowing extends BlockDynamicLiquid
                 {
 //#if MC < 1.5
                     par1World.setBlockMetadataWithNotify(par2, par3, par4, var10);
+//#if MC < b1.0
+                    par1World.scheduleBlockUpdate(par2, par3, par4, this.blockID);
+//#else
                     par1World.scheduleBlockUpdate(par2, par3, par4, this.blockID, this.tickRate());
+//#endif
 //#else
                     par1World.setBlockMetadataWithNotify(par2, par3, par4, var10, 2);
 //#endif
@@ -481,7 +481,13 @@ public class KirBlockFlowing extends BlockDynamicLiquid
 
             Material var6 = Block.blocksList[var5].blockMaterial;
 //#endif
-//#if MC < 1.3
+//#if MC < a1.2
+            // No portals before Alpha 1.2.
+            return KirExtrasCompat.blocksMovement(var6);
+//#elif MC < b1.0
+            // Alpha's MCP leaves the portal material unnamed.
+            return var6 == Material.field_4260_x ? true : KirExtrasCompat.blocksMovement(var6);
+//#elif MC < 1.3
             return var6 == Material.portal ? true : KirExtrasCompat.blocksMovement(var6);
 //#elif MC < 1.7
             return var6 == Material.portal ? true : var6.blocksMovement();
