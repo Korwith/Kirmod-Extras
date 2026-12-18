@@ -38,9 +38,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final String CATEGORY_RECIPE_BOOK = "Recipe Book";
 
 //#if MC < b1.0
-    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.6", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Mob Griefing, Crop Catch-Up, Minecart Speed, Sign Editing and Sign Item Display, and HUD tweaks (HUD Bars, Heart Color).", 266)
+    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Mob Griefing, Crop Catch-Up, Minecart Speed, Sign Editing and Sign Item Display, and HUD tweaks (HUD Bars, Heart Color).", 266)
 //#else
-    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.6", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam, the Recipe Book and HUD tweaks (HUD Bars, Heart Color, Hardcore Hearts).", 266)
+    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam, the Recipe Book and HUD tweaks (HUD Bars, Heart Color, Hardcore Hearts).", 266)
 //#endif
     {
         public String getCategoryDescription(String category)

@@ -9,8 +9,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=$(sed -n 's/.*new KirPlugin("Kirmod Extras", "\([^"]*\)".*/\1/p' src/net/minecraft/src/mod_KirmodExtras.java)
+version=$(sed -n 's/.*new KirPlugin("Kirmod Extras", "\([^"]*\)".*/\1/p' src/net/minecraft/src/mod_KirmodExtras.java | sort -u)
 [ -n "$version" ] || { echo "tag: no plugin version in mod_KirmodExtras.java" >&2; exit 1; }
+# One PLUGIN line per //#if branch: they must all carry the same version.
+[ "$(wc -l <<<"$version")" -eq 1 ] || { echo "tag: the version branches in mod_KirmodExtras.java disagree: $(echo $version)" >&2; exit 1; }
 
 head=$(git rev-parse --short HEAD)
 if existing=$(git tag --points-at HEAD --list 'v*') && [ -n "$existing" ]; then
