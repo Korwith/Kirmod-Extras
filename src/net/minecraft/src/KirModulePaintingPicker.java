@@ -159,7 +159,7 @@ public class KirModulePaintingPicker extends KirModule
     /** The paintings that fit on that side of that block, biggest first (PaintingSelectionGui's order). */
     static EnumArt[] fittingArt(World world, int x, int y, int z, int direction)
     {
-        EntityPainting var5 = new EntityPainting(world, x, y, z, direction);
+        EntityPainting var5 = KirExtrasCompat.newPainting(world, x, y, z, direction);
         EnumArt[] var6 = EnumArt.values();
         ArrayList var7 = new ArrayList();
 
@@ -202,7 +202,7 @@ public class KirModulePaintingPicker extends KirModule
                     return null;
                 }
 
-                EntityPainting var3 = new EntityPainting(player.worldObj, x, y, z, direction);
+                EntityPainting var3 = KirExtrasCompat.newPainting(player.worldObj, x, y, z, direction);
                 var3.art = art;
                 KirExtrasCompat.setPaintingDirection(var3, direction);
 

@@ -36,8 +36,14 @@ public class KirModuleMobGriefing extends KirModule
     private static final Field fieldTimeSinceIgnited = KirExtrasUtil.findField(EntityCreeper.class, "timeSinceIgnited");
     private static final Field fieldCarriable = KirExtrasCompat.endermanCarriableField();
 
+//#if MC < 1.8
     private boolean[] carriable;
     private boolean[] vanillaCarriable;
+//#else
+    /** 1.8's table is a set of the Block objects themselves. */
+    private java.util.Set carriable;
+    private java.util.Set vanillaCarriable;
+//#endif
 
     public KirModuleMobGriefing()
     {
@@ -74,7 +80,11 @@ public class KirModuleMobGriefing extends KirModule
     {
         try
         {
+//#if MC < 1.8
             this.carriable = fieldCarriable != null ? (boolean[])fieldCarriable.get((Object)null) : null;
+//#else
+            this.carriable = fieldCarriable != null ? (java.util.Set)fieldCarriable.get((Object)null) : null;
+//#endif
         }
         catch (IllegalAccessException var2)
         {
@@ -83,7 +93,11 @@ public class KirModuleMobGriefing extends KirModule
 
         if (this.carriable != null)
         {
+//#if MC < 1.8
             this.vanillaCarriable = (boolean[])this.carriable.clone();
+//#else
+            this.vanillaCarriable = new java.util.HashSet(this.carriable);
+//#endif
         }
 
         this.applyEndermen();
@@ -102,7 +116,7 @@ public class KirModuleMobGriefing extends KirModule
         }
     }
 
-    /** Changes the endermen's carriable block table in place; Forge and other mods keep the same array. */
+    /** Changes the endermen's carriable block table in place; Forge and other mods keep the same array (set from 1.8). */
     private void applyEndermen()
     {
         if (this.carriable == null)
@@ -110,6 +124,7 @@ public class KirModuleMobGriefing extends KirModule
             return;
         }
 
+//#if MC < 1.8
         for (int var1 = 0; var1 < this.carriable.length; ++var1)
         {
             boolean var2 = this.vanillaCarriable[var1];
@@ -125,6 +140,21 @@ public class KirModuleMobGriefing extends KirModule
 
             this.carriable[var1] = var2;
         }
+//#else
+        this.carriable.clear();
+        Iterator var1 = this.vanillaCarriable.iterator();
+
+        while (var1.hasNext())
+        {
+            Block var2 = (Block)var1.next();
+            int var3 = KirCompat.blockId(var2);
+
+            if (this.getValue() == ON || this.getValue() == HARMLESS && (var3 == 37 || var3 == 38))
+            {
+                this.carriable.add(var2);
+            }
+        }
+//#endif
     }
 
     /** Called on the server thread right before a server world ticks its entities (KirWorldHook). */
@@ -158,11 +188,20 @@ public class KirModuleMobGriefing extends KirModule
             {
                 EntityGhast var7 = (EntityGhast)var6;
 
+//#if MC < 1.8
                 // The ghast fires when its counter reaches 20; it never gets there.
                 if (var7.attackCounter >= 18)
                 {
                     var7.attackCounter = -42;
                 }
+//#else
+                // 1.8's ghast fires from an AI task that runs only while it has a target, and counts to 20 from the
+                // start each time: without a target for more than a tick or two, it never gets there.
+                if (var7.getAttackTarget() != null)
+                {
+                    var7.setAttackTarget((EntityLivingBase)null);
+                }
+//#endif
             }
             else if (var6.getClass() == KirFireballBase.class.getSuperclass() && var2 == OFF)
             {

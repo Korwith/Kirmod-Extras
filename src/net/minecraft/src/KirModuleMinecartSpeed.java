@@ -155,7 +155,7 @@ public class KirModuleMinecartSpeed extends KirModule
         int var4 = MathHelper.floor_double(cart.posX);
         int var5 = MathHelper.floor_double(cart.posZ);
 
-        if (!cart.worldObj.checkChunksExist(var4 - CHUNK_CHECK_RANGE, 0, var5 - CHUNK_CHECK_RANGE, var4 + CHUNK_CHECK_RANGE, 0, var5 + CHUNK_CHECK_RANGE))
+        if (!KirExtrasCompat.areaLoaded(cart.worldObj, var4 - CHUNK_CHECK_RANGE, var5 - CHUNK_CHECK_RANGE, var4 + CHUNK_CHECK_RANGE, var5 + CHUNK_CHECK_RANGE))
         {
             return;
         }
@@ -209,7 +209,7 @@ public class KirModuleMinecartSpeed extends KirModule
             return false;
         }
 
-        int var9 = var4.getBlockMetadata(var5, var6, var7);
+        int var9 = KirExtrasCompat.blockMeta(var4, var5, var6, var7);
 
         if (KirExtrasCompat.isPoweredRail(KirCompat.block(var8)))
         {
@@ -339,7 +339,7 @@ public class KirModuleMinecartSpeed extends KirModule
     /** Whether another cart is where vanilla would bump into it, so the vanilla tick can do the collision. */
     private boolean touchesOtherCart(EntityMinecart cart)
     {
-        List var2 = cart.worldObj.getEntitiesWithinAABBExcludingEntity(cart, cart.boundingBox.expand(0.20000000298023224D, 0.0D, 0.20000000298023224D));
+        List var2 = cart.worldObj.getEntitiesWithinAABBExcludingEntity(cart, KirCompat.boundingBox(cart).expand(0.20000000298023224D, 0.0D, 0.20000000298023224D));
 
         for (int var3 = 0; var3 < var2.size(); ++var3)
         {

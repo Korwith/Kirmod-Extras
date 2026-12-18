@@ -441,7 +441,7 @@ public class KirModuleSignItems extends KirModule
                 int var10 = Integer.parseInt(var6[3]);
 
                 // A sign that is gone (in a loaded chunk of the host's world) loses its choice.
-                if (var7 == KirExtrasCompat.dimension(player) && player.worldObj.blockExists(var8, var9, var10) && !(KirCompat.tileEntityAt(player.worldObj, var8, var9, var10) instanceof TileEntitySign))
+                if (var7 == KirExtrasCompat.dimension(player) && KirExtrasCompat.blockExists(player.worldObj, var8, var9, var10) && !(KirCompat.tileEntityAt(player.worldObj, var8, var9, var10) instanceof TileEntitySign))
                 {
                     var5.remove();
                     continue;
@@ -470,20 +470,30 @@ public class KirModuleSignItems extends KirModule
     public static class KirSignRenderer extends TileEntitySignRenderer
     {
         private final ModelSign modelSign = new ModelSign();
+//#if MC < 1.8
         private final RenderBlocks renderBlocks = new RenderBlocks();
+//#endif
         private final FloatBuffer matrixBuffer = BufferUtils.createFloatBuffer(16);
 
         /** How much of its depth a block keeps when pressed onto a sign. */
         private static final float FLAT = 0.02F;
 
+//#if MC < 1.8
         public void renderTileEntityAt(TileEntity par1TileEntity, double par2, double par4, double par6, float par8)
+//#else
+        public void renderTileEntityAt(TileEntitySign par1TileEntity, double par2, double par4, double par6, float par8, int destroyStage)
+//#endif
         {
             TileEntitySign var9 = (TileEntitySign)par1TileEntity;
             ItemStack var10 = mod_KirmodExtras.SIGN_ITEMS.getDisplayedItem(var9);
 
             if (var10 == null)
             {
+//#if MC < 1.8
                 super.renderTileEntityAt(par1TileEntity, par2, par4, par6, par8);
+//#else
+                super.renderTileEntityAt(par1TileEntity, par2, par4, par6, par8, destroyStage);
+//#endif
                 return;
             }
 
@@ -519,9 +529,11 @@ public class KirModuleSignItems extends KirModule
             float var16 = 0.016666668F * var12;
             GL11.glTranslatef(0.0F, 0.5F * var12, 0.07F * var12);
             GL11.glScalef(var16, -var16, var16);
-            GL11.glNormal3f(0.0F, 0.0F, -1.0F * var16);
+            // Fully qualified where 1.8's KirGL (GL11 there) lacks the call or constant; none of these is state
+            // GlStateManager caches.
+            org.lwjgl.opengl.GL11.glNormal3f(0.0F, 0.0F, -1.0F * var16);
 
-            GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LIGHTING_BIT | GL11.GL_CURRENT_BIT);
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT | org.lwjgl.opengl.GL11.GL_LIGHTING_BIT | GL11.GL_CURRENT_BIT);
 
             try
             {
@@ -551,6 +563,33 @@ public class KirModuleSignItems extends KirModule
             }
 
             Minecraft var6 = ModLoader.getMinecraftInstance();
+//#if MC >= 1.8
+            // 1.8 draws items from models: its GUI drawing, in this space, pressed flat like the blocks before.
+            RenderItem var7 = var6.getRenderItem();
+            GL11.glEnable(GL11.GL_CULL_FACE);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            KirCompat.enableGuiItemLighting();
+            boolean var8 = this.pushFlattening();
+            float var9 = var7.zLevel;
+            // renderItemIntoGUI draws 100 + zLevel in front: 12, a little more than a block's depth, as below.
+            var7.zLevel = -88.0F;
+
+            try
+            {
+                var7.renderItemIntoGUI(stack, x, y);
+            }
+            finally
+            {
+                var7.zLevel = var9;
+            }
+
+            if (var8)
+            {
+                GL11.glMatrixMode(org.lwjgl.opengl.GL11.GL_PROJECTION);
+                GL11.glPopMatrix();
+                GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            }
+//#else
             int var7 = KirExtrasCompat.itemDamage(stack);
             Block var8 = var4 < 256 ? KirCompat.block(var4) : null;
             GL11.glEnable(GL11.GL_CULL_FACE);
@@ -562,7 +601,7 @@ public class KirModuleSignItems extends KirModule
 
                 // Lit like in the inventory: the GUI's lights, set in this space, which is turned like the GUI's.
                 KirCompat.enableGuiItemLighting();
-                GL11.glEnable(GL11.GL_NORMALIZE);
+                GL11.glEnable(org.lwjgl.opengl.GL11.GL_NORMALIZE);
                 boolean var9 = this.pushFlattening();
 
                 GL11.glPushMatrix();
@@ -580,7 +619,7 @@ public class KirModuleSignItems extends KirModule
 
                 if (var9)
                 {
-                    GL11.glMatrixMode(GL11.GL_PROJECTION);
+                    GL11.glMatrixMode(org.lwjgl.opengl.GL11.GL_PROJECTION);
                     GL11.glPopMatrix();
                     GL11.glMatrixMode(GL11.GL_MODELVIEW);
                 }
@@ -602,6 +641,7 @@ public class KirModuleSignItems extends KirModule
                     }
                 }
             }
+//#endif
         }
 
         /**
@@ -611,7 +651,7 @@ public class KirModuleSignItems extends KirModule
         private boolean pushFlattening()
         {
             this.matrixBuffer.clear();
-            GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, this.matrixBuffer);
+            org.lwjgl.opengl.GL11.glGetFloat(org.lwjgl.opengl.GL11.GL_MODELVIEW_MATRIX, this.matrixBuffer);
             Matrix4f var1 = new Matrix4f();
             var1.load(this.matrixBuffer);
             Matrix4f var2 = Matrix4f.invert(var1, (Matrix4f)null);
@@ -627,9 +667,9 @@ public class KirModuleSignItems extends KirModule
             this.matrixBuffer.clear();
             var4.store(this.matrixBuffer);
             this.matrixBuffer.flip();
-            GL11.glMatrixMode(GL11.GL_PROJECTION);
+            GL11.glMatrixMode(org.lwjgl.opengl.GL11.GL_PROJECTION);
             GL11.glPushMatrix();
-            GL11.glMultMatrix(this.matrixBuffer);
+            org.lwjgl.opengl.GL11.glMultMatrix(this.matrixBuffer);
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             return true;
         }
@@ -639,6 +679,7 @@ public class KirModuleSignItems extends KirModule
             GL11.glColor4f((float)(rgb >> 16 & 255) / 255.0F, (float)(rgb >> 8 & 255) / 255.0F, (float)(rgb & 255) / 255.0F, 1.0F);
         }
 
+//#if MC < 1.8
         /** A 16 by 16 icon of the bound sheet, its corners uv (u0, v0, u1, v1), like RenderItem.renderTexturedQuad. */
         private static void drawIcon(int x, int y, float[] uv, float z)
         {
@@ -650,5 +691,6 @@ public class KirModuleSignItems extends KirModule
             var4.addVertexWithUV((double)x, (double)y, (double)z, (double)uv[0], (double)uv[1]);
             var4.draw();
         }
+//#endif
     }
 }

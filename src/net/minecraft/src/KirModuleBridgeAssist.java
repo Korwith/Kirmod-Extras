@@ -55,7 +55,7 @@ public class KirModuleBridgeAssist extends KirModule
 
         MovingObjectPosition var2 = mc.objectMouseOver;
 
-        if (var2 != null && KirCompat.isBlockHit(var2) && !isReplaceable(mc.theWorld, var2.blockX, var2.blockY, var2.blockZ))
+        if (var2 != null && KirCompat.isBlockHit(var2) && !isReplaceable(mc.theWorld, KirExtrasCompat.hitBlock(var2)[0], KirExtrasCompat.hitBlock(var2)[1], KirExtrasCompat.hitBlock(var2)[2]))
         {
             // Pointing at a block: vanilla places against it.
             return;
@@ -77,7 +77,7 @@ public class KirModuleBridgeAssist extends KirModule
 
         double var6 = Math.toRadians((double)mc.thePlayer.rotationYaw);
         int var8 = MathHelper.floor_double(mc.thePlayer.posX - Math.sin(var6) * 0.7D);
-        int var9 = MathHelper.floor_double(mc.thePlayer.boundingBox.minY - 0.5D);
+        int var9 = MathHelper.floor_double(KirCompat.boundingBox(mc.thePlayer).minY - 0.5D);
         int var10 = MathHelper.floor_double(mc.thePlayer.posZ + Math.cos(var6) * 0.7D);
 
         if (isReplaceable(mc.theWorld, var8, var9, var10) && this.place(mc, var8, var9, var10, var5))

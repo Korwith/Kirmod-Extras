@@ -2,10 +2,10 @@
 
 # Kirmod Extras
 
-**Gameplay plugin for [Kirmod](https://github.com/Korwith/Kirmod), from Alpha 1.1.2_01 to 1.7.10.**
+**Gameplay plugin for [Kirmod](https://github.com/Korwith/Kirmod), from Alpha 1.1.2_01 to 1.8.9.**
 
 [![Version](https://img.shields.io/badge/Kirmod%20Extras-1.6-2ea44f?style=for-the-badge)](#versions)
-[![Minecraft](https://img.shields.io/badge/Minecraft-a1.1.2__01%20→%201.7.10-8250df?style=for-the-badge)](#where-each-one-works)
+[![Minecraft](https://img.shields.io/badge/Minecraft-a1.1.2__01%20→%201.8.9-8250df?style=for-the-badge)](#where-each-one-works)
 [![Requires](https://img.shields.io/badge/Requires-Kirmod-1f6feb?style=for-the-badge)](https://github.com/Korwith/Kirmod)
 
 [![Download](https://img.shields.io/badge/Download-latest%20builds-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Korwith/Kirmod-Extras/tree/downloads)
@@ -29,6 +29,8 @@ Upgrading from before 1.5? Remove `mod_KirmodRecipeBook-*.zip`: the Recipe Book 
 ## Features
 
 Everything is a setting in Extras' section of Kirmod's settings screen (or a `/command`), and every setting explains itself in its tooltip. Everything starts as vanilla except the Recipe Book, so installing Extras changes little until you turn things on.
+
+A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn on Kirmod's **Interface > Show Unsupported Features** to list them, grayed out, each with the reason in its tooltip.
 
 ### Gameplay
 
@@ -79,28 +81,31 @@ Everything is a setting in Extras' section of Kirmod's settings screen (or a `/c
 
 Most features work on every version. These are the exceptions:
 
-| Feature | a1.1.2_01 | a1.2.6 | b1.7.3 | 1.0 | 1.1 | 1.2.3 | 1.2.5 | 1.3.2 | 1.4.7 | 1.5.2 | 1.6.4 | 1.7.10 |
-|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Auto Trader | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes |
-| Tripwire Transmutation | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes |
-| Vertical Logs | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes |
-| XP Pickup · Jump Delay | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Beta Mob Wandering · Passive Spawning | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Hardcore Hearts | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — |
+| Feature | a1.1.2_01 | a1.2.6 | b1.7.3 | 1.0 | 1.1 | 1.2.3 | 1.2.5 | 1.3.2 | 1.4.7 | 1.5.2 | 1.6.4 | 1.7.10 | 1.8.8 | 1.8.9 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Auto Trader | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Tripwire Transmutation | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | — | — |
+| Vertical Logs | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| XP Pickup · Jump Delay | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Beta Mob Wandering · Passive Spawning | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Hardcore Hearts | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | — | — |
 
-**Yes**: works · **—**: not needed or not possible there (vanilla already does it, or the version lacks it)
+**Yes**: works · **—**: not needed or not possible there (vanilla already does it, or the version lacks it); hidden unless Show Unsupported Features is on
+
+**Beta 1.6.6** is being ported along with Kirmod: it works like Beta 1.7.3 (no pistons or shears there either), and its builds come once Kirmod has one.
 
 Things to know:
 
 - **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright, Freecam and the HUD settings work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs...) work in singleplayer and on a LAN world you host.
 - **Before 1.3** there is no LAN, so world features are singleplayer only.
 - Items, blocks and recipes a version doesn't have yet are simply left out.
-- **Alpha** is a trimmed build: what Alpha can't have isn't in its settings at all (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).
-- The HUD settings and Recipe Book only replace the *vanilla* screens, so another mod's replacement (like Forge's HUD on 1.6.4 and 1.7.10) wins.
+- **Alpha**: what Alpha can't have is hidden like everywhere else (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).
+- **1.8**: Tripwire Transmutation can't happen (1.8's block states leave no data value for the bug), and Fishing Loot is vanilla since 1.7. Passive Mob Cap's vanilla value is 10 there.
+- The HUD settings and Recipe Book only replace the *vanilla* screens, so another mod's replacement (like Forge's HUD on 1.6.4 to 1.8.9) wins.
 
 ---
 
@@ -116,7 +121,7 @@ Things to know:
 
 ## Building
 
-Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 12 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag (`v1.6`, or `v1.6-build2` for a rebuild) publishes a GitHub release and uploads every zip to [Modrinth](https://modrinth.com/mod/kirmod-extras).
+Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 14 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag (`v1.6`, or `v1.6-build2` for a rebuild) publishes a GitHub release and uploads every zip to [Modrinth](https://modrinth.com/mod/kirmod-extras).
 
 Local build (Kirmod and MCPCommit cloned next to this repo, Python 3.8+, JDK 8):
 

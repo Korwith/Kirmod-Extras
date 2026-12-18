@@ -1,4 +1,3 @@
-//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -33,4 +32,3 @@ public class KirModuleBetaMobWandering extends KirModule
         return VALUES;
     }
 }
-//#endif

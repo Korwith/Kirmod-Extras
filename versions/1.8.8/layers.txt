@@ -1,0 +1,5 @@
+# Shared folders laid over src/ before this version's own (see ci/layout.py).
+# What 1.7.10, 1.8.8 and 1.8.9 share: Fishing Loot unavailable (vanilla fishing catches treasure and junk from 1.7).
+layers/from-1.7
+# What 1.8.8 and 1.8.9 share: Tripwire Transmutation unavailable (1.8's block states leave no data value for the bug).
+layers/1.8

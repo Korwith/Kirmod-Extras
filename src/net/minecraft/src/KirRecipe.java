@@ -308,7 +308,12 @@ public class KirRecipe
 
         Item var3 = stack.getItem();
 
+//#if MC < b1.7
+        // No shears before Beta 1.7.
+        if (var3 instanceof ItemTool || var3 instanceof ItemSword || var3 instanceof ItemHoe || var3 instanceof ItemBow || var3 instanceof ItemArmor || var3 instanceof ItemFlintAndSteel || var3 instanceof ItemFishingRod)
+//#else
         if (var3 instanceof ItemTool || var3 instanceof ItemSword || var3 instanceof ItemHoe || var3 instanceof ItemBow || var3 instanceof ItemArmor || var3 instanceof ItemShears || var3 instanceof ItemFlintAndSteel || var3 instanceof ItemFishingRod)
+//#endif
         {
             return TAB_TOOLS;
         }

@@ -22,15 +22,16 @@ The same scheme as Kirmod's:
 | Path | What it is |
 | --- | --- |
 | `src/` | The code every version shares: nearly all of Kirmod Extras, `KirExtrasCompat` and the `Kir*Base` classes included. Where versions differ, a class holds each version's lines between `//#if MC` lines, as in Kirmod (see Kirmod's development.md, One source for every version); a class only some versions have is wrapped in one `//#if` (`KirBlockLogBase`, `KirGuiMerchantBase`: `MC >= 1.3`). `KirBlockFlowing` (Lava Decay, Infinite Water) is each version's copy of vanilla's flowing liquid in one file. |
-| `layers/alpha/`, `layers/pre-1.0/` | What Alpha (Alpha 1.1.2_01, Alpha 1.2.6) and the versions before 1.0 (those and Beta 1.7.3) share: stand-ins for what came later (see The Minecraft versions; on Alpha those stand-ins are left out whole), and Alpha's `KirExtrasHostSave`. |
-| `layers/pre-1.3/` | What the versions before the integrated server (Alpha, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
-| `versions/<minecraft>/src/` | What only that version has: stand-ins that replace a shared module whole (Beta 1.7.3: the modules it has no use for; 1.7.10: Fishing Loot). A version's own way of making a call goes in the shared class under `//#if MC`, never in a copy here. |
+| `layers/alpha/`, `layers/pre-1.0/` | What Alpha (Alpha 1.1.2_01, Alpha 1.2.6) and the versions before 1.0 (those, Beta 1.6.6 and Beta 1.7.3) share: stand-ins for what came later (see The Minecraft versions), Alpha's stand-ins for what it can't have (Recipe Book, Extra Recipes, Freecam...), and Alpha's `KirExtrasHostSave`. |
+| `layers/pre-1.3/` | What the versions before the integrated server (Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5) share: stand-ins for the modules of what came with 1.3 (see The Minecraft versions), the copy of Crop Catch-Up that hooks the singleplayer world's own chunk loading, and `KirExtrasHostSave`, which saves what the modules add to the player into level.dat (Kirmod only does that from 1.3). |
+| `layers/from-1.7/`, `layers/1.8/` | What 1.7.10, 1.8.8 and 1.8.9 share (Fishing Loot's stand-in: vanilla fishing catches treasure from 1.7), and what 1.8.8 and 1.8.9 share (Tripwire Transmutation's stand-in). |
+| `versions/<minecraft>/src/` | What only that version has: stand-ins that replace a shared module whole (Alpha 1.1.2_01: Fishing Loot and Passive Mob Cap). A version's own way of making a call goes in the shared class under `//#if MC`, never in a copy here. |
 | `src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so there the screen is moved by widening `width` while vanilla's drawing and clicks run. |
 | `src/.../KirAnvilChunkLoaderBase.java` | Each version's chunk loader with Crop Catch-Up's two hooks: before 1.2 a copy of ChunkLoader (Alpha: a file a chunk), McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), from 1.2 AnvilChunkLoader. |
 | `resources/` | Packed into every zip as it is (`kirrecipebook/book.png`, the Recipe Book's button icon). |
-| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, Beta 1.7.3's and Alpha 1.2.6's fishing hook is `EntityFish`, and Alpha 1.1.2_01's chunk position is `xPos`/`zPos`. Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3; on Alpha, `members b1.7.3`, which renames the members the sources name as Beta 1.7.3's MCP does to Alpha's names by searge number). |
+| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, Beta 1.7.3's and Alpha 1.2.6's fishing hook is `EntityFish`, and Alpha 1.1.2_01's chunk position is `xPos`/`zPos`. A line `member <name> <new name>` renames one field or method the sources use everywhere for that one member (Beta 1.6.6: the members MCP 4.1 leaves under their searge names, `member ticksCatchable field_4088_k`). Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3; on Alpha, `members b1.7.3`, which renames the members the sources name as Beta 1.7.3's MCP does to Alpha's names by searge number; 1.8: `GL11 KirGL`, `Tessellator KirTess` and `member fontRenderer fontRendererObj`). |
 | `versions/<minecraft>/remove.txt` | Paths of the build left out for that version (`src/...` or `resources/...`; Alpha: the Recipe Book's icon). |
-| `versions/<minecraft>/disabled.txt` | Leaves the version out of `ci/layout.py --list`, and so out of CI, the release and Modrinth, while it is being ported (it can still be laid out by name). |
+| `versions/<minecraft>/disabled.txt` | Leaves the version out of `ci/layout.py --list`, and so out of CI, the release and Modrinth, while it is being ported (it can still be laid out by name). Beta 1.6.6 has one until Kirmod has a b1.6.6 build. |
 | `versions/<minecraft>/omnimcp.json` | Overrides for that version's build (usually none). |
 | `omnimcp.json` | The mod's name, version and file name. The MCP pack, ModLoader, patches and `exclude` come from Kirmod's `versions/<minecraft>/omnimcp.json`. |
 
@@ -68,27 +69,35 @@ ever holds Extras' own classes.
   world's entities have ticked (`KirExtrasCompat.WORLD_TICK_AFTER_ENTITIES`). Check the world with
   `KirExtrasCompat.isServerWorld(world)`, not `instanceof WorldServer`, and use `KirExtrasCompat.gameSession(world)` and
   `hostPlayerTag(world)` for what 1.3's code gets from `MinecraftServer`.
-- A module for something a version doesn't have stays registered (its key stays in Kirmod.cfg) and is a stand-in that
-  calls `unavailableBecause(reason)`: it shows as unavailable with that reason and never runs. Put it in
-  `layers/pre-1.3/` (or the version's folder) under the module's own class name.
+- A module for something a version doesn't have stays registered on every version, Alpha included (its key stays in
+  Kirmod.cfg), and is a stand-in that calls `unavailableBecause(reason)`: it never runs, and Kirmod's settings screen
+  hides it unless **Show Unsupported Features** is on, when it is listed grayed out with the reason in its tooltip
+  (`mod_Kirmod.isShown`). Its key (`mod_KirmodExtras.registerModuleKey`) isn't registered either. Put it in a layer
+  (`layers/pre-1.3/`, `layers/1.8/`...) or the version's folder under the module's own class name.
+- 1.8: Kirmod renames `GL11` to its `KirGL`, which keeps GlStateManager's cache right but only has the calls Kirmod
+  uses. For a call it lacks that touches no cached state (`glGetTexImage`, `glNormal3f`, `glMultMatrix`), write
+  `org.lwjgl.opengl.GL11` in full: the layout leaves a fully qualified `GL11` alone. 1.8's GuiScreen input methods
+  (`mouseClicked`, `keyTyped`, `handleMouseInput`, `actionPerformed`) throw IOException; an override says so under
+  `//#if MC >= 1.8`.
 - `ci/layout.py --lenient-names` only warns about reflected names a version lacks, for porting to a new version.
 
 ## The Minecraft versions
 
-Every module works on every version, except these, which change something a version doesn't have (they keep their
-settings and show as unavailable, with the reason):
+Every module works on every version, except these, which change something a version doesn't have. They keep their
+settings, and like Kirmod's own unsupported features they are hidden unless Kirmod's **Interface > Show Unsupported
+Features** is on, when they are listed grayed out with the reason in their tooltip:
 
 | Module | Unavailable on | Why |
 | --- | --- | --- |
-| Auto Trader | Beta 1.7.3, 1.0, 1.1, 1.2.5 | Villagers only trade from 1.3. |
-| Tripwire Transmutation | Beta 1.7.3, 1.0, 1.1, 1.2.5 | Tripwire hooks and string came with 1.3. |
-| Vertical Logs | Beta 1.7.3, 1.0, 1.1, 1.2.5 | Logs only face the way they are placed from 1.3; before, every log is upright already. |
-| XP Pickup | Beta 1.7.3 | No experience before Beta 1.8. |
-| Jump Delay | Beta 1.7.3 | No jump delay before Beta 1.8: holding jump already jumps again on landing. |
-| Beta Mob Wandering | Beta 1.7.3 | It brings back Beta 1.7.3's own behaviour (far mobs stop moving since Beta 1.8). |
-| Passive Spawning, Passive Spawn Ground | Beta 1.7.3 | Beta 1.7.3 already spawns animals every tick, like hostile mobs, and they despawn; the 20-second pass with a full cap came with Beta 1.8. |
-| Fishing Loot | 1.7.10 | Vanilla 1.7 fishing already catches treasure and junk. |
-| Hardcore Hearts | Beta 1.7.3 | Hardcore mode and its hearts came with 1.0. |
+| Auto Trader | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Villagers only trade from 1.3. |
+| Tripwire Transmutation | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5, 1.8.8, 1.8.9 | Tripwire hooks and string came with 1.3; from 1.8 blocks are block states and the hooks only ever change tripwire, so the snapshots' data-value bug can't happen. |
+| Vertical Logs | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Logs only face the way they are placed from 1.3; before, every log is upright already. |
+| XP Pickup | Alpha, Beta 1.6.6, Beta 1.7.3 | No experience before Beta 1.8. |
+| Jump Delay | Alpha, Beta 1.6.6, Beta 1.7.3 | No jump delay before Beta 1.8: holding jump already jumps again on landing. |
+| Beta Mob Wandering | Alpha, Beta 1.6.6, Beta 1.7.3 | It brings back Beta 1.7.3's own behaviour (far mobs stop moving since Beta 1.8). |
+| Passive Spawning, Passive Spawn Ground | Alpha, Beta 1.6.6, Beta 1.7.3 | Beta 1.7.3 already spawns animals every tick, like hostile mobs, and they despawn; the 20-second pass with a full cap came with Beta 1.8. |
+| Fishing Loot | Alpha 1.1.2_01, 1.7.10, 1.8.8, 1.8.9 | No fishing rods before Alpha 1.2; vanilla fishing catches treasure and junk from 1.7. |
+| Hardcore Hearts | Alpha, Beta 1.6.6, Beta 1.7.3 | Hardcore mode and its hearts came with 1.0. |
 
 And these work with what the version has:
 
@@ -105,18 +114,20 @@ And these work with what the version has:
   1.7.3 draws blocks on signs without the inventory's tint.
 - Before 1.3 the world-side modules work in singleplayer only (there is no LAN), and **Sign Editing** writes the sign
   directly, as the singleplayer world is the client's own.
+- **Passive Mob Cap**'s vanilla value is 10 on 1.8 (15 from Beta 1.8, 20 in Alpha).
 
 ### Alpha
 
-Alpha 1.1.2_01 and Alpha 1.2.6 build against Kirmod's Alpha builds (see Kirmod's docs/porting-alpha.md). As in
-Kirmod, what Alpha can't have is left out rather than shown as unavailable: those modules aren't registered (`//#if MC
->= b1.0` around them in `mod_KirmodExtras`, and their classes wrapped whole), so they never appear in Alpha's settings.
+Alpha 1.1.2_01 and Alpha 1.2.6 build against Kirmod's Alpha builds (see Kirmod's docs/porting-alpha.md). What Alpha
+can't have is registered as on every other version, as a stand-in that is unavailable with its reason (`layers/alpha/`,
+`layers/pre-1.0/`, `layers/pre-1.3/`; Alpha 1.1.2_01's own in its version folder), so it is hidden in Alpha's settings
+unless Show Unsupported Features is on. The real modules' classes stay wrapped whole in `//#if MC >= b1.0`.
 The shared code names members as Beta 1.7.3's MCP does, and the layout renames them to Alpha's by searge number; a name
 the renaming skips (it names other classes' members too: `inGround`, `offsetX`, the portal material, the explosion's
 block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names in Alpha 1.1.2_01 (`itemDmg`,
 `ySize_ee`, a tile entity's `world`) get `//#if MC < a1.2` lines, as in Kirmod.
 
-| Left out on Alpha | Why |
+| Unavailable on Alpha | Why |
 | --- | --- |
 | Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
@@ -144,3 +155,36 @@ What is kept works with what Alpha has:
 (every method meant to override vanilla does, on both Alpha versions); and a link check of the reobfuscated zips: every
 reference to a game class, field and method resolves in that version's game jar (0 problems on each; an a1.2.6 zip
 checked against the a1.1.2_01 jar gives 310). Not yet run in game.
+
+### Beta 1.6.6
+
+Being ported along with Kirmod: `versions/b1.6.6` has a `disabled.txt` until Kirmod has a b1.6.6 build to compile against
+(MCP 4.1, with Risugami's ModLoader b1.6.6). It shares Beta 1.7.3's layers and renames, and works as Beta 1.7.3 does,
+less what came with Beta 1.7: shears (`KirRecipe`, `MC < b1.7`) and pistons (Extra Recipes' sticky piston recipe is left
+out, as the block is missing); `RenderBlocks.renderBlockOnInventory` takes no brightness yet. MCP 4.1 leaves some
+members Beta 1.7.3's MCP 4.3 names under their searge names, which its `renames.txt` renames (`member`).
+
+**Checked:** strict layout and a compile against the Beta 1.6.6 game with ModLoader b1.6.6 and a scratch copy of Kirmod's
+sources set up for b1.6.6 (MCP 4.1 mappings; the few Kirmod lines b1.6.6 lacks, such as its piston blocks and
+ModLoader's tick hooks returning void, stubbed). Not yet built with MCPCommit, as Kirmod's b1.6.6 port isn't finished.
+
+### 1.8.8 and 1.8.9
+
+Built against Kirmod's 1.8 builds (MCP 9.18; Kirmod's own ModLoader, as 1.7.10). 1.8 addresses blocks by `BlockPos` and
+`IBlockState`; `KirExtrasCompat` (`blockMeta`, `blockExists`, `setBlockMetadataWithNotify`, `updateTick`,
+`newPainting`...) and Kirmod's `KirCompat` (`blockIdAt`, `boundingBox`...) keep the shared code on x, y, z. 1.8's MCP
+names GuiContainer's members as before 1.7 again (`guiLeft`, `drawGuiContainerBackgroundLayer`), so the 1.7-only lines
+are `MC < 1.7 || MC >= 1.8`. What differs:
+
+- **Lava Decay, Infinite Water**: `KirBlockFlowing` has a copy of 1.8's BlockDynamicLiquid (levels in the block state's
+  `LEVEL`), with the same two changes.
+- **Sign Item Display** draws the item with 1.8's item models (RenderItem's GUI drawing in the sign's text space),
+  pressed flat as before; **Sign Editing** sets the lines as chat components (`KirExtrasCompat.setSignText`).
+- **Mob Griefing**: Harmless keeps ghasts from firing by clearing their target (1.8's ghast fires from an AI task that
+  only runs with one), and endermen's carriable blocks are a set of blocks.
+- **Painting Picker**: 1.8 places a painting in the block in front of the wall, facing the clicked side.
+- **Tripwire Transmutation** is unavailable (`layers/1.8/`), and **Fishing Loot** as on 1.7.10 (`layers/from-1.7/`).
+
+**Checked:** strict layout, MCPCommit recompile, reobfuscation and packaging of both; and an override comparison with
+1.7.10's compiled classes (every method that overrides vanilla on 1.7.10 does on 1.8, except the GUI bases' 1.7 names,
+replaced by 1.8's, and Tripwire Transmutation's block). Not yet run in game.

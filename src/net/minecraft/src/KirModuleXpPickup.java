@@ -64,7 +64,7 @@ public class KirModuleXpPickup extends KirModule
         }
 
         // The area vanilla's EntityPlayer.onLivingUpdate collides with.
-        List var2 = player.worldObj.getEntitiesWithinAABB(EntityXPOrb.class, player.boundingBox.expand(1.0D, 0.0D, 1.0D));
+        List var2 = player.worldObj.getEntitiesWithinAABB(EntityXPOrb.class, KirCompat.boundingBox(player).expand(1.0D, 0.0D, 1.0D));
 
         for (int var3 = 0; var3 < var2.size(); ++var3)
         {

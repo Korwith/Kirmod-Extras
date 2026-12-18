@@ -450,7 +450,11 @@ public class KirModuleAutoTrader extends KirModule
             KirCompat.buttons(this).add(this.tradeButton = new GuiButton(TRADE, this.panelX, this.panelY + 60, 64, 20, "Trade"));
         }
 
+//#if MC < 1.8
         protected void actionPerformed(GuiButton par1GuiButton)
+//#else
+        protected void actionPerformed(GuiButton par1GuiButton) throws java.io.IOException
+//#endif
         {
             if (par1GuiButton.id < MINUS || par1GuiButton.id > TRADE)
             {

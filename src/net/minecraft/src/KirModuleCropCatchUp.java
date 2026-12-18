@@ -55,7 +55,11 @@ public class KirModuleCropCatchUp extends KirModule
     private static final int KIND_COLUMN = 5;
     private static final int KIND_SAPLING = 6;
 
+//#if MC < 1.8
     private static final Field fieldChunkLoader = KirExtrasUtil.findField(ChunkProviderServer.class, "currentChunkLoader");
+//#else
+    private static final Field fieldChunkLoader = KirExtrasUtil.findField(ChunkProviderServer.class, "chunkLoader");
+//#endif
     private static final Field fieldSaveLocation = KirExtrasUtil.findField(AnvilChunkLoader.class, "chunkSaveLocation");
     private static final Field fieldLoadedChunks = KirExtrasUtil.findField(ChunkProviderServer.class, "loadedChunks");
 
@@ -205,7 +209,11 @@ public class KirModuleCropCatchUp extends KirModule
             KirCatchUpChunkLoader var3 = new KirCatchUpChunkLoader((java.io.File)fieldSaveLocation.get(loader));
 
             // Chunks the old loader is still writing must be on disk before this one reads them.
+//#if MC < 1.8
             ThreadedFileIOBase.threadedIOInstance.waitForFinish();
+//#else
+            ThreadedFileIOBase.getThreadedIOInstance().waitForFinish();
+//#endif
             fieldChunkLoader.set(world.theChunkProviderServer, var3);
             return var3;
         }
@@ -371,7 +379,7 @@ public class KirModuleCropCatchUp extends KirModule
             return;
         }
 
-        int var15 = world.skylightSubtracted;
+        int var15 = KirExtrasCompat.skylightSubtracted(world);
         double var16 = (double)gap * RANDOM_TICK_CHANCE;
         int var18 = 0;
 
@@ -389,7 +397,7 @@ public class KirModuleCropCatchUp extends KirModule
         }
         finally
         {
-            world.skylightSubtracted = var15;
+            KirExtrasCompat.setSkylightSubtracted(world, var15);
         }
 
         ++this.chunksCaughtUp;
@@ -400,7 +408,7 @@ public class KirModuleCropCatchUp extends KirModule
     private boolean catchUpBlock(World world, int x, int y, int z, int ticks, long from, long gap, int value)
     {
         int var10 = KirCompat.blockIdAt(world, x, y, z);
-        int var11 = world.getBlockMetadata(x, y, z);
+        int var11 = KirExtrasCompat.blockMeta(world, x, y, z);
         Block var12 = KirCompat.block(var10);
         int var13 = kindOf(var12, value);
         boolean var14 = false;
@@ -444,17 +452,17 @@ public class KirModuleCropCatchUp extends KirModule
                 break;
             }
 
-            world.skylightSubtracted = skylightSubtractedAt(world, from + (long)(this.rand.nextDouble() * (double)gap));
-            var12.updateTick(world, x, y, z, this.rand);
+            KirExtrasCompat.setSkylightSubtracted(world, skylightSubtractedAt(world, from + (long)(this.rand.nextDouble() * (double)gap)));
+            KirExtrasCompat.updateTick(var12, world, x, y, z, this.rand);
             var14 = true;
         }
 
-        return var14 && (KirCompat.blockIdAt(world, x, y, z) != var10 || world.getBlockMetadata(x, y, z) != var11 || var13 == KIND_COLUMN);
+        return var14 && (KirCompat.blockIdAt(world, x, y, z) != var10 || KirExtrasCompat.blockMeta(world, x, y, z) != var11 || var13 == KIND_COLUMN);
     }
 
     private static boolean isGrown(World world, int kind, int x, int y, int z)
     {
-        int var5 = world.getBlockMetadata(x, y, z);
+        int var5 = KirExtrasCompat.blockMeta(world, x, y, z);
 
         switch (kind)
         {

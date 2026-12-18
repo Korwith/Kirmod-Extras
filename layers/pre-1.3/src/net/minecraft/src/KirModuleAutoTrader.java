@@ -1,4 +1,3 @@
-//#if MC >= b1.0
 package net.minecraft.src;
 
 import org.lwjgl.input.Keyboard;
@@ -38,4 +37,3 @@ public class KirModuleAutoTrader extends KirModule
         return VALUES;
     }
 }
-//#endif

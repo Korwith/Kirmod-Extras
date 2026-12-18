@@ -193,7 +193,7 @@ public class KirModuleFishing extends KirModule
                 return;
             }
 
-            if (!this.worldObj.isAABBInMaterial(this.boundingBox, Material.water))
+            if (!this.worldObj.isAABBInMaterial(KirCompat.boundingBox(this), Material.water))
             {
                 return;
             }

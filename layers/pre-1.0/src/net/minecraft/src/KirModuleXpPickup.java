@@ -1,8 +1,7 @@
-//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
- * XP Pickup (copy for Beta 1.7.3 and Alpha): unavailable. Experience came with Beta 1.8: Beta 1.7.3 has no experience orbs to pick up. Kept so its key stays in Kirmod.cfg and the Instant XP Pickup key keeps its place in Controls.
+ * XP Pickup (copy for Beta 1.7.3 and Alpha): unavailable. Experience came with Beta 1.8: Beta 1.7.3 has no experience orbs to pick up. Kept so its key stays in Kirmod.cfg; its Instant XP Pickup key is not registered.
  */
 public class KirModuleXpPickup extends KirModule
 {
@@ -33,4 +32,3 @@ public class KirModuleXpPickup extends KirModule
         return VALUES;
     }
 }
-//#endif

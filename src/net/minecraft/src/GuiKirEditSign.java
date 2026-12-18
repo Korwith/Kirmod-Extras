@@ -68,7 +68,11 @@ public class GuiKirEditSign extends GuiEditSign
         }
     }
 
+//#if MC < 1.8
     protected void actionPerformed(GuiButton par1GuiButton)
+//#else
+    protected void actionPerformed(GuiButton par1GuiButton) throws java.io.IOException
+//#endif
     {
         if (par1GuiButton.enabled && par1GuiButton.id == 1)
         {
@@ -81,11 +85,15 @@ public class GuiKirEditSign extends GuiEditSign
         super.actionPerformed(par1GuiButton);
     }
 
+//#if MC < 1.8
     protected void keyTyped(char par1, int par2)
+//#else
+    protected void keyTyped(char par1, int par2) throws java.io.IOException
+//#endif
     {
         if (par2 == 1)
         {
-            this.sign.onInventoryChanged();
+            KirExtrasCompat.markDirty(this.sign);
             this.mc.displayGuiScreen((GuiScreen)null);
             return;
         }

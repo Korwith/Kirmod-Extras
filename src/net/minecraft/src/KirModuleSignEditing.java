@@ -109,7 +109,7 @@ public class KirModuleSignEditing extends KirModule
             {
                 World var2 = host.worldObj;
 
-                if (KirExtrasCompat.dimension(host) != dimension || !var2.blockExists(x, y, z))
+                if (KirExtrasCompat.dimension(host) != dimension || !KirExtrasCompat.blockExists(var2, x, y, z))
                 {
                     return null;
                 }
@@ -128,8 +128,8 @@ public class KirModuleSignEditing extends KirModule
                 }
 
                 TileEntitySign var4 = (TileEntitySign)var3;
-                System.arraycopy(var5, 0, KirExtrasCompat.signText(var4), 0, 4);
-                var4.onInventoryChanged();
+                KirExtrasCompat.setSignText(var4, var5);
+                KirExtrasCompat.markDirty(var4);
                 KirCompat.markBlockForUpdate(var2, x, y, z);
                 return null;
             }

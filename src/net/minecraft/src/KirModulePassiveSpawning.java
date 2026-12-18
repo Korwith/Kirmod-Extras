@@ -110,7 +110,7 @@ public class KirModulePassiveSpawning extends KirModule
 
     private void spawnAnimals(World world)
     {
-        EnumCreatureType var2 = EnumCreatureType.creature;
+        EnumCreatureType var2 = KirExtrasCompat.CREATURE;
 
         // The spawn chunks: true on the edge of a player's 17x17, where nothing spawns (as in vanilla).
         HashMap var3 = new HashMap();
@@ -187,7 +187,7 @@ public class KirModulePassiveSpawning extends KirModule
         int var7 = chunk.chunkZPos * 16 + world.rand.nextInt(16);
         int var8 = world.rand.nextInt(KirExtrasCompat.spawnHeight(world, var5));
 
-        if (KirExtrasCompat.isNormalCube(world, var6, var8, var7) || KirExtrasCompat.materialAt(world, var6, var8, var7) != type.getCreatureMaterial())
+        if (KirExtrasCompat.isNormalCube(world, var6, var8, var7) || KirExtrasCompat.materialAt(world, var6, var8, var7) != KirExtrasCompat.creatureMaterial(type))
         {
             return;
         }
@@ -281,7 +281,7 @@ public class KirModulePassiveSpawning extends KirModule
         if (!mod_KirmodExtras.PASSIVE_SPAWN_GROUND.isAnyBlock())
         {
             int var3 = MathHelper.floor_double(mob.posX);
-            int var4 = MathHelper.floor_double(mob.boundingBox.minY);
+            int var4 = MathHelper.floor_double(KirCompat.boundingBox(mob).minY);
             int var5 = MathHelper.floor_double(mob.posZ);
 
             if (KirCompat.blockIdAt(world, var3, var4 - 1, var5) != 2)
@@ -291,7 +291,7 @@ public class KirModulePassiveSpawning extends KirModule
         }
 
         // EntityLiving.getCanSpawnHere; EntityCreature's path weight is skipped too (off grass it is the light).
-        return KirExtrasCompat.noEntityIn(world, mob.boundingBox) && world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && !KirExtrasCompat.isAnyLiquid(world, mob.boundingBox);
+        return KirExtrasCompat.noEntityIn(world, KirCompat.boundingBox(mob)) && world.getCollidingBoundingBoxes(mob, KirCompat.boundingBox(mob)).isEmpty() && !KirExtrasCompat.isAnyLiquid(world, KirCompat.boundingBox(mob));
     }
 
     /** True if the class's getCanSpawnHere is EntityAnimal's own (cows, pigs, sheep, chickens, wolves...). */

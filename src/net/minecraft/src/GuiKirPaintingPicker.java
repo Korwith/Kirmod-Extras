@@ -79,7 +79,11 @@ public class GuiKirPaintingPicker extends GuiScreen
         }
     }
 
+//#if MC < 1.8
     protected void actionPerformed(GuiButton par1GuiButton)
+//#else
+    protected void actionPerformed(GuiButton par1GuiButton) throws java.io.IOException
+//#endif
     {
         if (par1GuiButton.id == CANCEL_ID)
         {
@@ -87,7 +91,11 @@ public class GuiKirPaintingPicker extends GuiScreen
         }
     }
 
+//#if MC < 1.8
     public void handleMouseInput()
+//#else
+    public void handleMouseInput() throws java.io.IOException
+//#endif
     {
         super.handleMouseInput();
         int var1 = Mouse.getEventDWheel();
@@ -98,7 +106,11 @@ public class GuiKirPaintingPicker extends GuiScreen
         }
     }
 
+//#if MC < 1.8
     protected void keyTyped(char par1, int par2)
+//#else
+    protected void keyTyped(char par1, int par2) throws java.io.IOException
+//#endif
     {
         if (par2 == Keyboard.KEY_UP)
         {
@@ -142,7 +154,11 @@ public class GuiKirPaintingPicker extends GuiScreen
         return var2 >= TOP && var2 + this.art[index].sizeY <= this.bottom;
     }
 
+//#if MC < 1.8
     protected void mouseClicked(int par1, int par2, int par3)
+//#else
+    protected void mouseClicked(int par1, int par2, int par3) throws java.io.IOException
+//#endif
     {
         int var4 = par3 == 0 ? this.paintingAt(par1, par2) : -1;
 

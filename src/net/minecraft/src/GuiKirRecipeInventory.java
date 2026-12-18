@@ -54,7 +54,11 @@ public class GuiKirRecipeInventory extends KirGuiInventoryBase implements KirRec
         this.book.drawForeground(mouseX, mouseY);
     }
 
+//#if MC < 1.8
     protected void mouseClicked(int mouseX, int mouseY, int button)
+//#else
+    protected void mouseClicked(int mouseX, int mouseY, int button) throws java.io.IOException
+//#endif
     {
         if (!this.book.mouseClicked(mouseX, mouseY, button))
         {
@@ -62,7 +66,11 @@ public class GuiKirRecipeInventory extends KirGuiInventoryBase implements KirRec
         }
     }
 
+//#if MC < 1.8
     protected void keyTyped(char c, int key)
+//#else
+    protected void keyTyped(char c, int key) throws java.io.IOException
+//#endif
     {
         if (!this.book.keyTyped(c, key))
         {
@@ -70,7 +78,11 @@ public class GuiKirRecipeInventory extends KirGuiInventoryBase implements KirRec
         }
     }
 
+//#if MC < 1.8
     public void handleMouseInput()
+//#else
+    public void handleMouseInput() throws java.io.IOException
+//#endif
     {
         super.handleMouseInput();
         int var1 = Mouse.getEventDWheel();

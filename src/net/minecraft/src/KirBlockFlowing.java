@@ -16,7 +16,7 @@ import java.util.Random;
  * The helpers vanilla keeps private are copied here, with their own flow arrays, as each version has them: before 1.3
  * BlockFlowing is 1.3's under older names (Beta 1.7.3's but for lava flowing down onto water, which only makes stone
  * from 1.0); 1.5 and 1.6 update blocks with flags and take tickRate(World); 1.7's is BlockDynamicLiquid (blocks are
- * objects; its MCP names the helpers func_149804_e and the like).
+ * objects; its MCP names the helpers func_149804_e and the like); 1.8's works on block positions and states (LEVEL).
  */
 //#if MC < 1.7
 public class KirBlockFlowing extends BlockFlowing
@@ -127,6 +127,7 @@ public class KirBlockFlowing extends BlockDynamicLiquid
         return !mod_KirmodExtras.INFINITE_WATER.isEnabled() || mod_KirmodExtras.INFINITE_WATER.getValue() == 0;
     }
 
+//#if MC < 1.8
     public void updateTick(World par1World, int par2, int par3, int par4, Random par5Random)
     {
         boolean var6 = this.blockMaterial == Material.lava;
@@ -539,4 +540,248 @@ public class KirBlockFlowing extends BlockDynamicLiquid
 //#endif
         return var5 == this.blockMaterial ? false : (var5 == Material.lava ? false : !this.blocksFlow(world, x, y, z));
     }
+//#else
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand)
+    {
+        boolean var5 = this.blockMaterial == Material.lava;
+
+        if (var5 ? !fastLava() : infiniteWater())
+        {
+            super.updateTick(worldIn, pos, state, rand);
+            return;
+        }
+
+        // Only reached with Lava Decay Fast (lava) or Infinite Water Off (water): 1.8's BlockDynamicLiquid.updateTick
+        // without its lava slow-down (4 times longer for 3 drying steps in 4) and without water's source forming.
+        int var6 = ((Integer)state.getValue(LEVEL)).intValue();
+        int var7 = 1;
+
+        if (var5 && !KirExtrasCompat.isHellWorld(worldIn))
+        {
+            var7 = 2;
+        }
+
+        int var8 = this.tickRate(worldIn);
+
+        if (var6 > 0)
+        {
+            int var9 = -100;
+            this.adjacentSources = 0;
+
+            for (int var10 = 0; var10 < 4; ++var10)
+            {
+                var9 = this.smallestFlowDecay(worldIn, pos.offset(EnumFacing.getHorizontal(var10)), var9);
+            }
+
+            int var11 = var9 + var7;
+
+            if (var11 >= 8 || var9 < 0)
+            {
+                var11 = -1;
+            }
+
+            if (this.getLevel(worldIn, pos.up()) >= 0)
+            {
+                int var12 = this.getLevel(worldIn, pos.up());
+                var11 = var12 >= 8 ? var12 : var12 + 8;
+            }
+
+            if (var11 == var6)
+            {
+                worldIn.setBlockState(pos, getStaticBlock(this.blockMaterial).getDefaultState().withProperty(LEVEL, state.getValue(LEVEL)), 2);
+            }
+            else
+            {
+                var6 = var11;
+
+                if (var11 < 0)
+                {
+                    worldIn.setBlockToAir(pos);
+                }
+                else
+                {
+                    state = state.withProperty(LEVEL, Integer.valueOf(var11));
+                    worldIn.setBlockState(pos, state, 2);
+                    worldIn.scheduleUpdate(pos, this, var8);
+                    worldIn.notifyNeighborsOfStateChange(pos, this);
+                }
+            }
+        }
+        else
+        {
+            worldIn.setBlockState(pos, getStaticBlock(this.blockMaterial).getDefaultState().withProperty(LEVEL, state.getValue(LEVEL)), 2);
+        }
+
+        IBlockState var13 = worldIn.getBlockState(pos.down());
+
+        if (this.canDisplace(worldIn, pos.down(), var13))
+        {
+            if (var5 && var13.getBlock().getMaterial() == Material.water)
+            {
+                worldIn.setBlockState(pos.down(), KirCompat.block(1).getDefaultState());
+                this.triggerMixEffects(worldIn, pos.down());
+                return;
+            }
+
+            this.flowInto(worldIn, pos.down(), var13, var6 >= 8 ? var6 : var6 + 8);
+        }
+        else if (var6 >= 0 && (var6 == 0 || this.blocksFlow(worldIn, pos.down())))
+        {
+            boolean[] var14 = this.optimalDirections(worldIn, pos);
+            int var15 = var6 >= 8 ? 1 : var6 + var7;
+
+            if (var15 >= 8)
+            {
+                return;
+            }
+
+            for (int var16 = 0; var16 < 4; ++var16)
+            {
+                if (var14[var16])
+                {
+                    BlockPos var17 = pos.offset(EnumFacing.getHorizontal(var16));
+                    this.flowInto(worldIn, var17, worldIn.getBlockState(var17), var15);
+                }
+            }
+        }
+    }
+
+    private void flowInto(World world, BlockPos pos, IBlockState state, int level)
+    {
+        if (this.canDisplace(world, pos, state))
+        {
+            if (state.getBlock().getMaterial() != Material.air)
+            {
+                if (this.blockMaterial == Material.lava)
+                {
+                    this.triggerMixEffects(world, pos);
+                }
+                else
+                {
+                    state.getBlock().dropBlockAsItem(world, pos, state, 0);
+                }
+            }
+
+            world.setBlockState(pos, this.getDefaultState().withProperty(LEVEL, Integer.valueOf(level)), 3);
+        }
+    }
+
+    /** Whether liquid can spread into pos: nothing blocks it and it is not a source of this liquid. */
+    private boolean opensAt(World world, BlockPos pos)
+    {
+        IBlockState var3 = world.getBlockState(pos);
+        return !this.blocksFlow(world, pos) && (var3.getBlock().getMaterial() != this.blockMaterial || ((Integer)var3.getValue(LEVEL)).intValue() > 0);
+    }
+
+    private int flowCost(World world, BlockPos pos, int depth, int from)
+    {
+        int var5 = 1000;
+
+        for (int var6 = 0; var6 < 4; ++var6)
+        {
+            EnumFacing var7 = EnumFacing.getHorizontal(var6);
+
+            if (from >= 0 && var7 == EnumFacing.getHorizontal(from).getOpposite())
+            {
+                continue;
+            }
+
+            BlockPos var8 = pos.offset(var7);
+
+            if (this.opensAt(world, var8))
+            {
+                if (!this.blocksFlow(world, var8.down()))
+                {
+                    return depth;
+                }
+
+                if (depth < 4)
+                {
+                    int var9 = this.flowCost(world, var8, depth + 1, var6);
+
+                    if (var9 < var5)
+                    {
+                        var5 = var9;
+                    }
+                }
+            }
+        }
+
+        return var5;
+    }
+
+    private boolean[] optimalDirections(World world, BlockPos pos)
+    {
+        for (int var3 = 0; var3 < 4; ++var3)
+        {
+            this.flowCosts[var3] = 1000;
+            BlockPos var4 = pos.offset(EnumFacing.getHorizontal(var3));
+
+            if (this.opensAt(world, var4))
+            {
+                this.flowCosts[var3] = this.blocksFlow(world, var4.down()) ? this.flowCost(world, var4, 1, var3) : 0;
+            }
+        }
+
+        int var5 = this.flowCosts[0];
+
+        for (int var6 = 1; var6 < 4; ++var6)
+        {
+            if (this.flowCosts[var6] < var5)
+            {
+                var5 = this.flowCosts[var6];
+            }
+        }
+
+        for (int var7 = 0; var7 < 4; ++var7)
+        {
+            this.optimalFlow[var7] = this.flowCosts[var7] == var5;
+        }
+
+        return this.optimalFlow;
+    }
+
+    /** Doors, standing signs, ladders and sugar cane stop liquids; so does whatever blocks movement. */
+    private boolean blocksFlow(World world, BlockPos pos)
+    {
+        Block var3 = world.getBlockState(pos).getBlock();
+        int var4 = Block.getIdFromBlock(var3);
+
+        if (var3 instanceof BlockDoor || var4 == 63 || var4 == 65 || var4 == 83)
+        {
+            return true;
+        }
+
+        Material var5 = var3.getMaterial();
+        return var5 == Material.portal ? true : var5.blocksMovement();
+    }
+
+    private int smallestFlowDecay(World world, BlockPos pos, int smallest)
+    {
+        int var4 = this.getLevel(world, pos);
+
+        if (var4 < 0)
+        {
+            return smallest;
+        }
+
+        if (var4 == 0)
+        {
+            ++this.adjacentSources;
+        }
+
+        if (var4 >= 8)
+        {
+            var4 = 0;
+        }
+
+        return smallest >= 0 && var4 >= smallest ? smallest : var4;
+    }
+
+    private boolean canDisplace(World world, BlockPos pos, IBlockState state)
+    {
+        Material var4 = state.getBlock().getMaterial();
+        return var4 != this.blockMaterial && var4 != Material.lava && !this.blocksFlow(world, pos);
+    }
+//#endif
 }

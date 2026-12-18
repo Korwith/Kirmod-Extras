@@ -80,16 +80,16 @@ public class KirModuleItemMagnet extends KirModule
         if (var2 > 0)
         {
             double var4 = player.posX;
-            double var6 = (player.boundingBox.minY + player.boundingBox.maxY) / 2.0D;
+            double var6 = (KirCompat.boundingBox(player).minY + KirCompat.boundingBox(player).maxY) / 2.0D;
             double var8 = player.posZ;
-            List var10 = player.worldObj.getEntitiesWithinAABB(EntityItem.class, player.boundingBox.expand((double)var2, (double)var2, (double)var2));
+            List var10 = player.worldObj.getEntitiesWithinAABB(EntityItem.class, KirCompat.boundingBox(player).expand((double)var2, (double)var2, (double)var2));
             Iterator var11 = var10.iterator();
 
             while (var11.hasNext())
             {
                 EntityItem var12 = (EntityItem)var11.next();
 
-                if (var12.isDead || var12.delayBeforeCanPickup > 0)
+                if (var12.isDead || KirExtrasCompat.pickupDelayed(var12))
                 {
                     continue;
                 }

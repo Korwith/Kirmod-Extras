@@ -38,8 +38,10 @@ public final class KirExtrasCompat
         return true;
 //#elif MC < 1.4
         return player.canPlayerEdit(x, y, z);
-//#else
+//#elif MC < 1.8
         return player.canPlayerEdit(x, y, z, 0, player.getCurrentEquippedItem());
+//#else
+        return player.canPlayerEdit(new BlockPos(x, y, z), EnumFacing.DOWN, player.getCurrentEquippedItem());
 //#endif
     }
 
@@ -53,13 +55,15 @@ public final class KirExtrasCompat
 //#endif
     }
 
-    /** How far an entity's position is above the bottom of its box (Entity.yOffset; field_645_aB in Alpha 1.1.2). */
+    /** How far an entity's position is above the bottom of its box (Entity.yOffset; field_645_aB in Alpha 1.1.2; none from 1.8, whose positions are the box's bottom). */
     public static float yOffset(Entity entity)
     {
 //#if MC < a1.2
         return entity.field_645_aB;
-//#else
+//#elif MC < 1.8
         return entity.yOffset;
+//#else
+        return 0.0F;
 //#endif
     }
 
@@ -141,6 +145,7 @@ public final class KirExtrasCompat
      * Item.func_46057_a. Up to 1.4 icons are 16 by 16 tiles of terrain.png and items.png; from 1.5 they are Icons of the
      * blocks' or the items' atlas.
      */
+//#if MC < 1.8
     public static float[] itemIconUV(Minecraft mc, ItemStack stack, int pass, boolean multiPass)
     {
 //#if MC < 1.1
@@ -174,6 +179,7 @@ public final class KirExtrasCompat
         return new float[] {var4.getMinU(), var4.getMinV(), var4.getMaxU(), var4.getMaxV()};
 //#endif
     }
+//#endif
 
 //#if MC >= 1.3
     /** Binds the sign's texture for a tile entity renderer (bindTextureByName("/item/sign.png"); a ResourceLocation from 1.6). */
@@ -184,8 +190,10 @@ public final class KirExtrasCompat
         renderer.bindTextureByName("/item/sign.png");
 //#elif MC == 1.6.4
         renderer.bindTexture(SIGN_TEXTURE);
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         KirCompat.bindTexture(Minecraft.getMinecraft(), "textures/entity/sign.png");
+//#elif MC >= 1.8
+        Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("textures/entity/sign.png"));
 //#endif
 //#if MC >= 1.3
     }
@@ -200,8 +208,10 @@ public final class KirExtrasCompat
         return gui.func_74199_h();
 //#elif MC >= 1.4 && MC < 1.7
         return gui.getIMerchant();
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         return gui.func_147035_g();
+//#elif MC >= 1.8
+        return gui.getMerchant();
 //#endif
 //#if MC >= 1.3
     }
@@ -212,8 +222,10 @@ public final class KirExtrasCompat
 //#endif
 //#if MC == 1.3.2
         return explosion.field_77281_g;
-//#elif MC >= 1.4
+//#elif MC >= 1.4 && MC < 1.8
         return explosion.affectedBlockPositions;
+//#elif MC >= 1.8
+        return explosion.getAffectedBlockPositions();
 //#endif
 //#if MC >= 1.3
     }
@@ -221,7 +233,11 @@ public final class KirExtrasCompat
     /** How far an explosion pushes each player, by player (Explosion.func_77277_b). */
     public static Map explosionKnockback(Explosion explosion)
     {
+//#if MC < 1.8
         return explosion.func_77277_b();
+//#else
+        return explosion.getPlayerKnockbackMap();
+//#endif
     }
 
 //#endif
@@ -232,8 +248,10 @@ public final class KirExtrasCompat
 //#endif
 //#if MC >= b1.0 && MC < 1.7
         gui.inventorySlots = container;
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         gui.field_147002_h = container;
+//#elif MC >= 1.8
+        gui.inventorySlots = container;
 //#endif
 //#if MC >= b1.0
     }
@@ -264,8 +282,32 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.5
         world.setBlockMetadataWithNotify(x, y, z, meta);
-//#else
+//#elif MC < 1.8
         world.setBlockMetadataWithNotify(x, y, z, meta, 3);
+//#else
+        BlockPos var5 = new BlockPos(x, y, z);
+        world.setBlockState(var5, world.getBlockState(var5).getBlock().getStateFromMeta(meta), 3);
+//#endif
+    }
+
+    /** The metadata at x, y, z (World.getBlockMetadata; from 1.8 the block state's metadata). */
+    public static int blockMeta(IBlockAccess world, int x, int y, int z)
+    {
+//#if MC < 1.8
+        return world.getBlockMetadata(x, y, z);
+//#else
+        IBlockState var4 = world.getBlockState(new BlockPos(x, y, z));
+        return var4.getBlock().getMetaFromState(var4);
+//#endif
+    }
+
+    /** Whether the chunk of x, y, z is loaded (World.blockExists; isBlockLoaded from 1.8). */
+    public static boolean blockExists(World world, int x, int y, int z)
+    {
+//#if MC < 1.8
+        return world.blockExists(x, y, z);
+//#else
+        return world.isBlockLoaded(new BlockPos(x, y, z));
 //#endif
     }
 
@@ -276,8 +318,10 @@ public final class KirExtrasCompat
         return block.tickRate();
 //#elif MC < 1.7
         return block.tickRate(world);
-//#else
+//#elif MC < 1.8
         return block.func_149738_a(world);
+//#else
+        return block.tickRate(world);
 //#endif
     }
 
@@ -304,8 +348,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         return FurnaceRecipes.smelting().getSmeltingList().containsKey(Integer.valueOf(id));
-//#else
+//#elif MC < 1.8
         return FurnaceRecipes.smelting().func_151395_a(KirCompat.stack(id, 1, 0)) != null;
+//#else
+        return FurnaceRecipes.instance().getSmeltingResult(KirCompat.stack(id, 1, 0)) != null;
 //#endif
     }
 //#endif
@@ -316,8 +362,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         FurnaceRecipes.smelting().getSmeltingList().put(Integer.valueOf(id), output);
-//#else
+//#elif MC < 1.8
         FurnaceRecipes.smelting().getSmeltingList().put(KirCompat.stack(id, 1, ANY_DAMAGE), output);
+//#else
+        FurnaceRecipes.instance().getSmeltingList().put(KirCompat.stack(id, 1, ANY_DAMAGE), output);
 //#endif
     }
 //#endif
@@ -328,8 +376,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         Map var2 = FurnaceRecipes.smelting().getSmeltingList();
-//#else
+//#elif MC < 1.8
         Iterator var2 = FurnaceRecipes.smelting().getSmeltingList().entrySet().iterator();
+//#else
+        Iterator var2 = FurnaceRecipes.instance().getSmeltingList().entrySet().iterator();
 //#endif
 
 //#if MC < 1.7
@@ -404,7 +454,11 @@ public final class KirExtrasCompat
     {
         try
         {
+//#if MC < 1.8
             return fieldSmeltingXp != null ? (Map)fieldSmeltingXp.get(FurnaceRecipes.smelting()) : null;
+//#else
+            return fieldSmeltingXp != null ? (Map)fieldSmeltingXp.get(FurnaceRecipes.instance()) : null;
+//#endif
         }
         catch (IllegalAccessException var1)
         {
@@ -509,19 +563,46 @@ public final class KirExtrasCompat
         return null;
 //#elif MC < 1.7
         return mob.onSpawnWithEgg((EntityLivingData)groupData);
-//#else
+//#elif MC < 1.8
         return mob.onSpawnWithEgg((IEntityLivingData)groupData);
+//#else
+        return mob.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(mob)), (IEntityLivingData)groupData);
 //#endif
     }
 //#endif
 
-    /** A sign's four lines (TileEntitySign.signText; field_145915_a in 1.7's MCP). */
+    /**
+     * A sign's four lines (TileEntitySign.signText; field_145915_a in 1.7's MCP). Up to 1.7 the sign's own array; from 1.8,
+     * whose lines are chat components, a copy of their text: change a sign's lines with setSignText.
+     */
     public static String[] signText(TileEntitySign sign)
     {
 //#if MC < 1.7
         return sign.signText;
-//#else
+//#elif MC < 1.8
         return sign.field_145915_a;
+//#else
+        String[] var1 = new String[4];
+
+        for (int var2 = 0; var2 < 4; ++var2)
+        {
+            var1[var2] = sign.signText[var2] == null ? "" : sign.signText[var2].getUnformattedText();
+        }
+
+        return var1;
+//#endif
+    }
+
+    /** Sets a sign's four lines (chat components from 1.8). */
+    public static void setSignText(TileEntitySign sign, String[] lines)
+    {
+//#if MC < 1.8
+        System.arraycopy(lines, 0, signText(sign), 0, 4);
+//#else
+        for (int var2 = 0; var2 < 4; ++var2)
+        {
+            sign.signText[var2] = new ChatComponentText(lines[var2] == null ? "" : lines[var2]);
+        }
 //#endif
     }
 
@@ -541,8 +622,10 @@ public final class KirExtrasCompat
         return true;
 //#elif MC < 1.7
         return sign.isEditable();
-//#else
+//#elif MC < 1.8
         return sign.func_145914_a();
+//#else
+        return sign.getIsEditable();
 //#endif
     }
 
@@ -550,8 +633,10 @@ public final class KirExtrasCompat
     {
 //#if MC >= 1.3 && MC < 1.7
         sign.setEditable(editable);
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         sign.func_145913_a(editable);
+//#elif MC >= 1.8
+        sign.setEditable(editable);
 //#endif
     }
 
@@ -560,8 +645,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         return sign.lineBeingEdited;
-//#else
+//#elif MC < 1.8
         return sign.field_145918_i;
+//#else
+        return sign.lineBeingEdited;
 //#endif
     }
 
@@ -686,8 +773,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         renderer.setTileEntityRenderer(TileEntityRenderer.instance);
-//#else
+//#elif MC < 1.8
         renderer.func_147497_a(TileEntityRendererDispatcher.instance);
+//#else
+        renderer.setRendererDispatcher(TileEntityRendererDispatcher.instance);
 //#endif
     }
 
@@ -706,8 +795,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         return world.getBlockMaterial(x, y, z);
-//#else
+//#elif MC < 1.8
         return world.getBlock(x, y, z).getMaterial();
+//#else
+        return world.getBlockState(new BlockPos(x, y, z)).getBlock().getMaterial();
 //#endif
     }
 
@@ -717,8 +808,10 @@ public final class KirExtrasCompat
     {
 //#if MC < 1.7
         return world.isBlockNormalCube(x, y, z);
-//#else
+//#elif MC < 1.8
         return world.getBlock(x, y, z).isNormalCube();
+//#else
+        return world.getBlockState(new BlockPos(x, y, z)).getBlock().isNormalCube();
 //#endif
     }
 //#endif
@@ -732,8 +825,10 @@ public final class KirExtrasCompat
         return storage.func_48703_a(x, y, z);
 //#elif MC >= 1.2 && MC < 1.7
         return storage.getExtBlockID(x, y, z);
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         return Block.getIdFromBlock(storage.func_150819_a(x, y, z));
+//#elif MC >= 1.8
+        return Block.getIdFromBlock(storage.getBlockByExtId(x, y, z));
 //#endif
 //#if MC >= 1.2
     }
@@ -758,8 +853,10 @@ public final class KirExtrasCompat
         return 0;
 //#elif MC < 1.7
         return BlockCocoa.func_72219_c(meta);
-//#else
+//#elif MC < 1.8
         return BlockCocoa.func_149987_c(meta);
+//#else
+        return (meta & 12) >> 2;
 //#endif
     }
 
@@ -784,8 +881,10 @@ public final class KirExtrasCompat
         return BlockRail.isRailBlockAt(world, x, y, z);
 //#elif MC < 1.7
         return BlockRailBase.isRailBlockAt(world, x, y, z);
-//#else
+//#elif MC < 1.8
         return BlockRailBase.func_150049_b_(world, x, y, z);
+//#else
+        return BlockRailBase.isRailBlock(world, new BlockPos(x, y, z));
 //#endif
     }
 
@@ -798,9 +897,12 @@ public final class KirExtrasCompat
         return BlockRail.isRailBlock(id);
 //#elif MC < 1.7
         return BlockRailBase.isRailBlock(id);
-//#else
+//#elif MC < 1.8
         Block var1 = KirCompat.block(id);
         return var1 != null && BlockRailBase.func_150051_a(var1);
+//#else
+        Block var1 = KirCompat.block(id);
+        return var1 instanceof BlockRailBase;
 //#endif
     }
 
@@ -815,8 +917,10 @@ public final class KirExtrasCompat
         return block instanceof BlockRail && ((BlockRail)block).isPowered();
 //#elif MC < 1.7
         return block instanceof BlockRailBase && ((BlockRailBase)block).isPowered();
-//#else
+//#elif MC < 1.8
         return block instanceof BlockRailBase && ((BlockRailBase)block).func_150050_e();
+//#else
+        return block instanceof BlockRailPowered || block instanceof BlockRailDetector;
 //#endif
     }
 
@@ -827,10 +931,14 @@ public final class KirExtrasCompat
      */
 //#elif MC < 1.7
     /** Lets the blocks an entity is in act on it (Entity.doBlockCollisions: detector rails, pressure plates). */
-//#else
+//#elif MC < 1.8
     private static final Method methodBlockCollisions = KirExtrasUtil.findMethod(Entity.class, "func_145775_I");
 
     /** Lets the blocks an entity is in act on it (Entity.doBlockCollisions; func_145775_I in 1.7's MCP, protected). */
+//#else
+    private static final Method methodBlockCollisions = KirExtrasUtil.findMethod(Entity.class, "doBlockCollisions");
+
+    /** Lets the blocks an entity is in act on it (Entity.doBlockCollisions, protected). */
 //#endif
     public static void doBlockCollisions(Entity entity)
     {
@@ -893,17 +1001,23 @@ public final class KirExtrasCompat
 //#endif
 //#if MC >= 1.3 && MC < 1.7
         return KirExtrasUtil.findField(GuiMerchant.class, "currentRecipeIndex");
-//#elif MC >= 1.7
+//#elif MC >= 1.7 && MC < 1.8
         return KirExtrasUtil.findField(GuiMerchant.class, "field_147041_z");
+//#elif MC >= 1.8
+        return KirExtrasUtil.findField(GuiMerchant.class, "selectedMerchantRecipe");
 //#endif
     }
 
 //#if MC < 1.7
     /** A container screen's height (GuiContainer.ySize). */
-//#else
+//#elif MC < 1.8
     private static final Field fieldGuiHeight = KirExtrasUtil.findField(GuiContainer.class, "field_147000_g");
 
     /** A container screen's height (GuiContainer.ySize; field_147000_g in 1.7's MCP, protected). */
+//#else
+    private static final Field fieldGuiHeight = KirExtrasUtil.findField(GuiContainer.class, "ySize");
+
+    /** A container screen's height (GuiContainer.ySize, protected). */
 //#endif
     public static int guiHeight(GuiContainer gui)
     {
@@ -922,8 +1036,50 @@ public final class KirExtrasCompat
         return tile.world;
 //#elif MC < 1.4
         return tile.worldObj;
-//#else
+//#elif MC < 1.8
         return tile.getWorldObj();
+//#else
+        return tile.getWorld();
+//#endif
+    }
+
+    /** How much the sky's light is dimmed now, 0 to 11 (World.skylightSubtracted; private with accessors from 1.8). */
+    public static int skylightSubtracted(World world)
+    {
+//#if MC < 1.8
+        return world.skylightSubtracted;
+//#else
+        return world.getSkylightSubtracted();
+//#endif
+    }
+
+    public static void setSkylightSubtracted(World world, int value)
+    {
+//#if MC < 1.8
+        world.skylightSubtracted = value;
+//#else
+        world.setSkylightSubtracted(value);
+//#endif
+    }
+
+    /** Gives the block at x, y, z a random tick (Block.updateTick; with the position and the block state from 1.8). */
+    public static void updateTick(Block block, World world, int x, int y, int z, java.util.Random rand)
+    {
+//#if MC < 1.8
+        block.updateTick(world, x, y, z, rand);
+//#else
+        BlockPos var6 = new BlockPos(x, y, z);
+        block.updateTick(world, var6, world.getBlockState(var6), rand);
+//#endif
+    }
+
+    /** Tells a tile entity's world it changed, so it is saved (TileEntity.onInventoryChanged; markDirty from 1.8). */
+    public static void markDirty(TileEntity tile)
+    {
+//#if MC < 1.8
+        tile.onInventoryChanged();
+//#else
+        tile.markDirty();
 //#endif
     }
 
@@ -994,8 +1150,10 @@ public final class KirExtrasCompat
     {
 //#if MC < a1.2
         return false;
-//#else
+//#elif MC < 1.8
         return provider(world).isHellWorld;
+//#else
+        return provider(world).doesWaterVaporize();
 //#endif
     }
 
@@ -1027,8 +1185,10 @@ public final class KirExtrasCompat
     {
 //#if MC < a1.2
         return World.field_1042_i;
-//#else
+//#elif MC < 1.8
         return provider(world).lightBrightnessTable;
+//#else
+        return provider(world).getLightBrightnessTable();
 //#endif
     }
 
@@ -1085,20 +1245,60 @@ public final class KirExtrasCompat
         return false;
 //#elif MC < 1.0
         return world.canBlockBeRainedOn(x, y, z);
-//#else
+//#elif MC < 1.8
         return world.canLightningStrikeAt(x, y, z);
+//#else
+        return world.canLightningStrike(new BlockPos(x, y, z));
 //#endif
     }
 
-    /** Turns a painting to hang facing direction (EntityPainting.setDirection; func_412_b before 1.2). */
+//#if MC >= 1.8
+    private static final Method methodPaintingFacing = KirExtrasUtil.findMethod(EntityHanging.class, "updateFacingWithBoundingBox", new Class[] {EnumFacing.class});
+
+//#endif
+    /**
+     * Turns a painting to hang facing direction, 0 to 3 (EntityPainting.setDirection; func_412_b before 1.2; from 1.8
+     * EntityHanging.updateFacingWithBoundingBox, protected, with that horizontal facing).
+     */
     public static void setPaintingDirection(EntityPainting painting, int direction)
     {
 //#if MC < 1.3
         painting.func_412_b(direction);
-//#else
+//#elif MC < 1.8
         painting.setDirection(direction);
+//#else
+        try
+        {
+            methodPaintingFacing.invoke(painting, new Object[] {paintingFacing(direction)});
+        }
+        catch (Exception var3)
+        {
+            KirUtil.log("Could not turn a painting", var3);
+        }
 //#endif
     }
+
+    /**
+     * A painting on the side of the block at x, y, z that faces direction (KirModulePaintingPicker.getDirection: 0 for
+     * side 2, 1 for side 4, 2 for side 3, 3 for side 5). From 1.8 a painting is placed in the block in front of the wall.
+     */
+    public static EntityPainting newPainting(World world, int x, int y, int z, int direction)
+    {
+//#if MC < 1.8
+        return new EntityPainting(world, x, y, z, direction);
+//#else
+        EnumFacing var5 = paintingFacing(direction);
+        return new EntityPainting(world, new BlockPos(x, y, z).offset(var5), var5);
+//#endif
+    }
+//#if MC >= 1.8
+
+    /** The side a painting of KirModulePaintingPicker's direction faces. */
+    private static EnumFacing paintingFacing(int direction)
+    {
+        return direction == 0 ? EnumFacing.NORTH : (direction == 1 ? EnumFacing.WEST : (direction == 2 ? EnumFacing.SOUTH : EnumFacing.EAST));
+    }
+//#endif
 
     /** Whether a painting fits where it hangs (EntityPainting.onValidSurface; func_410_i before 1.2). */
     public static boolean paintingFits(EntityPainting painting)
@@ -1111,6 +1311,58 @@ public final class KirExtrasCompat
         return painting.onValidSurface();
 //#endif
     }
+
+    /** Whether an item on the ground can't be picked up yet (EntityItem.delayBeforeCanPickup, private from 1.8). */
+    public static boolean pickupDelayed(EntityItem item)
+    {
+//#if MC < 1.8
+        return item.delayBeforeCanPickup > 0;
+//#else
+        return item.cannotPickup();
+//#endif
+    }
+
+    /** The block a ray hit: x, y, z (MovingObjectPosition.blockX; its BlockPos from 1.8). */
+    public static int[] hitBlock(MovingObjectPosition hit)
+    {
+//#if MC < 1.8
+        return new int[] {hit.blockX, hit.blockY, hit.blockZ};
+//#else
+        BlockPos var1 = hit.getBlockPos();
+        return new int[] {var1.getX(), var1.getY(), var1.getZ()};
+//#endif
+    }
+
+    /** Whether the chunks from x0, z0 to x1, z1 are loaded (World.checkChunksExist; isAreaLoaded from 1.8). */
+    public static boolean areaLoaded(World world, int x0, int z0, int x1, int z1)
+    {
+//#if MC < 1.8
+        return world.checkChunksExist(x0, 0, z0, x1, 0, z1);
+//#else
+        return world.isAreaLoaded(new BlockPos(x0, 0, z0), new BlockPos(x1, 0, z1));
+//#endif
+    }
+
+//#if MC >= a1.2
+    /** The passive mobs' creature type (EnumCreatureType.creature; CREATURE from 1.8). */
+//#endif
+//#if MC >= a1.2 && MC < 1.8
+    public static final EnumCreatureType CREATURE = EnumCreatureType.creature;
+//#elif MC >= 1.8
+    public static final EnumCreatureType CREATURE = EnumCreatureType.CREATURE;
+//#endif
+//#if MC >= b1.0
+
+    /** What a mob of type spawns in (EnumCreatureType.getCreatureMaterial; from 1.8 water for water mobs, else air). */
+    public static Material creatureMaterial(EnumCreatureType type)
+    {
+//#if MC < 1.8
+        return type.getCreatureMaterial();
+//#else
+        return type == EnumCreatureType.WATER_CREATURE ? Material.water : Material.air;
+//#endif
+    }
+//#endif
 
     /** Whether the Use Item button is held (Beta 1.7.3 has no such key binding: the right mouse button). */
     public static boolean useItemHeld(Minecraft mc)
@@ -1132,8 +1384,10 @@ public final class KirExtrasCompat
         return mc.playerController.sendPlaceBlock(mc.thePlayer, mc.theWorld, stack, x, y, z, side);
 //#elif MC < 1.3
         return mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, x, y, z, side);
-//#else
+//#elif MC < 1.8
         return mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, x, y, z, side, hit);
+//#else
+        return mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, new BlockPos(x, y, z), EnumFacing.getFront(side), hit);
 //#endif
     }
 
@@ -1264,14 +1518,16 @@ public final class KirExtrasCompat
                 var14.motionZ += var21 / var23 * var25;
             }
         }
-//#else
+//#elif MC < 1.8
         Explosion var9 = new Explosion(world, exploder, x, y, z, size);
+//#else
+        Explosion var9 = new Explosion(world, exploder, x, y, z, size, flaming, true);
 //#endif
 //#if MC < a1.2
 //#elif MC < b1.0
         // Alpha lights the fires in doExplosionA, from the blocks it would break: too early to clear them first.
         var9.isFlaming = false;
-//#else
+//#elif MC < 1.8
         var9.isFlaming = flaming;
 //#endif
 //#if MC >= a1.2
@@ -1369,7 +1625,13 @@ public final class KirExtrasCompat
 //#if MC >= 1.3
         if (player instanceof EntityPlayerMP)
         {
+//#endif
+//#if MC >= 1.3 && MC < 1.8
             container.addCraftingToCrafters((EntityPlayerMP)player);
+//#elif MC >= 1.8
+            container.onCraftGuiOpened((EntityPlayerMP)player);
+//#endif
+//#if MC >= 1.3
         }
 //#endif
     }
@@ -1408,8 +1670,15 @@ public final class KirExtrasCompat
     /** The world's spawn point: x, y, z (ChunkCoordinates' fields are x, y, z in Beta 1.7.3). */
     public static int[] spawnPoint(World world)
     {
+//#endif
+//#if MC >= 1.0 && MC < 1.8
         ChunkCoordinates var1 = world.getSpawnPoint();
         return new int[] {var1.posX, var1.posY, var1.posZ};
+//#elif MC >= 1.8
+        BlockPos var1 = world.getSpawnPoint();
+        return new int[] {var1.getX(), var1.getY(), var1.getZ()};
+//#endif
+//#if MC >= 1.0
     }
 
     /** Whether there is any liquid in a box (World.isAnyLiquid; getIsAnyLiquid before 1.2). */
@@ -1432,8 +1701,10 @@ public final class KirExtrasCompat
         return world.func_40474_a(type, x, y, z);
 //#elif MC >= 1.2 && MC < 1.3
         return world.getRandomMob(type, x, y, z);
-//#elif MC >= 1.3
+//#elif MC >= 1.3 && MC < 1.8
         return ((WorldServer)world).spawnRandomCreature(type, x, y, z);
+//#elif MC >= 1.8
+        return ((WorldServer)world).getSpawnListEntryForTypeAt(type, new BlockPos(x, y, z));
 //#endif
 //#if MC >= 1.0
     }
@@ -1457,14 +1728,17 @@ public final class KirExtrasCompat
         {
             return false;
         }
-//#elif MC >= 1.2
+//#elif MC >= 1.2 && MC < 1.8
         return SpawnerAnimals.canCreatureTypeSpawnAtLocation(type, world, x, y, z);
+//#elif MC >= 1.8
+        return SpawnerAnimals.canCreatureTypeSpawnAtLocation(type == EnumCreatureType.WATER_CREATURE ? EntityLiving.SpawnPlacementType.IN_WATER : EntityLiving.SpawnPlacementType.ON_GROUND, world, new BlockPos(x, y, z));
 //#endif
 //#if MC >= 1.0
     }
 
     /** Draws a block as in the inventory, with the inventory's tint (RenderBlocks.renderBlockAsItem; renderBlockOnInventory before 1.1). */
 //#endif
+//#if MC < 1.8
     public static void renderBlockAsItem(RenderBlocks renderer, Block block, int meta)
     {
 //#if MC >= 1.0
@@ -1472,22 +1746,29 @@ public final class KirExtrasCompat
 //#endif
 //#if MC < b1.0
         renderer.renderBlockOnInventory(block);
+//#elif MC < b1.7
+        renderer.renderBlockOnInventory(block, meta);
 //#elif MC < 1.1
         renderer.renderBlockOnInventory(block, meta, 1.0F);
 //#else
         renderer.renderBlockAsItem(block, meta, 1.0F);
 //#endif
     }
+//#endif
 
-    /** How many render passes an item's icon has (2 for Item.requiresMultipleRenderPasses; 1 before 1.1). */
+    /** How many render passes an item's icon has (2 for Item.requiresMultipleRenderPasses; 1 before 1.1; models from 1.8). */
     public static int renderPasses(Item item)
     {
 //#if MC < 1.1
         return 1;
 //#elif MC < 1.3
         return item.func_46058_c() ? 2 : 1;
-//#else
+//#elif MC < 1.8
         return item.requiresMultipleRenderPasses() ? 2 : 1;
+//#else
+        return 1;
+//#endif
+//#if MC >= 1.3
     }
 
     /** Whether a block is a cocoa pod (BlockCocoa; cocoa pods came with 1.3). */
@@ -1647,8 +1928,10 @@ public final class KirExtrasCompat
         return false;
 //#elif MC < 1.3
         return block instanceof BlockStem;
-//#else
+//#elif MC < 1.8
         orb.field_70532_c = 0;
+//#else
+        orb.delayBeforeCanPickup = 0;
 //#endif
     }
 
@@ -1665,8 +1948,10 @@ public final class KirExtrasCompat
     /** The parameters of Block.onBlockActivated (blockActivated before 1.3, without the side and the hit point). */
 //#if MC < 1.3
     public static final Class[] BLOCK_ACTIVATED_PARAMS = new Class[] {World.class, Integer.TYPE, Integer.TYPE, Integer.TYPE, EntityPlayer.class};
-//#else
+//#elif MC < 1.8
     public static final Class[] BLOCK_ACTIVATED_PARAMS = new Class[] {World.class, Integer.TYPE, Integer.TYPE, Integer.TYPE, EntityPlayer.class, Integer.TYPE, Float.TYPE, Float.TYPE, Float.TYPE};
+//#else
+    public static final Class[] BLOCK_ACTIVATED_PARAMS = new Class[] {World.class, BlockPos.class, IBlockState.class, EntityPlayer.class, EnumFacing.class, Float.TYPE, Float.TYPE, Float.TYPE};
 //#endif
 
     /**

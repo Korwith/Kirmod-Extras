@@ -1,9 +1,10 @@
 //#if MC >= 1.3
 package net.minecraft.src;
 
-//#if MC < 1.5
+//#if MC < 1.5 || MC >= 1.8
 /**
- * GuiMerchant for KirModuleAutoTrader.GuiKirMerchant, made in place of an open one (original).
+ * GuiMerchant for KirModuleAutoTrader.GuiKirMerchant, made in place of an open one (original). From 1.8 the screen
+ * takes its title from the villager itself.
  */
 public class KirGuiMerchantBase extends GuiMerchant
 {

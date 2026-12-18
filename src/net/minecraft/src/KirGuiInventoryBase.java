@@ -6,7 +6,7 @@ package net.minecraft.src;
  * named the same on every version. drawGuiContainerForegroundLayer takes no arguments before 1.4 and the mouse
  * position from 1.4; guiLeft and guiTop are field_40216_e and field_40215_f in 1.0's MCP, and guiLeft, guiTop, xSize
  * and ySize are field_147003_i, field_147009_r, field_146999_f and field_147000_g, and the background and foreground
- * layers func_146976_a and func_146979_b, in 1.7's.
+ * layers func_146976_a and func_146979_b, in 1.7's (1.8's MCP names them as before 1.7).
  *
  * Beta 1.7.3's GuiContainer has no guiLeft: it places everything at (width - xSize) / 2. So setGuiLeft keeps a shift,
  * and vanilla's drawing and clicks run with width made larger by twice that shift, which moves the screen by it. Its
@@ -35,7 +35,7 @@ public class KirGuiInventoryBase extends GuiInventory
 //#if MC < 1.0
     /** Centred again, like guiLeft in the later versions' initGui. */
     public void initGui()
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY)
 //#else
     protected void func_146976_a(float partialTicks, int mouseX, int mouseY)
@@ -102,7 +102,7 @@ public class KirGuiInventoryBase extends GuiInventory
 
 //#if MC < 1.4
     protected void drawGuiContainerForegroundLayer()
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
 //#else
     protected void func_146979_b(int mouseX, int mouseY)
@@ -126,7 +126,7 @@ public class KirGuiInventoryBase extends GuiInventory
     {
 //#if MC < 1.4
         super.drawGuiContainerForegroundLayer();
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
         super.drawGuiContainerForegroundLayer(this.foregroundMouseX, this.foregroundMouseY);
 //#else
         super.func_146979_b(this.foregroundMouseX, this.foregroundMouseY);
@@ -148,7 +148,7 @@ public class KirGuiInventoryBase extends GuiInventory
         {
             this.widen(var4);
         }
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
         super.drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
 //#else
         super.func_146976_a(partialTicks, mouseX, mouseY);
@@ -161,7 +161,7 @@ public class KirGuiInventoryBase extends GuiInventory
         return (this.realWidth() - this.xSize) / 2 + this.shift;
 //#elif MC < 1.1
         return this.field_40216_e;
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
         return this.guiLeft;
 //#else
         return this.field_147003_i;
@@ -177,7 +177,7 @@ public class KirGuiInventoryBase extends GuiInventory
         this.widen(var2);
 //#elif MC < 1.1
         this.field_40216_e = left;
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
         this.guiLeft = left;
 //#else
         this.field_147003_i = left;
@@ -190,7 +190,7 @@ public class KirGuiInventoryBase extends GuiInventory
         return (this.height - this.ySize) / 2;
 //#elif MC < 1.1
         return this.field_40215_f;
-//#elif MC < 1.7
+//#elif MC < 1.7 || MC >= 1.8
         return this.guiTop;
 //#else
         return this.field_147009_r;
@@ -199,7 +199,7 @@ public class KirGuiInventoryBase extends GuiInventory
 
     public int getXSize()
     {
-//#if MC < 1.7
+//#if MC < 1.7 || MC >= 1.8
         return this.xSize;
 //#else
         return this.field_146999_f;
@@ -208,7 +208,7 @@ public class KirGuiInventoryBase extends GuiInventory
 
     public int getYSize()
     {
-//#if MC < 1.7
+//#if MC < 1.7 || MC >= 1.8
         return this.ySize;
 //#else
         return this.field_147000_g;

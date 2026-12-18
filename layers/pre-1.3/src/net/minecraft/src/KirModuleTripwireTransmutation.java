@@ -1,4 +1,3 @@
-//#if MC >= b1.0
 package net.minecraft.src;
 
 /**
@@ -39,4 +38,3 @@ public class KirModuleTripwireTransmutation extends KirModule
         return false;
     }
 }
-//#endif

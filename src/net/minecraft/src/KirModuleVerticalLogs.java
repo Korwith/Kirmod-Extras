@@ -88,7 +88,7 @@ public class KirModuleVerticalLogs extends KirModule
             }
 
             // Orientation bits 0: upright. The low two bits are the wood type.
-            KirExtrasCompat.setBlockMetadataWithNotify(world, x, y, z, world.getBlockMetadata(x, y, z) & 3);
+            KirExtrasCompat.setBlockMetadataWithNotify(world, x, y, z, KirExtrasCompat.blockMeta(world, x, y, z) & 3);
             return true;
         }
     }

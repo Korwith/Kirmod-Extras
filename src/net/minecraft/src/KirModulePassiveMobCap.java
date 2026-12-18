@@ -5,7 +5,7 @@ import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
 
 /**
- * Passive Mob Cap: a slider from 5 to 200 (vanilla 15; 20 in Alpha), how many animals may be around the players
+ * Passive Mob Cap: a slider from 5 to 200 (vanilla 15; 20 in Alpha, 10 from 1.8), how many animals may be around the players
  * before passive spawning stops, the same way the hostile cap (70) works.
  *
  * Vanilla's rule is "animals counted <= cap * spawn chunks / 256"; with one player there are 17x17 = 289
@@ -22,8 +22,11 @@ public class KirModulePassiveMobCap extends KirModule
 //#if MC < b1.0
     /** Alpha's EnumCreatureType.creature allows 20. */
     public static final int VANILLA_CAP = 20;
-//#else
+//#elif MC < 1.8
     public static final int VANILLA_CAP = 15;
+//#else
+    /** 1.8 lowered it to 10. */
+    public static final int VANILLA_CAP = 10;
 //#endif
 
     /** "5" to "200" in steps of 5: value i is a cap of (i + 1) * 5. */
@@ -105,7 +108,7 @@ public class KirModulePassiveMobCap extends KirModule
     public void update(Minecraft mc)
     {
         // Cheap, and puts the value back if something reset the enum.
-        if (KirUtil.getInt(fieldMaxCreatures, EnumCreatureType.creature, this.getCap()) != this.getCap())
+        if (KirUtil.getInt(fieldMaxCreatures, KirExtrasCompat.CREATURE, this.getCap()) != this.getCap())
         {
             this.apply();
         }
@@ -113,7 +116,7 @@ public class KirModulePassiveMobCap extends KirModule
 
     private void apply()
     {
-        KirUtil.setInt(fieldMaxCreatures, EnumCreatureType.creature, this.getCap());
+        KirUtil.setInt(fieldMaxCreatures, KirExtrasCompat.CREATURE, this.getCap());
     }
 
     /** The cap: 5 to 200, vanilla VANILLA_CAP. */

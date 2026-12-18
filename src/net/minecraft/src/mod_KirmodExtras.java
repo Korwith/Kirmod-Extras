@@ -14,10 +14,12 @@ package net.minecraft.src;
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
  * Needs Kirmod 1.39 or later, built for the same Minecraft version (Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.7.3, 1.0, 1.1,
- * 1.2.3, 1.2.5, 1.3.2, 1.4.7, 1.5.2, 1.6.4 or 1.7.10; see versions/ and ci/layout.py). It extends KirExtrasBaseMod, its own BaseMod in its own zip
+ * 1.2.3, 1.2.5, 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8 or 1.8.9, and Beta 1.6.6 once Kirmod has it; see versions/ and
+ * ci/layout.py). It extends KirExtrasBaseMod, its own BaseMod in its own zip
  * (so Forge's FML finds it), which before 1.2 extends Kirmod's KirBaseMod for ModLoader's capitalized hooks. A module for something a version
- * doesn't have stays registered (its key stays in Kirmod.cfg) and shows as unavailable, with the reason; on Alpha, as in
- * Kirmod, the features Alpha can't have are not registered at all (see docs/development.md, The Minecraft versions). The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
+ * doesn't have stays registered on every version, Alpha included (its key stays in Kirmod.cfg): it is unavailable, with
+ * the reason, so Kirmod's settings screen hides it unless Show Unsupported Features is on (see docs/development.md,
+ * The Minecraft versions). The settings keep their Kirmod.cfg keys, commands and keys (Freecam Y,
  * Fullbright U, Item Magnet L), so moving from Kirmod 1.25 keeps every value. Without this mod those
  * features are simply missing, and their values stay in Kirmod.cfg for when it comes back.
  */
@@ -56,65 +58,41 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         }
     };
 
-//#if MC >= b1.0
     public static final KirModuleJumpDelay JUMP_DELAY = new KirModuleJumpDelay();
     public static final KirModuleVerticalLogs VERTICAL_LOGS = new KirModuleVerticalLogs();
-//#endif
     public static final KirModuleSneakPlace SNEAK_PLACE = new KirModuleSneakPlace();
     public static final KirModuleBridgeAssist BRIDGE_ASSIST = new KirModuleBridgeAssist();
-//#if MC >= b1.0
     public static final KirModuleXpPickup XP_PICKUP = new KirModuleXpPickup();
-//#endif
     public static final KirModuleMobGriefing MOB_GRIEFING = new KirModuleMobGriefing();
     public static final KirModuleStackSizes STACK_SIZES = new KirModuleStackSizes();
-//#if MC >= b1.0
     public static final KirModuleExtraRecipes EXTRA_RECIPES = new KirModuleExtraRecipes();
-//#endif
-//#if MC >= a1.2
     public static final KirModuleFishing FISHING = new KirModuleFishing();
-//#endif
-//#if MC >= b1.0
     public static final KirModuleAutoTrader AUTO_TRADER = new KirModuleAutoTrader();
-//#endif
     public static final KirModulePaintingPicker PAINTING_PICKER = new KirModulePaintingPicker();
     public static final KirModuleSignEditing SIGN_EDITING = new KirModuleSignEditing();
     public static final KirModuleSignItems SIGN_ITEMS = new KirModuleSignItems();
-//#if MC >= b1.0
     public static final KirModuleCraftingGridStorage CRAFTING_GRID_STORAGE = new KirModuleCraftingGridStorage();
-//#endif
     public static final KirModuleLavaDecay LAVA_DECAY = new KirModuleLavaDecay();
     public static final KirModuleInfiniteWater INFINITE_WATER = new KirModuleInfiniteWater();
     public static final KirModuleItemMagnet ITEM_MAGNET = new KirModuleItemMagnet();
     public static final KirModuleItemMagnetRange ITEM_MAGNET_RANGE = new KirModuleItemMagnetRange();
     public static final KirModuleMiningDelay MINING_DELAY = new KirModuleMiningDelay();
     public static final KirModuleFullbright FULLBRIGHT = new KirModuleFullbright();
-//#if MC >= b1.0
     public static final KirModuleTripwireTransmutation TRIPWIRE_TRANSMUTATION = new KirModuleTripwireTransmutation();
     public static final KirModuleBetaMobWandering BETA_MOB_WANDERING = new KirModuleBetaMobWandering();
-//#endif
     public static final KirModuleCropCatchUp CROP_CATCH_UP = new KirModuleCropCatchUp();
-//#if MC >= b1.0
     public static final KirModulePassiveSpawning PASSIVE_SPAWNING = new KirModulePassiveSpawning();
-//#endif
-//#if MC >= a1.2
     public static final KirModulePassiveMobCap PASSIVE_MOB_CAP = new KirModulePassiveMobCap();
-//#endif
-//#if MC >= b1.0
     public static final KirModulePassiveSpawnGround PASSIVE_SPAWN_GROUND = new KirModulePassiveSpawnGround();
-//#endif
     public static final KirModuleMinecartSpeed MINECART_SPEED = new KirModuleMinecartSpeed();
     public static final KirModuleMinecartSpeedLimit MINECART_SPEED_LIMIT = new KirModuleMinecartSpeedLimit();
-//#if MC >= b1.0
     public static final KirModuleFreecam FREECAM = new KirModuleFreecam();
     public static final KirModuleFreecamSpeed FREECAM_SPEED = new KirModuleFreecamSpeed();
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
-//#endif
     public static final KirModuleHudBars HUD_BARS = new KirModuleHudBars();
     public static final KirModuleHeartColor HEART_COLOR = new KirModuleHeartColor();
-//#if MC >= b1.0
     public static final KirModuleHardcoreHearts HARDCORE_HEARTS = new KirModuleHardcoreHearts();
-//#endif
 
     public String getVersion()
     {
@@ -130,72 +108,45 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     {
         // Registration order is the order of the tabs and rows.
         mod_Kirmod.registerPlugin(PLUGIN);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, JUMP_DELAY);
         mod_Kirmod.registerModule(PLUGIN, VERTICAL_LOGS);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, SNEAK_PLACE);
         mod_Kirmod.registerModule(PLUGIN, BRIDGE_ASSIST);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, XP_PICKUP);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, MOB_GRIEFING);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
         mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
         mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
         mod_Kirmod.registerModule(PLUGIN, STACK_SIZES);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, EXTRA_RECIPES);
-//#endif
-//#if MC >= a1.2
         mod_Kirmod.registerModule(PLUGIN, FISHING);
-//#endif
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, PAINTING_PICKER);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, CRAFTING_GRID_STORAGE);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);
         mod_Kirmod.registerModule(PLUGIN, SIGN_ITEMS);
         mod_Kirmod.registerModule(PLUGIN, LAVA_DECAY);
         mod_Kirmod.registerModule(PLUGIN, INFINITE_WATER);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, TRIPWIRE_TRANSMUTATION);
         mod_Kirmod.registerModule(PLUGIN, BETA_MOB_WANDERING);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, CROP_CATCH_UP);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWNING);
-//#endif
-//#if MC >= a1.2
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_MOB_CAP);
-//#endif
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWN_GROUND);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED);
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED_LIMIT);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
-//#endif
         mod_Kirmod.registerModule(PLUGIN, HUD_BARS);
         mod_Kirmod.registerModule(PLUGIN, HEART_COLOR);
-//#if MC >= b1.0
         mod_Kirmod.registerModule(PLUGIN, HARDCORE_HEARTS);
-//#endif
-//#if MC >= b1.0
-        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Freecam", 21), FREECAM);
-//#endif
-        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Fullbright", 22), FULLBRIGHT);
-        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Item Magnet", 38), ITEM_MAGNET);
-//#if MC >= b1.0
-        mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding("Instant XP Pickup", 37), XP_PICKUP);
+        registerModuleKey("Freecam", 21, FREECAM);
+        registerModuleKey("Fullbright", 22, FULLBRIGHT);
+        registerModuleKey("Item Magnet", 38, ITEM_MAGNET);
+        registerModuleKey("Instant XP Pickup", 37, XP_PICKUP);
 
         if (AUTO_TRADER.isEnabled() && AUTO_TRADER.isAvailable())
         {
@@ -203,6 +154,18 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
             KirBaseMod.registerKey(this, KirModuleAutoTrader.KEY, false);
             mod_Kirmod.registerPluginKey(PLUGIN, (String)null, KirModuleAutoTrader.KEY, "In a villager's trading screen, makes the trade shown as many times as your items allow.");
         }
-//#endif
+    }
+
+    /**
+     * Registers a module's key (listed in Controls), unless this Minecraft version can't have the module
+     * (KirModule.unavailableBecause): like the module itself, which Kirmod's settings screen hides then unless Show
+     * Unsupported Features is on, its key would do nothing.
+     */
+    private static void registerModuleKey(String name, int key, KirModule module)
+    {
+        if (module.getMissingReason() == null)
+        {
+            mod_Kirmod.registerModuleKey(KirCompat.newKeyBinding(name, key), module);
+        }
     }
 }

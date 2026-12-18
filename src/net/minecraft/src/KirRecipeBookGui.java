@@ -38,7 +38,12 @@ public class KirRecipeBookGui
     private static int page;
     private static String searchText = "";
 
+//#if MC < 1.8
     private static RenderItem itemRenderer = new RenderItem();
+//#else
+    /** 1.8's item renderer is the game's own (it needs the model manager). */
+    private static RenderItem itemRenderer = KirCompat.itemRenderer();
+//#endif
     private static int bookTexture = -1;
 
     private final KirRecipeBookHost host;
@@ -111,7 +116,11 @@ public class KirRecipeBookGui
 
         this.bookY = (var1.height - HEIGHT) / 2;
         boolean var3 = this.search != null && this.search.isFocused();
+//#if MC < 1.8
         this.search = new GuiTextField(this.host.getMinecraft().fontRenderer, this.bookX + 25, this.bookY + 14, 80, 12);
+//#else
+        this.search = new GuiTextField(0, this.host.getMinecraft().fontRenderer, this.bookX + 25, this.bookY + 14, 80, 12);
+//#endif
         KirCompat.setMaxLength(this.search, 50);
         this.search.setText(searchText);
         this.search.setFocused(var3);

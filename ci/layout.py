@@ -159,7 +159,7 @@ def patched_classes(patches):
     return found
 
 
-def rename_types(kl, version, src):
+def rename_types(kl, version, src, libs=None):
     """
     Renames vanilla classes in every source as Kirmod's versions/<version>/renames.txt says (before 1.3: Vec3 is Vec3D,
     and Kirmod's KirTextField stands in for GuiTextField), then as this repository's versions/<version>/renames.txt
@@ -167,10 +167,14 @@ def rename_types(kl, version, src):
 
     Both files may also have Kirmod's other lines (see Kirmod's ci/layout.py, rename_types): "members <version>" (Alpha:
     the members the sources name as Beta 1.7.3's MCP does, renamed to this version's names for the same searge number,
-    in code only), "keep <name>" (a name left out of those) and "package -" (see Kirmod's default_package). Returns the
+    in code only), "keep <name>" (a name left out of those), "member <name> <new name>" (one member renamed the same
+    way: 1.8's Minecraft.fontRenderer is fontRendererObj) and "package -" (see Kirmod's default_package). A new name
+    may be one of Kirmod's own classes standing in for a vanilla one (1.8: "Tessellator KirTess", "GL11 KirGL", in
+    Kirmod's sources, libs): an import of the old class, which now names Kirmod's (import org.lwjgl.opengl.KirGL), is
+    dropped; a fully qualified org.lwjgl.opengl.GL11 is left as it is (the raw class, for what KirGL lacks). Returns the
     number of files changed.
     """
-    pairs, members_of, keep = [], None, set()
+    pairs, members_of, keep, single = [], None, set(), {}
     for path in (os.path.join(kl.VERSIONS, version, 'renames.txt'), os.path.join(VERSIONS, version, 'renames.txt')):
         for line in kl.read_list(path):
             pair = line.split()
@@ -180,6 +184,8 @@ def rename_types(kl, version, src):
                 keep.add(pair[1])
             elif len(pair) == 2 and pair[0] == 'package':
                 continue
+            elif len(pair) == 3 and pair[0] == 'member':
+                single[pair[1]] = pair[2]
             elif len(pair) != 2:
                 fail('%s: "%s" is not "<name> <new name>"' % (os.path.relpath(path, ROOT), line))
             else:
@@ -191,10 +197,16 @@ def rename_types(kl, version, src):
         members, _ = kl.member_renames(version, members_of)
         for name in keep:
             members.pop(name, None)
+    members.update(single)
     if not pairs and not members:
         return 0
     table = dict(pairs)
-    pattern = re.compile(r'\b(%s)\b' % '|'.join(re.escape(a) for a in table)) if table else None
+    own = {b for _, b in pairs if libs and os.path.isfile(os.path.join(libs, JAVA_DIR, b + '.java'))}
+    stale_import = re.compile(r'^import\s+(?!net\.minecraft\.src\.)[\w.]+\.(%s)\s*;[ \t]*\n' % '|'.join(map(re.escape, own)),
+                              re.M) if own else None
+    # A fully qualified org.lwjgl.opengl.GL11 is left alone on 1.8 ("GL11 KirGL"): the raw class, for the calls that
+    # don't touch the state GlStateManager caches and that Kirmod's KirGL doesn't have (glGetTexImage).
+    pattern = re.compile(r'(?<!org\.lwjgl\.opengl\.)\b(%s)\b' % '|'.join(re.escape(a) for a in table)) if table else None
     word = re.compile(r'\b[A-Za-z_]\w*\b')
 
     def member_rename(text):
@@ -219,6 +231,8 @@ def rename_types(kl, version, src):
             with open(path, encoding='utf-8') as fh:
                 text = fh.read()
             new = pattern.sub(lambda m: table[m.group(1)], text) if pattern else text
+            if stale_import:
+                new = stale_import.sub('', new)
             if members:
                 new = member_rename(new)
             if new != text:
@@ -383,7 +397,7 @@ def main():
         shutil.copytree(os.path.join(ROOT, 'resources'), resources)
     remove_paths(out, [r for r in removals if is_resource(r)])
 
-    rename_types(kl, args.version, src)
+    rename_types(kl, args.version, src, libs)
     kl.fix_imports(args.version, src)
     fix_nested_imports(kl, args.version, src)
     nf, nm = make_names(kl, args.version, src, args.lenient_names)
