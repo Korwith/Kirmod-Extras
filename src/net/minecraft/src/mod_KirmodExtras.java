@@ -13,9 +13,8 @@ package net.minecraft.src;
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
- * Needs Kirmod 1.39 or later, built for the same Minecraft version (Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.7.3, 1.0, 1.1,
- * 1.2.3, 1.2.5, 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8 or 1.8.9, and Beta 1.6.6 once Kirmod has it; see versions/ and
- * ci/layout.py). It extends KirExtrasBaseMod, its own BaseMod in its own zip
+ * Needs Kirmod 1.39 or later, built for the same Minecraft version (Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, Beta 1.7.3,
+ * 1.0, 1.1, 1.2.3, 1.2.5, 1.3.2, 1.4.7, 1.5.2, 1.6.4, 1.7.10, 1.8.8 or 1.8.9; see versions/ and ci/layout.py). It extends KirExtrasBaseMod, its own BaseMod in its own zip
  * (so Forge's FML finds it), which before 1.2 extends Kirmod's KirBaseMod for ModLoader's capitalized hooks. A module for something a version
  * doesn't have stays registered on every version, Alpha included (its key stays in Kirmod.cfg): it is unavailable, with
  * the reason, so Kirmod's settings screen hides it unless Show Unsupported Features is on (see docs/development.md,

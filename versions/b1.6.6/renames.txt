@@ -3,16 +3,8 @@
 EntityFishHook EntityFish
 # Before 1.2 the sign's model is SignModel.
 ModelSign SignModel
-# Members Beta 1.7.3's MCP (4.3) names and Beta 1.6.6's (4.1) leaves under their searge names (the same fields):
-# the chunk provider's loader and chunk list (Crop Catch-Up), and the fishing hook's (Fishing Loot).
+# Kirmod's "members b1.7.3" renames the members MCP 4.1 left unnamed by searge number, but leaves out names that other
+# classes' members have too. In Extras' sources these two each mean one field: the chunk provider's loader (Crop
+# Catch-Up) and the fishing hook's inGround (Fishing Loot).
 member chunkLoader field_28069_d
-member chunkList field_28067_f
-member ticksCatchable field_4088_k
 member inGround field_4091_h
-member bobber field_4096_c
-# The same for a recipe's output (Recipe Book), whether an explosion lights fires (Mob Griefing), the region file
-# size change (Crop Catch-Up) and whether a block is a full opaque cube (Passive Spawning).
-member getRecipeOutput func_25117_b
-member isFlaming field_12257_a
-member getSizeDelta func_22191_b
-member isBlockNormalCube func_28100_h

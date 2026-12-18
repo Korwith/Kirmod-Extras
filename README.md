@@ -81,22 +81,22 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 
 Most features work on every version. These are the exceptions:
 
-| Feature | a1.1.2_01 | a1.2.6 | b1.7.3 | 1.0 | 1.1 | 1.2.3 | 1.2.5 | 1.3.2 | 1.4.7 | 1.5.2 | 1.6.4 | 1.7.10 | 1.8.8 | 1.8.9 |
-|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Auto Trader | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Tripwire Transmutation | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | — | — |
-| Vertical Logs | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| XP Pickup · Jump Delay | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Beta Mob Wandering · Passive Spawning | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Hardcore Hearts | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | — | — |
+| Feature | a1.1.2_01 | a1.2.6 | b1.6.6 | b1.7.3 | 1.0 | 1.1 | 1.2.3 | 1.2.5 | 1.3.2 | 1.4.7 | 1.5.2 | 1.6.4 | 1.7.10 | 1.8.8 | 1.8.9 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Auto Trader | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Tripwire Transmutation | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | — | — |
+| Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| XP Pickup · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Hardcore Hearts | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | — | — |
 
 **Yes**: works · **—**: not needed or not possible there (vanilla already does it, or the version lacks it); hidden unless Show Unsupported Features is on
 
-**Beta 1.6.6** is being ported along with Kirmod: it works like Beta 1.7.3 (no pistons or shears there either), and its builds come once Kirmod has one.
+**Beta 1.6.6** works like Beta 1.7.3, less what came with Beta 1.7: it has no pistons or shears, so what uses them (like Extra Recipes' sticky piston recipe) is left out.
 
 Things to know:
 
@@ -113,6 +113,7 @@ Things to know:
 
 | Version | Minecraft | Changes |
 |:--|:--|:--|
+| **1.7** | a1.1.2_01 → 1.8.9 | Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, 1.8.8 and 1.8.9. Features a version can't use are hidden, as Kirmod's are, unless Show Unsupported Features is on. |
 | **1.6** | b1.7.3 → 1.7.10 | HUD customization on the new Interface tab: HUD Bars (hide hunger and/or armor), Heart Color, Hardcore Hearts. |
 | **1.5** | b1.7.3 → 1.7.10 | Every version from Beta 1.7.3 to 1.7.10. Recipe Book merged in. Sign Editing, Sign Item Display. |
 | **1.4** | 1.3.2 | First release: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam and more. |
@@ -121,7 +122,7 @@ Things to know:
 
 ## Building
 
-Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 14 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag (`v1.6`, or `v1.6-build2` for a rebuild) publishes a GitHub release and uploads every zip to [Modrinth](https://modrinth.com/mod/kirmod-extras).
+Extras compiles against Kirmod laid out for the same Minecraft version, built with [MCPCommit](https://github.com/Korwith/MCPCommit). Every push builds all 15 versions and updates the [downloads branch](https://github.com/Korwith/Kirmod-Extras/tree/downloads); a `v*` tag (`v1.6`, or `v1.6-build2` for a rebuild) publishes a GitHub release and uploads every zip to [Modrinth](https://modrinth.com/mod/kirmod-extras).
 
 Local build (Kirmod and MCPCommit cloned next to this repo, Python 3.8+, JDK 8):
 

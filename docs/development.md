@@ -29,9 +29,9 @@ The same scheme as Kirmod's:
 | `src/.../KirGuiInventoryBase.java`, `KirGuiCraftingBase.java` | The Recipe Book's inventory and crafting table extend these: they give GuiContainer's position (`getGuiLeft`/`setGuiLeft`, `getGuiTop`, `getXSize`, `getYSize`) and its two layers (`drawBackgroundLayer`, `drawForegroundLayer`) the same names on every version. Beta 1.7.3 has no `guiLeft`, so there the screen is moved by widening `width` while vanilla's drawing and clicks run. |
 | `src/.../KirAnvilChunkLoaderBase.java` | Each version's chunk loader with Crop Catch-Up's two hooks: before 1.2 a copy of ChunkLoader (Alpha: a file a chunk), McRegionChunkLoader (Beta 1.7.3) or ThreadedChunkLoader (1.0, 1.1), from 1.2 AnvilChunkLoader. |
 | `resources/` | Packed into every zip as it is (`kirrecipebook/book.png`, the Recipe Book's button icon). |
-| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, Beta 1.7.3's and Alpha 1.2.6's fishing hook is `EntityFish`, and Alpha 1.1.2_01's chunk position is `xPos`/`zPos`. A line `member <name> <new name>` renames one field or method the sources use everywhere for that one member (Beta 1.6.6: the members MCP 4.1 leaves under their searge names, `member ticksCatchable field_4088_k`). Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3; on Alpha, `members b1.7.3`, which renames the members the sources name as Beta 1.7.3's MCP does to Alpha's names by searge number; 1.8: `GL11 KirGL`, `Tessellator KirTess` and `member fontRenderer fontRendererObj`). |
+| `versions/<minecraft>/renames.txt` | Vanilla classes the shared sources name as later versions do: before 1.2 the sign's model is `SignModel`, Beta 1.7.3's and Alpha 1.2.6's fishing hook is `EntityFish`, and Alpha 1.1.2_01's chunk position is `xPos`/`zPos`. A line `member <name> <new name>` renames one field or method the sources use everywhere for that one member (Beta 1.6.6: `member inGround field_4091_h`, a member MCP 4.1 leaves under its searge name). Applied after Kirmod's own `renames.txt` (`Vec3 Vec3D` before 1.3; on Alpha, `members b1.7.3`, which renames the members the sources name as Beta 1.7.3's MCP does to Alpha's names by searge number; 1.8: `GL11 KirGL`, `Tessellator KirTess` and `member fontRenderer fontRendererObj`). |
 | `versions/<minecraft>/remove.txt` | Paths of the build left out for that version (`src/...` or `resources/...`; Alpha: the Recipe Book's icon). |
-| `versions/<minecraft>/disabled.txt` | Leaves the version out of `ci/layout.py --list`, and so out of CI, the release and Modrinth, while it is being ported (it can still be laid out by name). Beta 1.6.6 has one until Kirmod has a b1.6.6 build. |
+| `versions/<minecraft>/disabled.txt` | Leaves the version out of `ci/layout.py --list`, and so out of CI, the release and Modrinth, while it is being ported (it can still be laid out by name). |
 | `versions/<minecraft>/omnimcp.json` | Overrides for that version's build (usually none). |
 | `omnimcp.json` | The mod's name, version and file name. The MCP pack, ModLoader, patches and `exclude` come from Kirmod's `versions/<minecraft>/omnimcp.json`. |
 
@@ -158,15 +158,15 @@ checked against the a1.1.2_01 jar gives 310). Not yet run in game.
 
 ### Beta 1.6.6
 
-Being ported along with Kirmod: `versions/b1.6.6` has a `disabled.txt` until Kirmod has a b1.6.6 build to compile against
-(MCP 4.1, with Risugami's ModLoader b1.6.6). It shares Beta 1.7.3's layers and renames, and works as Beta 1.7.3 does,
-less what came with Beta 1.7: shears (`KirRecipe`, `MC < b1.7`) and pistons (Extra Recipes' sticky piston recipe is left
-out, as the block is missing); `RenderBlocks.renderBlockOnInventory` takes no brightness yet. MCP 4.1 leaves some
-members Beta 1.7.3's MCP 4.3 names under their searge names, which its `renames.txt` renames (`member`).
+Built against Kirmod's Beta 1.6.6 build (MCP 4.1, with Risugami's ModLoader b1.6.6). It shares Beta 1.7.3's layers and
+renames, and works as Beta 1.7.3 does, less what came with Beta 1.7: shears (`KirRecipe`, `MC < b1.7`) and pistons
+(Extra Recipes' sticky piston recipe is left out, as the block is missing); `RenderBlocks.renderBlockOnInventory` takes
+no brightness yet. MCP 4.1 leaves some members Beta 1.7.3's MCP 4.3 names under their searge names: Kirmod's
+`members b1.7.3` renames them by searge number, except names other classes' members have too, which Extras'
+`versions/b1.6.6/renames.txt` renames itself (`member chunkLoader field_28069_d`, `member inGround field_4091_h`).
 
-**Checked:** strict layout and a compile against the Beta 1.6.6 game with ModLoader b1.6.6 and a scratch copy of Kirmod's
-sources set up for b1.6.6 (MCP 4.1 mappings; the few Kirmod lines b1.6.6 lacks, such as its piston blocks and
-ModLoader's tick hooks returning void, stubbed). Not yet built with MCPCommit, as Kirmod's b1.6.6 port isn't finished.
+**Checked:** strict layout, MCPCommit recompile, reobfuscation and packaging; and an override comparison with Beta 1.7.3's
+compiled classes (the same methods override vanilla on both). Not yet run in game.
 
 ### 1.8.8 and 1.8.9
 
