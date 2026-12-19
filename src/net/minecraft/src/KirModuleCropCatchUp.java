@@ -25,7 +25,8 @@ import net.minecraft.server.MinecraftServer;
  *
  * Values: Off (vanilla), Crops (wheat, melon and pumpkin stems and their fruit, nether wart, cocoa
  * beans), All Plants (also sugar cane, cactus and saplings). It uses the in-game time, so time only
- * counts while the world is open, /time set back gives nothing, and a skipped night counts. Works on the
+ * counts while the world is open. In 1.3.2 the chunks keep the time of day, so /time set back gives nothing and a
+ * skipped night counts; from 1.4 they keep the total world time, which neither changes. Works on the
  * integrated server only (singleplayer, a LAN world you host).
  */
 public class KirModuleCropCatchUp extends KirModule
@@ -71,6 +72,9 @@ public class KirModuleCropCatchUp extends KirModule
     public volatile int chunksCaughtUp;
     public volatile int blocksGrown;
 
+    /** Total furnaces caught up (Furnace Catch-Up), for the log and tests. */
+    public volatile int furnacesCaughtUp;
+
     public KirModuleCropCatchUp()
     {
         super("cropCatchUp", "Crop Catch-Up", "Crop Catch-Up", 0, "cropcatchup", "catchup");
@@ -113,6 +117,16 @@ public class KirModuleCropCatchUp extends KirModule
     /** Called on the server thread right before a server world ticks its entities. */
     public void onServerWorldTick(World world)
     {
+        this.tickCatchUp(world);
+    }
+
+    /**
+     * Crop Catch-Up's and Furnace Catch-Up's work for one tick of a server world: both share the chunk loader that
+     * notes when each chunk was saved. From this module's world tick, or from Furnace Catch-Up's while this module is
+     * switched off with its "enabled" switch.
+     */
+    void tickCatchUp(World world)
+    {
         if (!(world instanceof WorldServer))
         {
             return;
@@ -137,20 +151,16 @@ public class KirModuleCropCatchUp extends KirModule
         }
 
         Object var5 = getLoader(var2);
+        boolean var8 = this.isEnabled() && this.getValue() != 0;
+        boolean var9 = mod_KirmodExtras.FURNACE_CATCH_UP.isOn();
 
-        if (this.getValue() == 0)
+        if (var5 instanceof KirCatchUpChunkLoader)
         {
-            if (var5 instanceof KirCatchUpChunkLoader)
-            {
-                KirCatchUpChunkLoader var6 = (KirCatchUpChunkLoader)var5;
-                var6.recording = false;
+            setRecording((KirCatchUpChunkLoader)var5, var8, var9);
+        }
 
-                synchronized (var6.pending)
-                {
-                    var6.pending.clear();
-                }
-            }
-
+        if (!var8 && !var9)
+        {
             this.seenWorlds.put(var2, "old");
             return;
         }
@@ -160,7 +170,6 @@ public class KirModuleCropCatchUp extends KirModule
         if (var5 instanceof KirCatchUpChunkLoader)
         {
             var7 = (KirCatchUpChunkLoader)var5;
-            var7.recording = true;
         }
         else
         {
@@ -172,6 +181,8 @@ public class KirModuleCropCatchUp extends KirModule
                 return;
             }
 
+            setRecording(var7, var8, var9);
+
             if ("new".equals(var3))
             {
                 this.backfill(var2, var7);
@@ -181,6 +192,29 @@ public class KirModuleCropCatchUp extends KirModule
         }
 
         this.catchUp(var2, var7);
+    }
+
+    /** Turns noting crop and furnace times on or off, forgetting what a setting that is off still had waiting. */
+    private static void setRecording(KirCatchUpChunkLoader loader, boolean crops, boolean furnaces)
+    {
+        loader.recording = crops;
+        loader.recordingFurnaces = furnaces;
+
+        if (!crops)
+        {
+            synchronized (loader.pending)
+            {
+                loader.pending.clear();
+            }
+        }
+
+        if (!furnaces)
+        {
+            synchronized (loader.furnaces)
+            {
+                loader.furnaces.clear();
+            }
+        }
     }
 
     private static Object getLoader(WorldServer world)
@@ -200,7 +234,7 @@ public class KirModuleCropCatchUp extends KirModule
     {
         if (loader == null || loader.getClass() != AnvilChunkLoader.class)
         {
-            KirUtil.log("Crop Catch-Up: the chunk loader of dimension " + KirCompat.dimension(world.provider) + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
+            KirUtil.log("Crop and Furnace Catch-Up: the chunk loader of dimension " + KirCompat.dimension(world.provider) + " is " + (loader == null ? "missing" : loader.getClass().getName()) + ", leaving it alone", (Throwable)null);
             return null;
         }
 
@@ -219,7 +253,7 @@ public class KirModuleCropCatchUp extends KirModule
         }
         catch (Exception var4)
         {
-            KirUtil.log("Crop Catch-Up could not hook into chunk loading", var4);
+            KirUtil.log("Crop and Furnace Catch-Up could not hook into chunk loading", var4);
             return null;
         }
     }
@@ -251,9 +285,14 @@ public class KirModuleCropCatchUp extends KirModule
                     NBTTagCompound var7 = CompressedStreamTools.read(var6).getCompoundTag("Level");
                     var6.close();
 
-                    if (var7.hasKey("LastUpdate"))
+                    if (loader.recording && var7.hasKey("LastUpdate"))
                     {
                         loader.note(var5.xPosition, var5.zPosition, var7.getLong("LastUpdate"));
+                    }
+
+                    if (loader.recordingFurnaces)
+                    {
+                        loader.noteFurnaces(var5.xPosition, var5.zPosition, var7, KirExtrasCompat.chunkClock(world));
                     }
                 }
             }
@@ -264,9 +303,11 @@ public class KirModuleCropCatchUp extends KirModule
         }
     }
 
-    /** Catches up the waiting chunks whose neighbours are loaded, within the time budget. */
+    /** Catches up the furnaces of the chunks just loaded, then the crops of those whose neighbours are loaded, within the time budget. */
     private void catchUp(WorldServer world, KirCatchUpChunkLoader loader)
     {
+        long var5 = System.nanoTime();
+        this.catchUpFurnaces(world, loader, var5);
         List var3;
 
         synchronized (loader.pending)
@@ -280,8 +321,11 @@ public class KirModuleCropCatchUp extends KirModule
         }
 
         ChunkProviderServer var4 = world.theChunkProviderServer;
-        long var5 = System.nanoTime();
-        long var7 = world.getWorldTime();
+        // The clock vanilla saves LastUpdate with: from 1.4 the total world time, which sleeping and /time set leave
+        // alone, so the gap is the time that really passed. The light of each missed tick needs the time of day, which
+        // is that time moved by what sleeping and /time set have added since the world began.
+        long var7 = KirExtrasCompat.chunkClock(world);
+        long var18 = world.getWorldTime() - var7;
         int var9 = this.getValue();
 
         for (int var10 = 0; var10 < var3.size(); ++var10)
@@ -308,7 +352,54 @@ public class KirModuleCropCatchUp extends KirModule
 
             if (var7 - var16 >= MIN_GAP)
             {
-                this.catchUpChunk(world, var4.provideChunk(var14, var15), var16, var7 - var16, var9);
+                this.catchUpChunk(world, var4.provideChunk(var14, var15), var16 + var18, var7 - var16, var9);
+            }
+        }
+    }
+
+    /**
+     * Runs the furnaces of the chunks loaded since the last tick for the time they were away (from when they last ran to
+     * when the chunk loaded: they have run normally since), within the time budget. Unlike crops, furnaces need no
+     * neighbours: vanilla runs every loaded chunk's tile entities.
+     */
+    private void catchUpFurnaces(WorldServer world, KirCatchUpChunkLoader loader, long start)
+    {
+        List var5;
+
+        synchronized (loader.furnaces)
+        {
+            if (loader.furnaces.isEmpty())
+            {
+                return;
+            }
+
+            var5 = new ArrayList(loader.furnaces.entrySet());
+        }
+
+        ChunkProviderServer var6 = world.theChunkProviderServer;
+
+        for (int var7 = 0; var7 < var5.size() && System.nanoTime() - start <= BUDGET_NANOS; ++var7)
+        {
+            Map.Entry var8 = (Map.Entry)var5.get(var7);
+            long var9 = ((Long)var8.getKey()).longValue();
+            long[] var11 = (long[])var8.getValue();
+            removeFurnaces(loader, var8.getKey(), var11);
+
+            if (var6.chunkExists((int)var9, (int)(var9 >> 32)) && var11[1] - var11[0] >= MIN_GAP)
+            {
+                this.furnacesCaughtUp += KirFurnaceCatchUp.catchUpChunk(world, var6.provideChunk((int)var9, (int)(var9 >> 32)), var11[1] - var11[0]);
+            }
+        }
+    }
+
+    private static void removeFurnaces(KirCatchUpChunkLoader loader, Object key, long[] value)
+    {
+        synchronized (loader.furnaces)
+        {
+            // Only if it was not loaded (and noted) again meanwhile.
+            if (loader.furnaces.get(key) == value)
+            {
+                loader.furnaces.remove(key);
             }
         }
     }
@@ -341,7 +432,7 @@ public class KirModuleCropCatchUp extends KirModule
         return true;
     }
 
-    /** Gives every crop in the chunk the random ticks it missed in the gap of the given ticks starting at from. */
+    /** Gives every crop in the chunk the random ticks it missed in the gap of the given ticks starting at from (a time of day). */
     public void catchUpChunk(World world, Chunk chunk, long from, long gap, int value)
     {
         ExtendedBlockStorage[] var7 = chunk.getBlockStorageArray();

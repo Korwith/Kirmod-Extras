@@ -44,6 +44,7 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
 | **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |
 | **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
+| **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
 | **Passive Spawning** | Animals spawn like hostile mobs, with their own cap and ground rule. |
 | **Beta Mob Wandering** | Far mobs keep moving, as in Beta 1.7.3. |
 | **Minecart Speed** | Lets carts go faster than vanilla, up to a set limit. |
@@ -113,7 +114,7 @@ Things to know:
 
 | Version | Minecraft | Changes |
 |:--|:--|:--|
-| **1.7** | a1.1.2_01 → 1.8.9 | Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, 1.8.8 and 1.8.9. Features a version can't use are hidden, as Kirmod's are, unless Show Unsupported Features is on. |
+| **1.7** | a1.1.2_01 → 1.8.9 | Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, 1.8.8 and 1.8.9. Features a version can't use are hidden, as Kirmod's are, unless Show Unsupported Features is on. Furnace Catch-Up. |
 | **1.6** | b1.7.3 → 1.7.10 | HUD customization on the new Interface tab: HUD Bars (hide hunger and/or armor), Heart Color, Hardcore Hearts. |
 | **1.5** | b1.7.3 → 1.7.10 | Every version from Beta 1.7.3 to 1.7.10. Recipe Book merged in. Sign Editing, Sign Item Display. |
 | **1.4** | 1.3.2 | First release: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam and more. |

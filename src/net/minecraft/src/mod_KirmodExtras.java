@@ -5,7 +5,7 @@ package net.minecraft.src;
  * Kirmod itself, in their own "Kirmod Extras" section of the settings screen's sidebar:
  *
  *   - Gameplay: Item Magnet, Item Magnet Range, Mining Delay, Fullbright; World: Tripwire Transmutation,
- *     Beta Mob Wandering, Crop Catch-Up; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
+ *     Beta Mob Wandering, Crop Catch-Up, Furnace Catch-Up; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
  *   - Camera: Freecam, Freecam Speed
  *   - Signs (under Gameplay): Sign Editing, Sign Item Display
@@ -37,17 +37,17 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final String CATEGORY_RECIPE_BOOK = "Recipe Book";
 
 //#if MC < b1.0
-    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Mob Griefing, Crop Catch-Up, Minecart Speed, Sign Editing and Sign Item Display, and HUD tweaks (HUD Bars, Heart Color).", 266)
+    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Mob Griefing, Crop and Furnace Catch-Up, Minecart Speed, Sign Editing and Sign Item Display, and HUD tweaks (HUD Bars, Heart Color).", 266)
 //#else
-    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam, the Recipe Book and HUD tweaks (HUD Bars, Heart Color, Hardcore Hearts).", 266)
+    public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop and Furnace Catch-Up, Passive Spawning, Minecart Speed, Freecam, the Recipe Book and HUD tweaks (HUD Bars, Heart Color, Hardcore Hearts).", 266)
 //#endif
     {
         public String getCategoryDescription(String category)
         {
 //#if MC < b1.0
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and mob griefing." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: crops growing while you are away, lava and water." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How many animals may spawn." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : (KirModule.CATEGORY_INTERFACE.equals(category) ? "The HUD: the armor bar, and how the hearts look." : null)))))));
+            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and mob griefing." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: crops growing and furnaces smelting while you are away, lava and water." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How many animals may spawn." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : (KirModule.CATEGORY_INTERFACE.equals(category) ? "The HUD: the armor bar, and how the hearts look." : null)))))));
 //#else
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering and crops growing while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : (KirModule.CATEGORY_INTERFACE.equals(category) ? "The HUD: the hunger and armor bars, and how the hearts look." : null)))))));
+            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering, and crops growing and furnaces smelting while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : (KirModule.CATEGORY_INTERFACE.equals(category) ? "The HUD: the hunger and armor bars, and how the hearts look." : null)))))));
 //#endif
         }
 
@@ -80,6 +80,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleTripwireTransmutation TRIPWIRE_TRANSMUTATION = new KirModuleTripwireTransmutation();
     public static final KirModuleBetaMobWandering BETA_MOB_WANDERING = new KirModuleBetaMobWandering();
     public static final KirModuleCropCatchUp CROP_CATCH_UP = new KirModuleCropCatchUp();
+    public static final KirModuleFurnaceCatchUp FURNACE_CATCH_UP = new KirModuleFurnaceCatchUp();
     public static final KirModulePassiveSpawning PASSIVE_SPAWNING = new KirModulePassiveSpawning();
     public static final KirModulePassiveMobCap PASSIVE_MOB_CAP = new KirModulePassiveMobCap();
     public static final KirModulePassiveSpawnGround PASSIVE_SPAWN_GROUND = new KirModulePassiveSpawnGround();
@@ -130,6 +131,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, TRIPWIRE_TRANSMUTATION);
         mod_Kirmod.registerModule(PLUGIN, BETA_MOB_WANDERING);
         mod_Kirmod.registerModule(PLUGIN, CROP_CATCH_UP);
+        mod_Kirmod.registerModule(PLUGIN, FURNACE_CATCH_UP);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWNING);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_MOB_CAP);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWN_GROUND);

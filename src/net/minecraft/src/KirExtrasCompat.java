@@ -1073,6 +1073,42 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /**
+     * The world time vanilla writes into every chunk it saves (LastUpdate), which Furnace Catch-Up measures the time a
+     * chunk was away with: the time of day up to 1.3 (World.getWorldTime), the total world time from 1.4
+     * (getTotalWorldTime), which sleeping and /time set leave alone.
+     */
+    public static long chunkClock(World world)
+    {
+//#if MC < 1.3
+        return KirCompat.worldTime(world);
+//#elif MC < 1.4
+        return world.getWorldTime();
+//#else
+        return world.getTotalWorldTime();
+//#endif
+    }
+
+    /** A chunk's tile entities by position (Chunk.chunkTileEntityMap; private with getTileEntityMap from 1.8). */
+    public static Map chunkTileEntities(Chunk chunk)
+    {
+//#if MC < 1.8
+        return chunk.chunkTileEntityMap;
+//#else
+        return chunk.getTileEntityMap();
+//#endif
+    }
+
+    /** One tick of a furnace (TileEntity.updateEntity; update from 1.8). */
+    public static void tickFurnace(TileEntityFurnace furnace)
+    {
+//#if MC < 1.8
+        furnace.updateEntity();
+//#else
+        furnace.update();
+//#endif
+    }
+
     /** Tells a tile entity's world it changed, so it is saved (TileEntity.onInventoryChanged; markDirty from 1.8). */
     public static void markDirty(TileEntity tile)
     {
