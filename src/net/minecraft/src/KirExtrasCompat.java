@@ -2078,4 +2078,245 @@ public final class KirExtrasCompat
         return player != null && player.ridingEntity instanceof EntityLivingBase;
 //#endif
     }
+
+    // --- Sleep Instant helpers ---
+
+    private static Field sleepTimerField;
+    private static boolean sleepTimerFailed;
+
+    /** The player's sleep timer (EntityPlayer.sleepTimer, private in some versions). Returns -1 if inaccessible. */
+    public static int sleepTimer(EntityPlayer player)
+    {
+//#if MC < 1.0
+        return -1;
+//#else
+        if (sleepTimerFailed)
+        {
+            return -1;
+        }
+
+        try
+        {
+            if (sleepTimerField == null)
+            {
+                sleepTimerField = KirExtrasUtil.findField(EntityPlayer.class, "sleepTimer");
+                sleepTimerField.setAccessible(true);
+            }
+
+            return sleepTimerField.getInt(player);
+        }
+        catch (Exception var2)
+        {
+            sleepTimerFailed = true;
+            return -1;
+        }
+//#endif
+    }
+
+    /** Sets the player's sleep timer. */
+    public static void setSleepTimer(EntityPlayer player, int value)
+    {
+//#if MC >= 1.0
+        if (sleepTimerFailed)
+        {
+            return;
+        }
+
+        try
+        {
+            if (sleepTimerField == null)
+            {
+                sleepTimerField = KirExtrasUtil.findField(EntityPlayer.class, "sleepTimer");
+                sleepTimerField.setAccessible(true);
+            }
+
+            sleepTimerField.setInt(player, value);
+        }
+        catch (Exception var3)
+        {
+            sleepTimerFailed = true;
+        }
+//#endif
+    }
+
+    /** Whether the player is sleeping in a bed (EntityPlayer.isPlayerSleeping; sleeping field in Alpha). */
+    public static boolean isPlayerSleeping(EntityPlayer player)
+    {
+//#if MC < b1.0
+        return false;
+//#else
+        return player.isPlayerSleeping();
+//#endif
+    }
+
+    // --- Entity health helpers ---
+
+    /** The health of an entity, as a float (EntityLivingBase.getHealth; before 1.6 it returns int). */
+    public static float entityHealth(EntityLiving entity)
+    {
+//#if MC < 1.6
+        return (float)entity.health;
+//#elif MC < 1.7
+        return ((EntityLivingBase)entity).getHealth();
+//#else
+        return ((EntityLivingBase)(Entity)entity).getHealth();
+//#endif
+    }
+
+    /** The maximum health of an entity. */
+    public static float entityMaxHealth(EntityLiving entity)
+    {
+//#if MC < 1.0
+        return (float)entity.health;
+//#elif MC < 1.6
+        return (float)entity.getMaxHealth();
+//#elif MC < 1.7
+        return ((EntityLivingBase)entity).getMaxHealth();
+//#else
+        return ((EntityLivingBase)(Entity)entity).getMaxHealth();
+//#endif
+    }
+
+    /** The entity at the player's crosshair, or null. */
+    public static Entity pointedEntity(Minecraft mc)
+    {
+        if (mc.objectMouseOver == null)
+        {
+            return null;
+        }
+
+//#if MC < 1.0
+        return mc.objectMouseOver.entityHit;
+//#elif MC < 1.8
+        return mc.objectMouseOver.entityHit;
+//#else
+        return mc.objectMouseOver.entityHit;
+//#endif
+    }
+
+    // --- Saturation helpers ---
+
+//#if MC >= 1.0
+    /** The player's food saturation level (FoodStats.getSaturationLevel; foodSaturationLevel field before 1.3). */
+    public static float saturationLevel(EntityPlayer player)
+    {
+//#if MC >= 1.0 && MC < 1.3
+        return player.getFoodStats().foodSaturationLevel;
+//#elif MC >= 1.3
+        return player.getFoodStats().getSaturationLevel();
+//#endif
+    }
+
+    /** The player's food level (FoodStats.getFoodLevel). */
+    public static int foodLevel(EntityPlayer player)
+    {
+        return player.getFoodStats().getFoodLevel();
+    }
+//#endif
+
+    // --- Bed spawn point helpers ---
+
+//#if MC >= 1.0
+    /** The player's bed spawn location, or null if no bed spawn is set. Returns x, y, z. */
+    public static int[] bedSpawnLocation(EntityPlayer player)
+    {
+//#if MC >= 1.0 && MC < 1.8
+        ChunkCoordinates var1 = player.getBedLocation();
+
+        if (var1 == null)
+        {
+            return null;
+        }
+
+        return new int[] {var1.posX, var1.posY, var1.posZ};
+//#elif MC >= 1.8
+        BlockPos var1 = player.getBedLocation();
+
+        if (var1 == null)
+        {
+            return null;
+        }
+
+        return new int[] {var1.getX(), var1.getY(), var1.getZ()};
+//#endif
+    }
+//#endif
+
+    /** Whether the given item ID is shears (ID 359). */
+    public static boolean isShears(ItemStack stack)
+    {
+        if (stack == null)
+        {
+            return false;
+        }
+
+//#if MC < 1.7
+        return stack.itemID == 359;
+//#else
+        return stack.getItem() == KirCompat.item(359);
+//#endif
+    }
+
+    /** The custom name of an entity, or null (EntityLiving.getCustomNameTag; not available before 1.6). */
+    public static String entityCustomName(Entity entity)
+    {
+//#if MC < 1.6
+        return null;
+//#elif MC < 1.7
+        return entity instanceof EntityLiving ? ((EntityLiving)entity).getCustomNameTag() : null;
+//#else
+        return entity instanceof EntityLivingBase ? ((EntityLivingBase)entity).getCustomNameTag() : null;
+//#endif
+    }
+
+    /** Whether an entity has a custom name tag visible (EntityLiving.getAlwaysRenderNameTag; not available before 1.6). */
+    public static boolean hasVisibleCustomName(Entity entity)
+    {
+//#if MC < 1.6
+        return false;
+//#elif MC < 1.7
+        return entity instanceof EntityLiving && ((EntityLiving)entity).getAlwaysRenderNameTag();
+//#else
+        return entity instanceof EntityLivingBase && ((EntityLivingBase)entity).getAlwaysRenderNameTag();
+//#endif
+    }
+
+    /** The entities of class clazz within box of a world (World.getEntitiesWithinAABB). */
+    public static List entitiesInBox(World world, Class clazz, AxisAlignedBB box)
+    {
+        return world.getEntitiesWithinAABB(clazz, box);
+    }
+
+    /** Creates an axis-aligned box. */
+    public static AxisAlignedBB boundingBox(double x0, double y0, double z0, double x1, double y1, double z1)
+    {
+//#if MC < 1.8
+        return AxisAlignedBB.getBoundingBox(x0, y0, z0, x1, y1, z1);
+//#else
+        return new AxisAlignedBB(x0, y0, z0, x1, y1, z1);
+//#endif
+    }
+
+    /** Drops an item entity into the world. */
+    public static void spawnEntity(World world, Entity entity)
+    {
+        world.spawnEntityInWorld(entity);
+    }
+
+    /** Whether a block ID is a foliage block that shears should collect (tall grass, dead bush, vines, fern). */
+    public static boolean isFoliageBlock(int id)
+    {
+        return id == 31 || id == 32 || id == 106;
+    }
+
+    /** The item stack the foliage block would drop when sheared. */
+    public static ItemStack foliageDrop(int blockId, int meta)
+    {
+//#if MC < 1.7
+        return new ItemStack(blockId, 1, meta);
+//#else
+        Block var2 = KirCompat.block(blockId);
+        return var2 != null ? new ItemStack(var2, 1, meta) : null;
+//#endif
+    }
 }

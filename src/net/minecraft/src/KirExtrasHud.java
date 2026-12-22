@@ -2,6 +2,8 @@ package net.minecraft.src;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.util.Iterator;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
@@ -62,10 +64,15 @@ public class KirExtrasHud extends GuiIngame
     private static boolean isNeeded()
     {
 //#if MC < b1.0
-        // No Hardcore Hearts on Alpha.
-        return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0;
+        return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0
+            || mod_KirmodExtras.MOB_HEALTH.getValue() != 0 || mod_KirmodExtras.NAMETAG_WALLS.getValue() != 0
+            || mod_KirmodExtras.MOB_NAMETAGS.getValue() != 0;
 //#else
-        return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0 || mod_KirmodExtras.HARDCORE_HEARTS.getValue() != 0;
+        return mod_KirmodExtras.HUD_BARS.getValue() != 0 || mod_KirmodExtras.HEART_COLOR.getValue() != 0
+            || mod_KirmodExtras.HARDCORE_HEARTS.getValue() != 0 || mod_KirmodExtras.MOB_HEALTH.getValue() != 0
+            || mod_KirmodExtras.SPAWN_DISPLAY.getValue() != 0 || mod_KirmodExtras.SATURATION_DISPLAY.getValue() != 0
+            || mod_KirmodExtras.NAMETAG_WALLS.getValue() != 0 || mod_KirmodExtras.MOB_NAMETAGS.getValue() != 0
+            || mod_KirmodExtras.SLEEP_INSTANT.getValue() == KirModuleSleepInstant.BUTTON;
 //#endif
     }
 
@@ -144,5 +151,295 @@ public class KirExtrasHud extends GuiIngame
         }
 
         super.drawTexturedModalRect(x, y, u, v, width, height);
+    }
+
+//#if MC < 1.7
+    public void renderGameOverlay(float var1, boolean var2, int var3, int var4)
+    {
+        super.renderGameOverlay(var1, var2, var3, var4);
+//#else
+    public void renderGameOverlay(float var1)
+    {
+        super.renderGameOverlay(var1);
+//#endif
+        renderOverlays(var1);
+    }
+
+    private void renderOverlays(float partialTicks)
+    {
+        if (this.game.thePlayer == null || this.game.theWorld == null)
+        {
+            return;
+        }
+
+        ScaledResolution var2 = KirCompat.scaledResolution(this.game);
+        int var3 = var2.getScaledWidth();
+        int var4 = var2.getScaledHeight();
+        FontRenderer var5 = this.game.fontRenderer;
+
+        GL11.glEnable(GL11.GL_BLEND);
+
+        renderMobHealth(var5, var3, var4);
+        renderSleepInstantButton(var5, var3, var4);
+//#if MC >= 1.0
+        renderSpawnDisplay(var5, var3, var4);
+        renderSaturationDisplay(var5, var3, var4);
+//#endif
+        renderNametagWalls(var5, var3, var4, partialTicks);
+        renderMobNametags(var5, var3, var4, partialTicks);
+    }
+
+    private void renderMobHealth(FontRenderer font, int width, int height)
+    {
+        KirModuleMobHealth var4 = mod_KirmodExtras.MOB_HEALTH;
+
+        if (!usable(var4) || !var4.hasTarget())
+        {
+            return;
+        }
+
+        int var5 = var4.getValue();
+        String var6 = var4.getTargetName();
+        float var7 = var4.getTargetHealth();
+        float var8 = var4.getTargetMaxHealth();
+        int var9 = width / 2;
+        int var10 = height / 2 - 20;
+
+        if (var6 != null)
+        {
+            font.drawStringWithShadow(var6, var9 - font.getStringWidth(var6) / 2, var10 - 12, 0xFFFFFF);
+        }
+
+        if (var5 == KirModuleMobHealth.BAR || var5 == KirModuleMobHealth.BOTH)
+        {
+            int var11 = 60;
+            int var12 = var9 - var11 / 2;
+            int var13 = var10;
+            float var14 = var8 > 0.0F ? var7 / var8 : 0.0F;
+            int var15 = (int)(var14 * (float)(var11 - 2));
+            drawRect(var12, var13, var12 + var11, var13 + 5, 0x80000000);
+            int var16 = var14 > 0.5F ? 0xFF00FF00 : (var14 > 0.25F ? 0xFFFFFF00 : 0xFFFF0000);
+            drawRect(var12 + 1, var13 + 1, var12 + 1 + var15, var13 + 4, var16);
+        }
+
+        if (var5 == KirModuleMobHealth.NUMBER || var5 == KirModuleMobHealth.BOTH)
+        {
+            int var17 = var5 == KirModuleMobHealth.BOTH ? var10 + 7 : var10;
+            String var18 = (int)var7 + "/" + (int)var8;
+            font.drawStringWithShadow(var18, var9 - font.getStringWidth(var18) / 2, var17, 0xFF4444);
+        }
+    }
+
+    private void renderSleepInstantButton(FontRenderer font, int width, int height)
+    {
+        if (mod_KirmodExtras.SLEEP_INSTANT.getValue() != KirModuleSleepInstant.BUTTON || !usable(mod_KirmodExtras.SLEEP_INSTANT))
+        {
+            return;
+        }
+
+        if (!KirExtrasCompat.isPlayerSleeping(this.game.thePlayer))
+        {
+            return;
+        }
+
+        String var3 = "Press [Space] to skip the night";
+        font.drawStringWithShadow(var3, width / 2 - font.getStringWidth(var3) / 2, height / 2 + 20, 0xFFFF00);
+    }
+
+//#if MC >= 1.0
+    private void renderSpawnDisplay(FontRenderer font, int width, int height)
+    {
+        KirModuleSpawnDisplay var4 = mod_KirmodExtras.SPAWN_DISPLAY;
+
+        if (!usable(var4))
+        {
+            return;
+        }
+
+        int[] var5 = var4.getSpawnPos();
+
+        if (var5 == null)
+        {
+            return;
+        }
+
+        String var6 = "Spawn: " + var5[0] + ", " + var5[1] + ", " + var5[2];
+        font.drawStringWithShadow(var6, 2, height - 20, 0xAAAAFF);
+    }
+
+    private void renderSaturationDisplay(FontRenderer font, int width, int height)
+    {
+        KirModuleSaturationDisplay var4 = mod_KirmodExtras.SATURATION_DISPLAY;
+
+        if (!usable(var4))
+        {
+            return;
+        }
+
+        float var5 = var4.getSaturation();
+        int var6 = var4.getFood();
+        String var7 = "Sat: " + String.format("%.1f", Float.valueOf(var5));
+        int var8 = width / 2 + 91 + 4;
+        int var9 = height - 39;
+        font.drawStringWithShadow(var7, var8, var9, 0xFFAA00);
+    }
+//#endif
+
+    private void renderNametagWalls(FontRenderer font, int width, int height, float partialTicks)
+    {
+        KirModuleNametagWalls var5 = mod_KirmodExtras.NAMETAG_WALLS;
+
+        if (!usable(var5))
+        {
+            return;
+        }
+
+        double var6 = var5.getMaxDistance();
+
+        if (var6 <= 0.0D)
+        {
+            return;
+        }
+
+        EntityPlayer var8 = this.game.thePlayer;
+        List var9 = this.game.theWorld.playerEntities;
+
+        for (int var10 = 0; var10 < var9.size(); ++var10)
+        {
+            EntityPlayer var11 = (EntityPlayer)var9.get(var10);
+
+            if (var11 == var8)
+            {
+                continue;
+            }
+
+            double var12 = var11.getDistanceToEntity(var8);
+
+            if (var12 > var6)
+            {
+                continue;
+            }
+
+            float[] var14 = projectToScreen(var8, var11, partialTicks, width, height);
+
+            if (var14 != null)
+            {
+//#if MC < 1.0
+                String var15 = var11.username;
+//#elif MC < 1.8
+                String var15 = var11.getCommandSenderName();
+//#else
+                String var15 = var11.getName();
+//#endif
+                int var16 = (int)var14[0] - font.getStringWidth(var15) / 2;
+                int var17 = (int)var14[1];
+                font.drawStringWithShadow(var15, var16, var17, 0xFFFFFF);
+            }
+        }
+    }
+
+    private void renderMobNametags(FontRenderer font, int width, int height, float partialTicks)
+    {
+        if (!usable(mod_KirmodExtras.MOB_NAMETAGS))
+        {
+            return;
+        }
+
+        EntityPlayer var5 = this.game.thePlayer;
+        double var6 = 24.0D;
+        AxisAlignedBB var8 = KirExtrasCompat.boundingBox(var5.posX - var6, var5.posY - var6, var5.posZ - var6, var5.posX + var6, var5.posY + var6, var5.posZ + var6);
+        List var9 = KirExtrasCompat.entitiesInBox(this.game.theWorld, EntityLiving.class, var8);
+
+        for (int var10 = 0; var10 < var9.size(); ++var10)
+        {
+            EntityLiving var11 = (EntityLiving)var9.get(var10);
+
+            if (var11 == var5)
+            {
+                continue;
+            }
+
+            float[] var12 = projectToScreen(var5, var11, partialTicks, width, height);
+
+            if (var12 != null)
+            {
+                String var13 = KirExtrasCompat.entityCustomName(var11);
+
+                if (var13 == null || var13.length() == 0)
+                {
+                    var13 = EntityList.getEntityString(var11);
+
+                    if (var13 != null)
+                    {
+                        var13 = KirCompat.translateKey("entity." + var13 + ".name");
+                    }
+                }
+
+                if (var13 != null)
+                {
+                    int var14 = (int)var12[0] - font.getStringWidth(var13) / 2;
+                    int var15 = (int)var12[1];
+                    font.drawStringWithShadow(var13, var14, var15, 0xDDDDDD);
+                }
+            }
+        }
+    }
+
+    private static float[] projectToScreen(EntityPlayer camera, Entity target, float partialTicks, int screenWidth, int screenHeight)
+    {
+        double var6 = camera.prevPosX + (camera.posX - camera.prevPosX) * (double)partialTicks;
+        double var8 = camera.prevPosY + (camera.posY - camera.prevPosY) * (double)partialTicks + (double)camera.getEyeHeight();
+        double var10 = camera.prevPosZ + (camera.posZ - camera.prevPosZ) * (double)partialTicks;
+
+        double var12 = target.prevPosX + (target.posX - target.prevPosX) * (double)partialTicks;
+//#if MC < 1.8
+        double var14 = target.prevPosY + (target.posY - target.prevPosY) * (double)partialTicks + (double)target.height + 0.3D;
+//#else
+        double var14 = target.prevPosY + (target.posY - target.prevPosY) * (double)partialTicks + (double)target.height + 0.3D;
+//#endif
+        double var16 = target.prevPosZ + (target.posZ - target.prevPosZ) * (double)partialTicks;
+
+        double var18 = var12 - var6;
+        double var20 = var14 - var8;
+        double var22 = var16 - var10;
+
+        float var24 = camera.prevRotationYaw + (camera.rotationYaw - camera.prevRotationYaw) * partialTicks;
+        float var25 = camera.prevRotationPitch + (camera.rotationPitch - camera.prevRotationPitch) * partialTicks;
+
+        double var26 = Math.toRadians((double)(var24 + 180.0F));
+        double var28 = Math.toRadians((double)(-var25));
+
+        double var30 = Math.cos(var26);
+        double var32 = Math.sin(var26);
+        double var34 = Math.cos(var28);
+        double var36 = Math.sin(var28);
+
+        double var38 = var18 * var30 + var22 * var32;
+        double var40 = -var18 * var32 + var22 * var30;
+
+        double var42 = var20 * var34 - var40 * var36;
+        double var44 = var20 * var36 + var40 * var34;
+
+        if (var44 <= 0.1D)
+        {
+            return null;
+        }
+
+        double var46 = Math.toRadians(70.0D / 2.0D);
+        double var48 = Math.tan(var46);
+        double var50 = (double)screenWidth / (double)screenHeight;
+
+        double var52 = (var38 / var44) / (var48 * var50);
+        double var54 = -(var42 / var44) / var48;
+
+        float var56 = (float)((var52 + 1.0D) * (double)screenWidth / 2.0D);
+        float var58 = (float)((var54 + 1.0D) * (double)screenHeight / 2.0D);
+
+        if (var56 < -50.0F || var56 > (float)(screenWidth + 50) || var58 < -50.0F || var58 > (float)(screenHeight + 50))
+        {
+            return null;
+        }
+
+        return new float[] {var56, var58};
     }
 }

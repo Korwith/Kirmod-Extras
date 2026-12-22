@@ -90,9 +90,17 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleFreecamSpeed FREECAM_SPEED = new KirModuleFreecamSpeed();
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
+    public static final KirModuleSleepInstant SLEEP_INSTANT = new KirModuleSleepInstant();
+    public static final KirModuleMobHealth MOB_HEALTH = new KirModuleMobHealth();
+    public static final KirModuleShearsHarvest SHEARS_HARVEST = new KirModuleShearsHarvest();
+    public static final KirModuleFarmlandProtect FARMLAND_PROTECT = new KirModuleFarmlandProtect();
     public static final KirModuleHudBars HUD_BARS = new KirModuleHudBars();
     public static final KirModuleHeartColor HEART_COLOR = new KirModuleHeartColor();
     public static final KirModuleHardcoreHearts HARDCORE_HEARTS = new KirModuleHardcoreHearts();
+    public static final KirModuleSpawnDisplay SPAWN_DISPLAY = new KirModuleSpawnDisplay();
+    public static final KirModuleSaturationDisplay SATURATION_DISPLAY = new KirModuleSaturationDisplay();
+    public static final KirModuleNametagWalls NAMETAG_WALLS = new KirModuleNametagWalls();
+    public static final KirModuleMobNametags MOB_NAMETAGS = new KirModuleMobNametags();
 
     public String getVersion()
     {
@@ -118,6 +126,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
         mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
         mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
+        mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
+        mod_Kirmod.registerModule(PLUGIN, SHEARS_HARVEST);
+        mod_Kirmod.registerModule(PLUGIN, FARMLAND_PROTECT);
         mod_Kirmod.registerModule(PLUGIN, STACK_SIZES);
         mod_Kirmod.registerModule(PLUGIN, EXTRA_RECIPES);
         mod_Kirmod.registerModule(PLUGIN, FISHING);
@@ -141,9 +152,14 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
+        mod_Kirmod.registerModule(PLUGIN, MOB_HEALTH);
         mod_Kirmod.registerModule(PLUGIN, HUD_BARS);
         mod_Kirmod.registerModule(PLUGIN, HEART_COLOR);
         mod_Kirmod.registerModule(PLUGIN, HARDCORE_HEARTS);
+        mod_Kirmod.registerModule(PLUGIN, SPAWN_DISPLAY);
+        mod_Kirmod.registerModule(PLUGIN, SATURATION_DISPLAY);
+        mod_Kirmod.registerModule(PLUGIN, NAMETAG_WALLS);
+        mod_Kirmod.registerModule(PLUGIN, MOB_NAMETAGS);
         registerModuleKey("Freecam", 21, FREECAM);
         registerModuleKey("Fullbright", 22, FULLBRIGHT);
         registerModuleKey("Item Magnet", 38, ITEM_MAGNET);
