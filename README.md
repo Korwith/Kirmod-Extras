@@ -69,15 +69,14 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Sign Editing** | Right-click a placed sign to change its text. |
 | **Sign Item Display** | A sign that just names an item shows the item instead. |
 
-### Interface
+### View
 
 | Feature | What it does |
 |:--|:--|
 | **Fullbright** | Every block drawn at full light. Key: U. |
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
-| **HUD Bars** | Hide the hunger bar, the armor bar, or both. |
-| **Heart Color · Hardcore Hearts** | Recolor the hearts, or draw hardcore hearts in any world. Only the look changes. |
-| **XP Bar Color** | Draw the experience bar and level number in red, orange, yellow, aqua, blue, purple, pink or white, or as a scrolling rainbow. Pick from a preview of each. |
+
+The HUD settings (HUD Bars, Heart Color, XP Bar Color, Mob Health, nametags...) are part of [Kirmod](https://github.com/Korwith/Kirmod#interface) itself now, on its Interface tab, and keep their values.
 
 ### Where each one works
 
@@ -90,7 +89,6 @@ Most features work on every version. These are the exceptions:
 | Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | XP Pickup · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Hardcore Hearts · XP Bar Color | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -102,12 +100,12 @@ Most features work on every version. These are the exceptions:
 
 Things to know:
 
-- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright, Freecam and the HUD settings work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs...) work in singleplayer and on a LAN world you host.
+- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs...) work in singleplayer and on a LAN world you host.
 - **Before 1.3** there is no LAN, so world features are singleplayer only.
 - Items, blocks and recipes a version doesn't have yet are simply left out.
 - **Alpha**: what Alpha can't have is hidden like everywhere else (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).
 - **1.8**: Tripwire Transmutation can't happen (1.8's block states leave no data value for the bug), and Fishing Loot is vanilla since 1.7. Passive Mob Cap's vanilla value is 10 there.
-- The HUD settings and Recipe Book only replace the *vanilla* screens, so another mod's replacement (like Forge's HUD on 1.6.4 to 1.8.9) wins.
+- The Recipe Book only replaces the *vanilla* screens, so another mod's replacement wins.
 
 ---
 
@@ -115,7 +113,7 @@ Things to know:
 
 | Version | Minecraft | Changes |
 |:--|:--|:--|
-| **1.7** | a1.1.2_01 → 1.8.9 | Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, 1.8.8 and 1.8.9. Features a version can't use are hidden, as Kirmod's are, unless Show Unsupported Features is on. Furnace Catch-Up. |
+| **1.7** | a1.1.2_01 → 1.8.9 | Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, 1.8.8 and 1.8.9. Features a version can't use are hidden, as Kirmod's are, unless Show Unsupported Features is on. Furnace Catch-Up. The HUD settings moved to Kirmod: needs Kirmod 1.41 or later. |
 | **1.6** | b1.7.3 → 1.7.10 | HUD customization on the new Interface tab: HUD Bars (hide hunger and/or armor), Heart Color, Hardcore Hearts. |
 | **1.5** | b1.7.3 → 1.7.10 | Every version from Beta 1.7.3 to 1.7.10. Recipe Book merged in. Sign Editing, Sign Item Display. |
 | **1.4** | 1.3.2 | First release: Item Magnet, Mining Delay, Fullbright, Tripwire Transmutation, Beta Mob Wandering, Crop Catch-Up, Passive Spawning, Minecart Speed, Freecam and more. |

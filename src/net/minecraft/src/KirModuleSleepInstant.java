@@ -72,6 +72,19 @@ public class KirModuleSleepInstant extends KirModule
         }
     }
 
+    /** The hint while in bed (Button). */
+    public boolean drawsHud()
+    {
+        Minecraft var1 = ModLoader.getMinecraftInstance();
+        return this.getValue() == BUTTON && var1.thePlayer != null && KirExtrasCompat.isPlayerSleeping(var1.thePlayer);
+    }
+
+    public void drawHud(Minecraft mc, int width, int height, float partialTicks)
+    {
+        String var5 = "Press [Space] to skip the night";
+        mc.fontRenderer.drawStringWithShadow(var5, width / 2 - mc.fontRenderer.getStringWidth(var5) / 2, height / 2 + 20, 0xFFFF00);
+    }
+
     public void onServerPlayerTick(EntityPlayer player)
     {
         if (this.getValue() == OFF || !KirExtrasCompat.isPlayerSleeping(player))
