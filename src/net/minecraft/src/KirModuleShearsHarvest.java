@@ -54,8 +54,15 @@ public class KirModuleShearsHarvest extends KirModule
         return this.getValue() == 1;
     }
 
-    public void onServerPlayerTick(EntityPlayer player, World world)
+    public void update(Minecraft mc)
     {
+        KirWorldHook.installAll(mc);
+    }
+
+    public void onServerPlayerTick(EntityPlayer player)
+    {
+        World world = player.worldObj;
+
         if (this.getValue() == 0 || !KirExtrasCompat.isServerWorld(world))
         {
             this.trackedBlocks.clear();

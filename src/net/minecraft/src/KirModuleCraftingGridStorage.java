@@ -99,6 +99,12 @@ public class KirModuleCraftingGridStorage extends KirModule
         return KirExtrasCompat.hostInventoryContainer(var2) instanceof KirContainerPlayer;
     }
 
+    /** Kirmod's Inventory Tweaks asks this before sorting: a grid that keeps its items is left where it is (Kirmod 1.41). */
+    public boolean keepsCraftingGrid(EntityPlayer player)
+    {
+        return KirCompat.inventoryContainer(player) instanceof KirContainerPlayer && this.keepsGrid(player);
+    }
+
     /** Gives player a KirContainerPlayer with the same grid; returns the new one, or null if it already had one. */
     private static KirContainerPlayer swap(EntityPlayer player)
     {

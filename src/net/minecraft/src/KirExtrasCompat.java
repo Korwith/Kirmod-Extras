@@ -290,6 +290,20 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** Sets the block (by id) and metadata at x, y, z, telling neighbours and clients (setBlockAndMetadataWithNotify; setBlock with flags 3 from 1.5). */
+    public static void setBlockAndMeta(World world, int x, int y, int z, int id, int meta)
+    {
+//#if MC < 1.5
+        world.setBlockAndMetadataWithNotify(x, y, z, id, meta);
+//#elif MC < 1.7
+        world.setBlock(x, y, z, id, meta, 3);
+//#elif MC < 1.8
+        world.setBlock(x, y, z, KirCompat.block(id), meta, 3);
+//#else
+        world.setBlockState(new BlockPos(x, y, z), KirCompat.block(id).getStateFromMeta(meta), 3);
+//#endif
+    }
+
     /** The metadata at x, y, z (World.getBlockMetadata; from 1.8 the block state's metadata). */
     public static int blockMeta(IBlockAccess world, int x, int y, int z)
     {
@@ -2295,12 +2309,6 @@ public final class KirExtrasCompat
 //#else
         return new AxisAlignedBB(x0, y0, z0, x1, y1, z1);
 //#endif
-    }
-
-    /** Drops an item entity into the world. */
-    public static void spawnEntity(World world, Entity entity)
-    {
-        world.spawnEntityInWorld(entity);
     }
 
     /** Whether a block ID is a foliage block that shears should collect (tall grass, dead bush, vines, fern). */

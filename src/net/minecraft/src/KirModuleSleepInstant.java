@@ -55,6 +55,8 @@ public class KirModuleSleepInstant extends KirModule
 
     public void update(Minecraft mc)
     {
+        KirWorldHook.installAll(mc);
+
         if (this.getValue() == BUTTON && mc.thePlayer != null && KirExtrasCompat.isPlayerSleeping(mc.thePlayer))
         {
 //#if MC < 1.0
@@ -70,7 +72,7 @@ public class KirModuleSleepInstant extends KirModule
         }
     }
 
-    public void onServerPlayerTick(EntityPlayer player, World world)
+    public void onServerPlayerTick(EntityPlayer player)
     {
         if (this.getValue() == OFF || !KirExtrasCompat.isPlayerSleeping(player))
         {

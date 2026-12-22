@@ -371,7 +371,7 @@ public class KirExtrasHud extends GuiIngame
 
                     if (var13 != null)
                     {
-                        var13 = KirCompat.translateKey("entity." + var13 + ".name");
+                        var13 = KirCompat.translate("entity." + var13 + ".name");
                     }
                 }
 

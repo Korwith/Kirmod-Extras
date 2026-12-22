@@ -46,8 +46,15 @@ public class KirModuleFarmlandProtect extends KirModule
         return this.getValue() == 1;
     }
 
-    public void onServerPlayerTick(EntityPlayer player, World world)
+    public void update(Minecraft mc)
     {
+        KirWorldHook.installAll(mc);
+    }
+
+    public void onServerPlayerTick(EntityPlayer player)
+    {
+        World world = player.worldObj;
+
         if (this.getValue() == 0 || !KirExtrasCompat.isServerWorld(world))
         {
             this.trackedFarmland.clear();
@@ -61,13 +68,7 @@ public class KirModuleFarmlandProtect extends KirModule
 
             if (var5 == 3)
             {
-//#if MC < 1.5
-                KirCompat.setBlockIdAndMeta(world, var4[0], var4[1], var4[2], 60, var4[3]);
-//#elif MC < 1.8
-                world.setBlock(var4[0], var4[1], var4[2], KirCompat.block(60), var4[3], 3);
-//#else
-                world.setBlockState(new BlockPos(var4[0], var4[1], var4[2]), KirCompat.block(60).getStateFromMeta(var4[3]), 3);
-//#endif
+                KirExtrasCompat.setBlockAndMeta(world, var4[0], var4[1], var4[2], 60, var4[3]);
             }
         }
 
