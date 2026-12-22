@@ -127,7 +127,7 @@ public class KirModuleShearsHarvest extends KirModule
 
             if (KirExtrasCompat.pickupDelayed(var9))
             {
-                var9.setDead();
+                KirExtrasCompat.setDead(var9);
             }
         }
 

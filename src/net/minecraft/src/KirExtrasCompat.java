@@ -2271,27 +2271,27 @@ public final class KirExtrasCompat
 //#endif
     }
 
-    /** The custom name of an entity, or null (EntityLiving.getCustomNameTag; not available before 1.6). */
+    /** The custom name of an entity, or null (EntityLiving.getCustomNameTag from 1.6, Entity's from 1.8). */
     public static String entityCustomName(Entity entity)
     {
 //#if MC < 1.6
         return null;
-//#elif MC < 1.7
+//#elif MC < 1.8
         return entity instanceof EntityLiving ? ((EntityLiving)entity).getCustomNameTag() : null;
 //#else
-        return entity instanceof EntityLivingBase ? ((EntityLivingBase)entity).getCustomNameTag() : null;
+        return entity.getCustomNameTag();
 //#endif
     }
 
-    /** Whether an entity has a custom name tag visible (EntityLiving.getAlwaysRenderNameTag; not available before 1.6). */
+    /** Whether an entity has a custom name tag visible (EntityLiving.getAlwaysRenderNameTag from 1.6, Entity's from 1.8). */
     public static boolean hasVisibleCustomName(Entity entity)
     {
 //#if MC < 1.6
         return false;
-//#elif MC < 1.7
+//#elif MC < 1.8
         return entity instanceof EntityLiving && ((EntityLiving)entity).getAlwaysRenderNameTag();
 //#else
-        return entity instanceof EntityLivingBase && ((EntityLivingBase)entity).getAlwaysRenderNameTag();
+        return entity.getAlwaysRenderNameTag();
 //#endif
     }
 

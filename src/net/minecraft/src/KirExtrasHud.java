@@ -153,7 +153,7 @@ public class KirExtrasHud extends GuiIngame
         super.drawTexturedModalRect(x, y, u, v, width, height);
     }
 
-//#if MC < 1.7
+//#if MC < 1.8
     public void renderGameOverlay(float var1, boolean var2, int var3, int var4)
     {
         super.renderGameOverlay(var1, var2, var3, var4);
@@ -324,13 +324,7 @@ public class KirExtrasHud extends GuiIngame
 
             if (var14 != null)
             {
-//#if MC < 1.0
-                String var15 = var11.username;
-//#elif MC < 1.8
-                String var15 = var11.getCommandSenderName();
-//#else
-                String var15 = var11.getName();
-//#endif
+                String var15 = KirCompat.username(var11);
                 int var16 = (int)var14[0] - font.getStringWidth(var15) / 2;
                 int var17 = (int)var14[1];
                 font.drawStringWithShadow(var15, var16, var17, 0xFFFFFF);
@@ -354,7 +348,7 @@ public class KirExtrasHud extends GuiIngame
         {
             EntityLiving var11 = (EntityLiving)var9.get(var10);
 
-            if (var11 == var5)
+            if ((Entity)var11 == var5)
             {
                 continue;
             }
