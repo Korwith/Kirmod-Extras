@@ -77,6 +77,7 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
 | **HUD Bars** | Hide the hunger bar, the armor bar, or both. |
 | **Heart Color · Hardcore Hearts** | Recolor the hearts, or draw hardcore hearts in any world. Only the look changes. |
+| **XP Bar Color** | Draw the experience bar and level number in red, orange, yellow, aqua, blue, purple, pink or white, or as a scrolling rainbow. Pick from a preview of each. |
 
 ### Where each one works
 
@@ -89,7 +90,7 @@ Most features work on every version. These are the exceptions:
 | Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | XP Pickup · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Hardcore Hearts | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Hardcore Hearts · XP Bar Color | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |

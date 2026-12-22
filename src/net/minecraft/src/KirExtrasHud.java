@@ -8,7 +8,8 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
 /**
- * The game's HUD (mc.ingameGUI) with the status icons changed, for HUD Bars, Heart Color and Hardcore Hearts.
+ * The game's HUD (mc.ingameGUI) with the status icons changed, for HUD Bars, Heart Color, Hardcore Hearts and (from
+ * 1.0) XP Bar Color.
  *
  * Every version from Beta 1.7.3 to 1.7.10 draws the hearts, armor, food and air bubbles as 9 x 9 cells of the icons
  * texture with GuiIngame's own drawTexturedModalRect, at the same places in it: hearts on row v = 0 (v = 45 in a
@@ -16,7 +17,9 @@ import org.lwjgl.opengl.GL11;
  * on row 18 and food on row 27. The red hearts are u = 52 and 61 (full and half) and 70 and 79 (the same, flashing).
  * So this subclass changes only that method: it leaves out food or armor cells, moves the armor cells to where the
  * food was, draws hearts from the hardcore row, and draws red hearts from a recolored copy of the icons texture.
- * The rest of the HUD is vanilla's own code.
+ * The rest of the HUD is vanilla's own code. From 1.0 the experience bar's filled strip (u = 0, v = 69, 5 high) is drawn
+ * from XP Bar Color's grey copy of the icons texture, tinted, and the level number is drawn again in that color after
+ * vanilla's HUD, over its green one.
  *
  * It takes the place of the game's GuiIngame with that one's fields copied over (its chat, its tick counter, the
  * record message), so nothing is lost. Only a GuiIngame of exactly the vanilla class is replaced: another mod's HUD
@@ -32,6 +35,9 @@ public class KirExtrasHud extends GuiIngame
     private static boolean failed;
 
     private final Minecraft game;
+
+    /** Where this frame drew the experience bar (its y), or -1 if it didn't: the level number goes 6 above it. */
+    private int xpBarY = -1;
 
     private KirExtrasHud(Minecraft mc)
     {
@@ -57,7 +63,7 @@ public class KirExtrasHud extends GuiIngame
         catch (Throwable var2)
         {
             failed = true;
-            KirUtil.log("Could not take over the HUD: HUD Bars, Heart Color and Hardcore Hearts won't change it", var2);
+            KirUtil.log("Could not take over the HUD: HUD Bars, Heart Color, Hardcore Hearts and XP Bar Color won't change it", var2);
         }
     }
 
@@ -72,7 +78,8 @@ public class KirExtrasHud extends GuiIngame
             || mod_KirmodExtras.HARDCORE_HEARTS.getValue() != 0 || mod_KirmodExtras.MOB_HEALTH.getValue() != 0
             || mod_KirmodExtras.SPAWN_DISPLAY.getValue() != 0 || mod_KirmodExtras.SATURATION_DISPLAY.getValue() != 0
             || mod_KirmodExtras.NAMETAG_WALLS.getValue() != 0 || mod_KirmodExtras.MOB_NAMETAGS.getValue() != 0
-            || mod_KirmodExtras.SLEEP_INSTANT.getValue() == KirModuleSleepInstant.BUTTON;
+            || mod_KirmodExtras.SLEEP_INSTANT.getValue() == KirModuleSleepInstant.BUTTON
+            || mod_KirmodExtras.XP_BAR_COLOR.getValue() != 0;
 //#endif
     }
 
@@ -97,6 +104,14 @@ public class KirExtrasHud extends GuiIngame
 
     public void drawTexturedModalRect(int x, int y, int u, int v, int width, int height)
     {
+//#if MC >= 1.0
+        if (u == 0 && height == KirModuleXpBarColor.BAR_HEIGHT && (v == KirModuleXpBarColor.EMPTY_V || v == KirModuleXpBarColor.FILL_V) && width <= KirModuleXpBarColor.BAR_WIDTH)
+        {
+            this.drawXpBar(x, y, v, width);
+            return;
+        }
+
+//#endif
         if (width != 9 || height != 9 || u < 16)
         {
             super.drawTexturedModalRect(x, y, u, v, width, height);
@@ -153,14 +168,91 @@ public class KirExtrasHud extends GuiIngame
         super.drawTexturedModalRect(x, y, u, v, width, height);
     }
 
+//#if MC >= 1.0
+    /** Draws a strip of the experience bar: the empty bar as it is, the filled part in XP Bar Color's color. */
+    private void drawXpBar(int x, int y, int v, int width)
+    {
+        KirModuleXpBarColor var5 = mod_KirmodExtras.XP_BAR_COLOR;
+
+        if (v == KirModuleXpBarColor.EMPTY_V)
+        {
+            this.xpBarY = y;
+        }
+
+        if (v != KirModuleXpBarColor.FILL_V || !usable(var5))
+        {
+            super.drawTexturedModalRect(x, y, 0, v, width, KirModuleXpBarColor.BAR_HEIGHT);
+            return;
+        }
+
+        int var6 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int var7 = var5.greyIcons(var6);
+
+        if (var7 <= 0)
+        {
+            super.drawTexturedModalRect(x, y, 0, v, width, KirModuleXpBarColor.BAR_HEIGHT);
+            return;
+        }
+
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, var7);
+
+        if (var5.getValue() == KirModuleXpBarColor.RAINBOW)
+        {
+            // A column at a time, each its own hue.
+            for (int var8 = 0; var8 < width; ++var8)
+            {
+                KirModuleXpBarColor.glTint(var5.tintAt(var8));
+                super.drawTexturedModalRect(x + var8, y, var8, v, 1, KirModuleXpBarColor.BAR_HEIGHT);
+            }
+        }
+        else
+        {
+            KirModuleXpBarColor.glTint(var5.tintAt(0));
+            super.drawTexturedModalRect(x, y, 0, v, width, KirModuleXpBarColor.BAR_HEIGHT);
+        }
+
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, var6);
+    }
+
+    /**
+     * Draws the level number again in XP Bar Color's color, over vanilla's green one: the same text at the same place
+     * (centered, 6 above the bar), so it covers it. Only when this frame drew the bar, as vanilla draws the number with it.
+     */
+    private void renderXpLevel()
+    {
+        KirModuleXpBarColor var1 = mod_KirmodExtras.XP_BAR_COLOR;
+
+        if (this.xpBarY < 0 || !usable(var1) || KirExtrasCompat.experienceLevel(this.game.thePlayer) <= 0)
+        {
+            return;
+        }
+
+        FontRenderer var2 = this.game.fontRenderer;
+        String var3 = "" + KirExtrasCompat.experienceLevel(this.game.thePlayer);
+        int var4 = (KirCompat.scaledResolution(this.game).getScaledWidth() - var2.getStringWidth(var3)) / 2;
+        var2.drawString(var3, var4, this.xpBarY - 6, var1.textColor());
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+//#endif
 //#if MC < 1.8
     public void renderGameOverlay(float var1, boolean var2, int var3, int var4)
     {
+        this.xpBarY = -1;
         super.renderGameOverlay(var1, var2, var3, var4);
 //#else
     public void renderGameOverlay(float var1)
     {
+        this.xpBarY = -1;
         super.renderGameOverlay(var1);
+//#endif
+//#if MC >= 1.0
+        if (this.game.thePlayer != null)
+        {
+            renderXpLevel();
+        }
+
 //#endif
         renderOverlays(var1);
     }

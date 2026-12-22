@@ -98,6 +98,7 @@ Features** is on, when they are listed grayed out with the reason in their toolt
 | Passive Spawning, Passive Spawn Ground | Alpha, Beta 1.6.6, Beta 1.7.3 | Beta 1.7.3 already spawns animals every tick, like hostile mobs, and they despawn; the 20-second pass with a full cap came with Beta 1.8. |
 | Fishing Loot | Alpha 1.1.2_01, 1.7.10, 1.8.8, 1.8.9 | No fishing rods before Alpha 1.2; vanilla fishing catches treasure and junk from 1.7. |
 | Hardcore Hearts | Alpha, Beta 1.6.6, Beta 1.7.3 | Hardcore mode and its hearts came with 1.0. |
+| XP Bar Color | Alpha, Beta 1.6.6, Beta 1.7.3 | No experience bar before Beta 1.8. |
 
 And these work with what the version has:
 
@@ -138,7 +139,7 @@ block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names
 | Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
 | Freecam, Freecam Speed | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
-| Auto Trader, Tripwire Transmutation, Vertical Logs, XP Pickup, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground, Hardcore Hearts | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
+| Auto Trader, Tripwire Transmutation, Vertical Logs, XP Pickup, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground, Hardcore Hearts, XP Bar Color | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
 | Fishing Loot, ghasts in Mob Griefing (Alpha 1.1.2_01) | No fishing rods and no Nether before Alpha 1.2. |
 | Passive Mob Cap (Alpha 1.1.2_01) | Its animal cap is the player controller's SpawnerAnimals, counted over the whole world, not a creature type's cap. |
 

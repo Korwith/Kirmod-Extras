@@ -165,8 +165,11 @@ public class KirModuleHeartColor extends KirModule
         return this.recolored;
     }
 
-    /** A new GL texture of image, binding back the texture that was bound (the GL one, and the engine's idea of it). */
-    private static int newTexture(Minecraft mc, BufferedImage image, int bound)
+    /**
+     * A new GL texture of image, binding back the texture that was bound (the GL one, and the engine's idea of it).
+     * XP Bar Color uses it too.
+     */
+    static int newTexture(Minecraft mc, BufferedImage image, int bound)
     {
         try
         {
@@ -174,7 +177,7 @@ public class KirModuleHeartColor extends KirModule
         }
         catch (Throwable var4)
         {
-            KirUtil.log("Could not make the recolored hearts' texture", var4);
+            KirUtil.log("Could not make a recolored copy of the icons texture", var4);
             return 0;
         }
         finally
@@ -183,13 +186,13 @@ public class KirModuleHeartColor extends KirModule
         }
     }
 
-    private static boolean equal(Object a, Object b)
+    static boolean equal(Object a, Object b)
     {
         return a == null ? b == null : a.equals(b);
     }
 
-    /** The bound GL texture's pixels, or null if they can't be read. */
-    private static BufferedImage readBoundTexture()
+    /** The bound GL texture's pixels, or null if they can't be read. XP Bar Color uses it too. */
+    static BufferedImage readBoundTexture()
     {
         try
         {
@@ -225,7 +228,7 @@ public class KirModuleHeartColor extends KirModule
         }
         catch (Throwable var11)
         {
-            KirUtil.log("Could not read the icons texture for Heart Color", var11);
+            KirUtil.log("Could not read the icons texture", var11);
             return null;
         }
     }
@@ -371,7 +374,7 @@ public class KirModuleHeartColor extends KirModule
         return this.previewTexture > 0;
     }
 
-    private static int powerOfTwo(int n)
+    static int powerOfTwo(int n)
     {
         int var1;
 

@@ -2163,6 +2163,18 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= 1.0
+    /** The player's experience level (EntityPlayer.experienceLevel; playerLevel on the client before 1.2's MCP). */
+    public static int experienceLevel(EntityPlayer player)
+    {
+//#if MC < 1.2
+        return player.playerLevel;
+//#else
+        return player.experienceLevel;
+//#endif
+    }
+
+//#endif
     // --- Entity health helpers ---
 
     /** The health of an entity, as a float (EntityLivingBase.getHealth; before 1.6 it returns int). */

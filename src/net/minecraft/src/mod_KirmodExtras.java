@@ -97,6 +97,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleHudBars HUD_BARS = new KirModuleHudBars();
     public static final KirModuleHeartColor HEART_COLOR = new KirModuleHeartColor();
     public static final KirModuleHardcoreHearts HARDCORE_HEARTS = new KirModuleHardcoreHearts();
+    public static final KirModuleXpBarColor XP_BAR_COLOR = new KirModuleXpBarColor();
     public static final KirModuleSpawnDisplay SPAWN_DISPLAY = new KirModuleSpawnDisplay();
     public static final KirModuleSaturationDisplay SATURATION_DISPLAY = new KirModuleSaturationDisplay();
     public static final KirModuleNametagWalls NAMETAG_WALLS = new KirModuleNametagWalls();
@@ -156,6 +157,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, HUD_BARS);
         mod_Kirmod.registerModule(PLUGIN, HEART_COLOR);
         mod_Kirmod.registerModule(PLUGIN, HARDCORE_HEARTS);
+        mod_Kirmod.registerModule(PLUGIN, XP_BAR_COLOR);
         mod_Kirmod.registerModule(PLUGIN, SPAWN_DISPLAY);
         mod_Kirmod.registerModule(PLUGIN, SATURATION_DISPLAY);
         mod_Kirmod.registerModule(PLUGIN, NAMETAG_WALLS);
