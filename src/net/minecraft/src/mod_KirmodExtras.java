@@ -93,6 +93,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleSleepInstant SLEEP_INSTANT = new KirModuleSleepInstant();
     public static final KirModuleShearsHarvest SHEARS_HARVEST = new KirModuleShearsHarvest();
     public static final KirModuleFarmlandProtect FARMLAND_PROTECT = new KirModuleFarmlandProtect();
+    public static final KirModuleAreaPlanting AREA_PLANTING = new KirModuleAreaPlanting();
+    public static final KirModuleAreaTilling AREA_TILLING = new KirModuleAreaTilling();
+    public static final KirModuleAreaHarvesting AREA_HARVESTING = new KirModuleAreaHarvesting();
 
     public String getVersion()
     {
@@ -121,6 +124,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
         mod_Kirmod.registerModule(PLUGIN, SHEARS_HARVEST);
         mod_Kirmod.registerModule(PLUGIN, FARMLAND_PROTECT);
+        mod_Kirmod.registerModule(PLUGIN, AREA_PLANTING);
+        mod_Kirmod.registerModule(PLUGIN, AREA_TILLING);
+        mod_Kirmod.registerModule(PLUGIN, AREA_HARVESTING);
         mod_Kirmod.registerModule(PLUGIN, STACK_SIZES);
         mod_Kirmod.registerModule(PLUGIN, EXTRA_RECIPES);
         mod_Kirmod.registerModule(PLUGIN, FISHING);

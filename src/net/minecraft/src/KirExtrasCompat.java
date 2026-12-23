@@ -1424,6 +1424,29 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** Whether the Attack button is held (the left mouse button before 1.0, as in useItemHeld). */
+    public static boolean attackHeld(Minecraft mc)
+    {
+//#if MC < 1.0
+        return org.lwjgl.input.Mouse.isButtonDown(0);
+//#else
+        return KirCompat.keyHeld(mc.gameSettings.keyBindAttack);
+//#endif
+    }
+
+    /**
+     * Left-clicks side of the block at x, y, z through the player controller: a block without hardness (a crop) breaks
+     * at once, with the held item.
+     */
+    public static void breakBlock(Minecraft mc, int x, int y, int z, int side)
+    {
+//#if MC < 1.8
+        mc.playerController.clickBlock(x, y, z, side);
+//#else
+        mc.playerController.clickBlock(new BlockPos(x, y, z), EnumFacing.getFront(side));
+//#endif
+    }
+
     /**
      * Uses stack on side of the block at x, y, z through the player controller, as a right-click does
      * (PlayerController.sendPlaceBlock before 1.1; onPlayerRightClick, with where the block was hit from 1.3).
