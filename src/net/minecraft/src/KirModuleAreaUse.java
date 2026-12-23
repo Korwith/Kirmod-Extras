@@ -1,18 +1,24 @@
 package net.minecraft.src;
 
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 
 /**
- * What Area Planting, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to 10x10, each module its own),
- * and using the held item on every block of a square that size around the clicked one.
+ * What Area Planting, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to 10x10, or to 100x100 with
+ * Experimental Area Sizes; each module its own), and using the held item on every block of a square that size around
+ * the clicked one.
  *
  * Every use is an ordinary click through mc.playerController (a right-click here, KirExtrasCompat.clickBlock; Area
  * Harvesting's break the block), so each one costs and gives what it does in vanilla, and it works on servers too.
  *
  * Servers ignore clicks too far from the player (inReach). In a world this client hosts, the integrated server is
- * therefore given the whole square as well (confirmOnServer): it checks every block and does those that are still to do,
+ * therefore given the whole square as well (addWork): it checks every block and does those that are still to do,
  * however far. Before 1.3, and with Integrated Server Off, the clicks act on the world itself, without a limit. On
  * someone else's server, whose limit can't be changed, blocks out of reach are left out.
  */
@@ -20,8 +26,15 @@ public abstract class KirModuleAreaUse extends KirModule
 {
     public static final int MAX_SIZE = 10;
 
-    /** "Off", then "2x2" to "10x10": value i is a square of i + 1 blocks a side. */
-    private static final String[] VALUES = new String[MAX_SIZE];
+    /** The biggest size while Experimental Area Sizes is on. */
+    public static final int MAX_EXPERIMENTAL_SIZE = 100;
+
+    /** "Off", then "2x2" to "10x10" (or "100x100"): value i is a square of i + 1 blocks a side. */
+    private static final String[] VALUES = sizes(MAX_SIZE);
+    private static final String[] EXPERIMENTAL_VALUES = sizes(MAX_EXPERIMENTAL_SIZE);
+
+    /** A size as a command or Kirmod.cfg gives it: "5" or "5x5". */
+    private static final Pattern SIZE = Pattern.compile("(\\d{1,6})(?:\\s*x\\s*\\1)?");
 
     /** Vanilla servers ignore clicks on blocks whose middle is this far (squared) from the player's feet. */
     private static final double REACH_SQ = 64.0D;
@@ -32,14 +45,38 @@ public abstract class KirModuleAreaUse extends KirModule
     /** True while a square is being done: its clicks come back through onRightClickBlock. */
     private static boolean working = false;
 
-    static
-    {
-        VALUES[0] = "Off";
+    /** Blocks done per tick at most: a big square all at once would freeze the game. */
+    private static final int BLOCKS_PER_TICK = 128;
+    private static final long TICK_MS = 50L;
 
-        for (int var0 = 1; var0 < VALUES.length; ++var0)
+    /** How long after the last work its changes may still be reaching the client. */
+    private static final long SETTLE_MS = 500L;
+
+    /** Blocks left to do (see pack), in order, and what they are for; guarded by the set itself. */
+    private final Set work = new LinkedHashSet();
+    private int workItem;
+    private int workDimension;
+    private int workPatience;
+    private Object workOwner;
+
+    /** Whether the integrated server has a share of the work it hasn't done yet. */
+    private volatile boolean serverAsked = false;
+    private volatile long lastWork = 0L;
+
+    /** The last square: lowest x, y, lowest z, highest x, highest z. */
+    private volatile int[] lastSquare;
+
+    private static String[] sizes(int max)
+    {
+        String[] var1 = new String[max];
+        var1[0] = "Off";
+
+        for (int var2 = 1; var2 < max; ++var2)
         {
-            VALUES[var0] = (var0 + 1) + "x" + (var0 + 1);
+            var1[var2] = (var2 + 1) + "x" + (var2 + 1);
         }
+
+        return var1;
     }
 
     protected KirModuleAreaUse(String key, String title, String commandName, String ... aliases)
@@ -69,7 +106,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
     public String[] getValueNames()
     {
-        return VALUES;
+        return mod_KirmodExtras.AREA_EXPERIMENTAL.isOn() ? EXPERIMENTAL_VALUES : VALUES;
     }
 
     public boolean isSlider()
@@ -77,16 +114,25 @@ public abstract class KirModuleAreaUse extends KirModule
         return true;
     }
 
-    /** Accepts a size as a number too ("5" for 5x5; 1 or less is Off), clamped to 10. */
+    /**
+     * Accepts a size as a number too ("5" for 5x5; 1 or less is Off). One above the maximum becomes the maximum, so a
+     * big size saved while Experimental Area Sizes was on is read as 10x10 once that is off.
+     */
     public int findValue(String name)
     {
-        try
+        Matcher var2 = SIZE.matcher(name.trim().toLowerCase());
+        return var2.matches() ? Math.max(1, Math.min(Integer.parseInt(var2.group(1)), this.getValueNames().length)) - 1 : super.findValue(name);
+    }
+
+    /** Brings a size above the maximum back to it (Experimental Area Sizes was switched off). */
+    void limitSize()
+    {
+        int var1 = this.getValueNames().length - 1;
+
+        if (this.getValue() > var1)
         {
-            return Math.max(1, Math.min(Integer.parseInt(name.trim()), MAX_SIZE)) - 1;
-        }
-        catch (NumberFormatException var3)
-        {
-            return super.findValue(name);
+            this.clearWork();
+            this.setValue(var1);
         }
     }
 
@@ -101,6 +147,8 @@ public abstract class KirModuleAreaUse extends KirModule
         {
             KirInteraction.installClient(mc);
         }
+
+        this.continueWork(mc);
     }
 
     /** Whether a click should start a square: the module is on, and the click isn't one of a square's own. */
@@ -142,8 +190,10 @@ public abstract class KirModuleAreaUse extends KirModule
         boolean var20 = false;
         boolean var24 = KirExtrasCompat.clicksActOnWorld(mc);
         boolean var25 = !var24 && KirInteraction.isOnIntegratedServer(mc);
-        int var26 = stack == null ? 0 : KirCompat.itemId(stack);
+        int var26 = 0;
         ArrayList var27 = new ArrayList();
+        this.lastSquare = new int[] {x + var16, y, z + var18, x + var17, z + var19};
+        this.lastWork = System.currentTimeMillis();
 
         squares:
 
@@ -151,9 +201,12 @@ public abstract class KirModuleAreaUse extends KirModule
         {
             for (int var22 = Math.max(var16, -var21); var22 <= Math.min(var17, var21); ++var22)
             {
-                for (int var23 = Math.max(var18, -var21); var23 <= Math.min(var19, var21); ++var23)
+                // Only the ring's own blocks: its first and last column whole, and the two ends of those between.
+                int var28 = Math.abs(var22) == var21 ? 1 : Math.max(1, 2 * var21);
+
+                for (int var23 = -var21; var23 <= var21; var23 += var28)
                 {
-                    if (Math.max(Math.abs(var22), Math.abs(var23)) != var21)
+                    if (var23 < var18 || var23 > var19)
                     {
                         continue;
                     }
@@ -165,14 +218,15 @@ public abstract class KirModuleAreaUse extends KirModule
 
                     if (this.canUseOn(world, stack, x + var22, y, z + var23))
                     {
-                        if (var25)
+                        if (var25 || var24 && var26 >= BLOCKS_PER_TICK)
                         {
-                            var27.add(new int[] {x + var22, y, z + var23});
+                            var27.add(pack(x + var22, y, z + var23));
                         }
 
-                        if (var24 || this.inReach(player, x + var22, y, z + var23))
+                        if (var24 ? var26 < BLOCKS_PER_TICK : this.inReach(player, x + var22, y, z + var23))
                         {
                             var20 |= this.use(mc, world, stack, x + var22, y, z + var23);
+                            ++var26;
                         }
                     }
                 }
@@ -181,7 +235,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
         if (!var27.isEmpty())
         {
-            this.confirmOnServer(var27, var26, KirExtrasCompat.dimension(player), HELD_ITEM_TICKS);
+            this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), var24 ? world : KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player));
             var20 = true;
         }
 
@@ -189,47 +243,167 @@ public abstract class KirModuleAreaUse extends KirModule
     }
 
     /**
-     * Has the integrated server check every block of the square and do those that still need it: the ones out of reach,
-     * and any whose click it didn't take. A block that is already done no longer passes canUseOn, and a click that
-     * arrives after this finds nothing to do, so nothing is done or paid for twice.
+     * Leaves blocks to be done from update(), BLOCKS_PER_TICK a tick: by the integrated server, which checks every
+     * block of the square and does those that still need it (the ones out of reach, and any whose click it didn't
+     * take), or where the clicks act on the world itself, by more clicks. A block that is already done no longer passes
+     * canUseOn, and a click that arrives after this finds nothing to do, so nothing is done or paid for twice.
      */
-    private void confirmOnServer(final List blocks, final int itemId, final int dimension, final int ticks)
+    private void addWork(List blocks, int itemId, Object owner, int dimension)
     {
-        KirInteraction.runOnServer(new KirInteraction.ServerTask()
+        synchronized (this.work)
         {
-            public String run(EntityPlayer host)
+            if (this.workItem != itemId || this.workOwner != owner || this.workDimension != dimension)
             {
-                if (host.isDead || KirExtrasCompat.dimension(host) != dimension)
+                this.work.clear();
+            }
+
+            this.workItem = itemId;
+            this.workOwner = owner;
+            this.workDimension = dimension;
+            this.workPatience = HELD_ITEM_TICKS;
+            this.work.addAll(blocks);
+        }
+    }
+
+    private void clearWork()
+    {
+        synchronized (this.work)
+        {
+            this.work.clear();
+            this.workOwner = null;
+        }
+    }
+
+    /** Client thread, every frame: gets the next tick's share of the work done. */
+    private void continueWork(final Minecraft mc)
+    {
+        synchronized (this.work)
+        {
+            if (this.work.isEmpty())
+            {
+                return;
+            }
+        }
+
+        if (this.getValue() == 0 || mc.theWorld == null || mc.thePlayer == null)
+        {
+            this.clearWork();
+        }
+        else if (KirExtrasCompat.clicksActOnWorld(mc))
+        {
+            long var2 = System.currentTimeMillis();
+
+            // Not while a menu is open: the game may be paused.
+            if (mc.currentScreen == null && mc.playerController != null && var2 - this.lastWork >= TICK_MS)
+            {
+                working = true;
+
+                try
                 {
+                    this.doWork(mc, mc.thePlayer, mc.theWorld, mc.theWorld);
+                }
+                finally
+                {
+                    working = false;
+                }
+            }
+        }
+        else if (!KirInteraction.isOnIntegratedServer(mc))
+        {
+            this.clearWork();
+        }
+        else if (!this.serverAsked)
+        {
+            this.serverAsked = true;
+            KirInteraction.runOnServer(new KirInteraction.ServerTask()
+            {
+                public String run(EntityPlayer host)
+                {
+                    try
+                    {
+                        doWork((Minecraft)null, host, host.worldObj, KirExtrasCompat.gameSession(host.worldObj));
+                    }
+                    finally
+                    {
+                        serverAsked = false;
+                    }
+
                     return null;
                 }
+            });
+        }
+    }
 
-                for (int var2 = 0; var2 < blocks.size(); ++var2)
+    /** Does up to BLOCKS_PER_TICK blocks of the work with player's held item: by clicks if mc is given, else as the server. */
+    private void doWork(Minecraft mc, EntityPlayer player, World world, Object owner)
+    {
+        synchronized (this.work)
+        {
+            if (player.isDead || this.workOwner != owner || this.workDimension != KirExtrasCompat.dimension(player))
+            {
+                this.clearWork();
+                return;
+            }
+
+            this.lastWork = System.currentTimeMillis();
+            Iterator var5 = this.work.iterator();
+            int var6 = 0;
+
+            while (var5.hasNext() && var6 < BLOCKS_PER_TICK)
+            {
+                ItemStack var7 = player.inventory.getCurrentItem();
+
+                if ((var7 == null ? 0 : KirCompat.itemId(var7)) != this.workItem)
                 {
-                    ItemStack var3 = host.inventory.getCurrentItem();
-
-                    if ((var3 == null ? 0 : KirCompat.itemId(var3)) != itemId)
+                    // Used up, broken or put away; or a switch of items the server hasn't heard of yet, so wait a little.
+                    if (--this.workPatience <= 0)
                     {
-                        // Used up or broken; or, before the first block, a switch of items the server hasn't heard of yet.
-                        if (var2 == 0 && ticks > 0)
-                        {
-                            confirmOnServer(blocks, itemId, dimension, ticks - 1);
-                        }
-
-                        return null;
+                        this.clearWork();
                     }
 
-                    int[] var4 = (int[])blocks.get(var2);
-
-                    if (canUseOn(host.worldObj, var3, var4[0], var4[1], var4[2]))
-                    {
-                        useOnServer(host, var3, var4[0], var4[1], var4[2]);
-                    }
+                    return;
                 }
 
-                return null;
+                long var8 = ((Long)var5.next()).longValue();
+                var5.remove();
+                int var10 = (int)(var8 >> 38);
+                int var11 = (int)(var8 & 4095L);
+                int var12 = (int)(var8 << 26 >> 38);
+
+                if (this.canUseOn(world, var7, var10, var11, var12))
+                {
+                    ++var6;
+
+                    if (mc == null)
+                    {
+                        this.useOnServer(player, var7, var10, var11, var12);
+                    }
+                    else
+                    {
+                        this.use(mc, world, var7, var10, var11, var12);
+
+                        // The game's own click handling empties the hand after a click; these aren't its own.
+                        if (var7 != null && var7.stackSize <= 0 && player.inventory.getCurrentItem() == var7)
+                        {
+                            player.inventory.mainInventory[player.inventory.currentItem] = null;
+                        }
+                    }
+                }
             }
-        });
+        }
+    }
+
+    /** Whether x, y, z is in the last square while that is being done, or was just now: changes there are the module's own. */
+    protected boolean isInWork(int x, int y, int z)
+    {
+        int[] var4 = this.lastSquare;
+        return var4 != null && System.currentTimeMillis() - this.lastWork < SETTLE_MS && y == var4[1] && x >= var4[0] && x <= var4[3] && z >= var4[2] && z <= var4[4];
+    }
+
+    /** x, y, z in one Long, for a set: 26 bits, 12 bits, 26 bits. */
+    private static Long pack(int x, int y, int z)
+    {
+        return Long.valueOf((long)x << 38 | ((long)z & 67108863L) << 12 | (long)y & 4095L);
     }
 
     /** Whether a server would accept the click. */

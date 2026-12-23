@@ -1362,6 +1362,26 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** The stack an item on the ground is (EntityItem.item; getEntityItem from 1.4). */
+    public static ItemStack droppedStack(EntityItem item)
+    {
+//#if MC < 1.4
+        return item.item;
+//#else
+        return item.getEntityItem();
+//#endif
+    }
+
+    /** Ticks an item has been on the ground (EntityItem.age, private from 1.8). */
+    public static int itemAge(EntityItem item)
+    {
+//#if MC < 1.8
+        return item.age;
+//#else
+        return item.ticksExisted;
+//#endif
+    }
+
     /** Whether an item on the ground can't be picked up yet (EntityItem.delayBeforeCanPickup, private from 1.8). */
     public static boolean pickupDelayed(EntityItem item)
     {

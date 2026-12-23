@@ -44,6 +44,8 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
 
     public void update(Minecraft mc)
     {
+        super.update(mc);
+
         if (this.getValue() == 0 || mc.thePlayer == null || mc.theWorld == null || mc.playerController == null || mc.currentScreen != null)
         {
             this.watchedCount = 0;
@@ -65,7 +67,7 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
                 int[] var5 = this.watched[var4];
 
                 // Its soil still being there tells it from a crop lost to trampling.
-                if (KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1], var5[2]) == 0 && isSoil(KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1] - 1, var5[2])))
+                if (KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1], var5[2]) == 0 && !this.isInWork(var5[0], var5[1], var5[2]) && isSoil(KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1] - 1, var5[2])))
                 {
                     this.useOnSquare(mc, mc.thePlayer, mc.theWorld, mc.thePlayer.inventory.getCurrentItem(), var5[0], var5[1], var5[2]);
                     break;

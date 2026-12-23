@@ -43,6 +43,8 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Area Planting** | Right-click farmland with wheat seeds, carrots or potatoes to plant a whole square at once, 2×2 to 10×10. |
 | **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
 | **Area Harvesting** | Breaking a crop breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
+| **Experimental Area Sizes** | Lets the three area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
+| **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
 | **Vertical Logs** | Places logs upright, always or while sneaking. |
 | **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
 | **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |
