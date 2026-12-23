@@ -40,9 +40,9 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
 | **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
-| **Area Planting** | Right-click farmland with wheat seeds, carrots or potatoes to plant a whole square at once, 2×2 to 9×9. |
-| **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 9×9. |
-| **Area Harvesting** | Breaking a crop breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 9×9. |
+| **Area Planting** | Right-click farmland with wheat seeds, carrots or potatoes to plant a whole square at once, 2×2 to 10×10. |
+| **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
+| **Area Harvesting** | Breaking a crop breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
 | **Vertical Logs** | Places logs upright, always or while sneaking. |
 | **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
 | **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |

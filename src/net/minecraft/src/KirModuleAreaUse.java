@@ -1,24 +1,33 @@
 package net.minecraft.src;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 
 /**
- * What Area Planting, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to 9x9, each module its own),
+ * What Area Planting, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to 10x10, each module its own),
  * and using the held item on every block of a square that size around the clicked one.
  *
  * Every use is an ordinary click through mc.playerController (a right-click here, KirExtrasCompat.clickBlock; Area
  * Harvesting's break the block), so each one costs and gives what it does in vanilla, and it works on servers too.
- * Servers ignore clicks too far from the player, so those are left out (inReach).
+ *
+ * Servers ignore clicks too far from the player (inReach). In a world this client hosts, the integrated server is
+ * therefore given the whole square as well (confirmOnServer): it checks every block and does those that are still to do,
+ * however far. Before 1.3, and with Integrated Server Off, the clicks act on the world itself, without a limit. On
+ * someone else's server, whose limit can't be changed, blocks out of reach are left out.
  */
 public abstract class KirModuleAreaUse extends KirModule
 {
-    public static final int MAX_SIZE = 9;
+    public static final int MAX_SIZE = 10;
 
-    /** "Off", then "2x2" to "9x9": value i is a square of i + 1 blocks a side. */
+    /** "Off", then "2x2" to "10x10": value i is a square of i + 1 blocks a side. */
     private static final String[] VALUES = new String[MAX_SIZE];
 
     /** Vanilla servers ignore clicks on blocks whose middle is this far (squared) from the player's feet. */
     private static final double REACH_SQ = 64.0D;
+
+    /** How many server ticks to wait for the server to see the item in hand change to the one used. */
+    private static final int HELD_ITEM_TICKS = 20;
 
     /** True while a square is being done: its clicks come back through onRightClickBlock. */
     private static boolean working = false;
@@ -47,6 +56,12 @@ public abstract class KirModuleAreaUse extends KirModule
         return KirExtrasCompat.clickBlock(mc, stack, x, y, z, 1, KirCompat.vec3(world, (double)x + 0.5D, (double)y + 1.0D, (double)z + 0.5D));
     }
 
+    /** Like use, but by the integrated server for its player, wherever they stand. Server thread. */
+    protected boolean useOnServer(EntityPlayer player, ItemStack stack, int x, int y, int z)
+    {
+        return KirExtrasCompat.useItemOnServer(player, stack, x, y, z, 1);
+    }
+
     public String getCategory()
     {
         return CATEGORY_GAMEPLAY;
@@ -62,7 +77,7 @@ public abstract class KirModuleAreaUse extends KirModule
         return true;
     }
 
-    /** Accepts a size as a number too ("5" for 5x5; 1 or less is Off), clamped to 9. */
+    /** Accepts a size as a number too ("5" for 5x5; 1 or less is Off), clamped to 10. */
     public int findValue(String name)
     {
         try
@@ -125,6 +140,12 @@ public abstract class KirModuleAreaUse extends KirModule
         int var18 = var15 ? -var10 : -var11;
         int var19 = var15 ? var11 : var10;
         boolean var20 = false;
+        boolean var24 = KirExtrasCompat.clicksActOnWorld(mc);
+        boolean var25 = !var24 && KirInteraction.isOnIntegratedServer(mc);
+        int var26 = stack == null ? 0 : KirCompat.itemId(stack);
+        ArrayList var27 = new ArrayList();
+
+        squares:
 
         for (int var21 = 0; var21 <= var11; ++var21)
         {
@@ -139,18 +160,76 @@ public abstract class KirModuleAreaUse extends KirModule
 
                     if (stack != null && stack.stackSize <= 0)
                     {
-                        return var20;
+                        break squares;
                     }
 
-                    if (this.inReach(player, x + var22, y, z + var23) && this.canUseOn(world, stack, x + var22, y, z + var23))
+                    if (this.canUseOn(world, stack, x + var22, y, z + var23))
                     {
-                        var20 |= this.use(mc, world, stack, x + var22, y, z + var23);
+                        if (var25)
+                        {
+                            var27.add(new int[] {x + var22, y, z + var23});
+                        }
+
+                        if (var24 || this.inReach(player, x + var22, y, z + var23))
+                        {
+                            var20 |= this.use(mc, world, stack, x + var22, y, z + var23);
+                        }
                     }
                 }
             }
         }
 
+        if (!var27.isEmpty())
+        {
+            this.confirmOnServer(var27, var26, KirExtrasCompat.dimension(player), HELD_ITEM_TICKS);
+            var20 = true;
+        }
+
         return var20;
+    }
+
+    /**
+     * Has the integrated server check every block of the square and do those that still need it: the ones out of reach,
+     * and any whose click it didn't take. A block that is already done no longer passes canUseOn, and a click that
+     * arrives after this finds nothing to do, so nothing is done or paid for twice.
+     */
+    private void confirmOnServer(final List blocks, final int itemId, final int dimension, final int ticks)
+    {
+        KirInteraction.runOnServer(new KirInteraction.ServerTask()
+        {
+            public String run(EntityPlayer host)
+            {
+                if (host.isDead || KirExtrasCompat.dimension(host) != dimension)
+                {
+                    return null;
+                }
+
+                for (int var2 = 0; var2 < blocks.size(); ++var2)
+                {
+                    ItemStack var3 = host.inventory.getCurrentItem();
+
+                    if ((var3 == null ? 0 : KirCompat.itemId(var3)) != itemId)
+                    {
+                        // Used up or broken; or, before the first block, a switch of items the server hasn't heard of yet.
+                        if (var2 == 0 && ticks > 0)
+                        {
+                            confirmOnServer(blocks, itemId, dimension, ticks - 1);
+                        }
+
+                        return null;
+                    }
+
+                    int[] var4 = (int[])blocks.get(var2);
+
+                    if (canUseOn(host.worldObj, var3, var4[0], var4[1], var4[2]))
+                    {
+                        useOnServer(host, var3, var4[0], var4[1], var4[2]);
+                    }
+                }
+
+                return null;
+            }
+        });
     }
 
     /** Whether a server would accept the click. */

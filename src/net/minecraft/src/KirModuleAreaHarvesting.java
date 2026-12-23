@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Area Harvesting: breaking a crop (wheat, carrots, potatoes, nether wart) breaks every fully grown crop in a square
- * around it, 2x2 to 9x9; the others are left to grow. "Off" (the default) is vanilla.
+ * around it, 2x2 to 10x10; the others are left to grow. "Off" (the default) is vanilla.
  *
  * Each crop is broken by an ordinary left-click with the held item (KirExtrasCompat.breakBlock), so the game itself
  * works out its drops, Fortune included, and the tool's wear, on servers too.
@@ -37,8 +37,8 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
         return new String[] {
             "Breaks a whole square of crops when you break one, around the crop you break.",
             describeValue("Off", "vanilla, one crop at a time."),
-            describeValue("2x2 to 9x9", "breaking wheat, carrots, potatoes or nether wart breaks every fully grown one in a square that size. Crops still growing are left alone."),
-            note("Every crop is broken with the tool in your hand, so Fortune works on all of them. Level ground within 6 blocks of you. Even sizes reach one block further away from you. Works on servers too.")
+            describeValue("2x2 to 10x10", "breaking wheat, carrots, potatoes or nether wart breaks every fully grown one in a square that size. Crops still growing are left alone."),
+            note("Every crop is broken with the tool in your hand, so Fortune works on all of them. Level ground only. Even sizes reach one block further away from you. On other people's servers, only within 6 blocks of you.")
         };
     }
 
@@ -126,6 +126,11 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
     {
         KirExtrasCompat.breakBlock(mc, x, y, z, 1);
         return KirCompat.blockIdAt(world, x, y, z) == 0;
+    }
+
+    protected boolean useOnServer(EntityPlayer player, ItemStack stack, int x, int y, int z)
+    {
+        return KirExtrasCompat.breakBlockOnServer(player, x, y, z);
     }
 
     /** Servers measure digging from the feet, or (from 1.3) from 1.5 blocks above them: both have to be close enough. */

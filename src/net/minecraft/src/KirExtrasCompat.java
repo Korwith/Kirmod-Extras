@@ -1448,6 +1448,67 @@ public final class KirExtrasCompat
     }
 
     /**
+     * Whether the player controller's clicks change the world itself, with no server between them that checks how far
+     * they are: a singleplayer world before 1.3, and from 1.3 one with Kirmod's Integrated Server Off.
+     */
+    public static boolean clicksActOnWorld(Minecraft mc)
+    {
+//#if MC < 1.3
+        return KirInteraction.isOnIntegratedServer(mc);
+//#else
+        return KirLocalGame.isLocal(mc);
+//#endif
+    }
+
+    /**
+     * Uses the held stack on the middle of side of the block at x, y, z as the integrated server does for a right-click
+     * it accepted (ItemInWorldManager.activateBlockOrUseItem), without its distance check. Server thread; does
+     * nothing before 1.3.
+     */
+    public static boolean useItemOnServer(EntityPlayer player, ItemStack stack, int x, int y, int z, int side)
+    {
+//#if MC < 1.3
+        return false;
+//#else
+        if (!(player instanceof EntityPlayerMP))
+        {
+            return false;
+        }
+
+        float var6 = side == 4 ? 0.0F : (side == 5 ? 1.0F : 0.5F);
+        float var7 = side == 0 ? 0.0F : (side == 1 ? 1.0F : 0.5F);
+        float var8 = side == 2 ? 0.0F : (side == 3 ? 1.0F : 0.5F);
+//#if MC < 1.8
+        boolean var9 = ((EntityPlayerMP)player).theItemInWorldManager.activateBlockOrUseItem(player, player.worldObj, stack, x, y, z, side, var6, var7, var8);
+//#else
+        boolean var9 = ((EntityPlayerMP)player).theItemInWorldManager.activateBlockOrUseItem(player, player.worldObj, stack, new BlockPos(x, y, z), EnumFacing.getFront(side), var6, var7, var8);
+//#endif
+
+        if (stack.stackSize <= 0 && player.inventory.getCurrentItem() == stack)
+        {
+            player.inventory.mainInventory[player.inventory.currentItem] = null;
+        }
+
+        return var9;
+//#endif
+    }
+
+    /**
+     * Breaks the block at x, y, z with the held item as the integrated server does for its player
+     * (ItemInWorldManager.tryHarvestBlock: drops, Fortune, tool wear). Server thread; does nothing before 1.3.
+     */
+    public static boolean breakBlockOnServer(EntityPlayer player, int x, int y, int z)
+    {
+//#if MC < 1.3
+        return false;
+//#elif MC < 1.8
+        return player instanceof EntityPlayerMP && ((EntityPlayerMP)player).theItemInWorldManager.tryHarvestBlock(x, y, z);
+//#else
+        return player instanceof EntityPlayerMP && ((EntityPlayerMP)player).theItemInWorldManager.tryHarvestBlock(new BlockPos(x, y, z));
+//#endif
+    }
+
+    /**
      * Uses stack on side of the block at x, y, z through the player controller, as a right-click does
      * (PlayerController.sendPlaceBlock before 1.1; onPlayerRightClick, with where the block was hit from 1.3).
      */

@@ -3,7 +3,7 @@ package net.minecraft.src;
 import net.minecraft.client.Minecraft;
 
 /**
- * Area Tilling: right-clicking dirt or grass with a hoe tills a square around the clicked block, 2x2 to 9x9, instead
+ * Area Tilling: right-clicking dirt or grass with a hoe tills a square around the clicked block, 2x2 to 10x10, instead
  * of one block. "Off" (the default) is vanilla.
  */
 public class KirModuleAreaTilling extends KirModuleAreaUse
@@ -22,8 +22,8 @@ public class KirModuleAreaTilling extends KirModuleAreaUse
         return new String[] {
             "Tills a whole square of dirt or grass with one right-click of a hoe, around the block you click.",
             describeValue("Off", "vanilla, one block per click."),
-            describeValue("2x2 to 9x9", "right-click dirt, grass or farmland with a hoe to till every block in a square that size that has nothing on top."),
-            note("Wears the hoe once per block, on level ground within 8 blocks of you. Even sizes reach one block further away from you. Works on servers too.")
+            describeValue("2x2 to 10x10", "right-click dirt, grass or farmland with a hoe to till every block in a square that size that has nothing on top."),
+            note("Wears the hoe once per block, on level ground only. Even sizes reach one block further away from you. On other people's servers, only within 8 blocks of you.")
         };
     }
 

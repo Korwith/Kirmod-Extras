@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Area Planting: right-clicking farmland with wheat seeds (or carrots or potatoes, or nether wart on soul sand)
- * plants a square around the clicked block, 2x2 to 9x9, instead of one block. "Off" (the default) is vanilla.
+ * plants a square around the clicked block, 2x2 to 10x10, instead of one block. "Off" (the default) is vanilla.
  */
 public class KirModuleAreaPlanting extends KirModuleAreaUse
 {
@@ -21,8 +21,8 @@ public class KirModuleAreaPlanting extends KirModuleAreaUse
         return new String[] {
             "Plants a whole square of farmland with one right-click, around the block you click.",
             describeValue("Off", "vanilla, one seed per click."),
-            describeValue("2x2 to 9x9", "right-click farmland with wheat seeds, carrots or potatoes (or soul sand with nether wart) to plant every free block in a square that size."),
-            note("Uses one seed per block from the stack in your hand, on level ground within 8 blocks of you. Even sizes reach one block further away from you. Works on servers too.")
+            describeValue("2x2 to 10x10", "right-click farmland with wheat seeds, carrots or potatoes (or soul sand with nether wart) to plant every free block in a square that size."),
+            note("Uses one seed per block from the stack in your hand, on level ground only. Even sizes reach one block further away from you. On other people's servers, only within 8 blocks of you.")
         };
     }
 
