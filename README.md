@@ -40,9 +40,11 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
 | **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
-| **Area Planting** | Right-click farmland with wheat seeds, carrots or potatoes to plant a whole square at once, 2×2 to 10×10. |
+| **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
 | **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
-| **Area Harvesting** | Breaking a crop breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
+| **Area Harvesting** | Breaking a plant breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
+| **Area Plants** | Pick which plants the area features work on: wheat, carrots, potatoes, nether wart, pumpkins, melons, sugar cane. Stems and the bottom of sugar cane are left to grow back. |
+| **Use Whole Inventory** | Area Planting goes on with the other stacks of the same seeds you carry. |
 | **Experimental Area Sizes** | Lets the three area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
 | **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
 | **Vertical Logs** | Places logs upright, always or while sneaking. |
@@ -65,6 +67,7 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Fishing Loot** | Fishing also catches treasure and junk. |
 | **Crafting Grid Storage** | The inventory's 2×2 grid keeps its items. |
 | **Auto Trader** | Makes a villager trade many times at once, or hold N to repeat. |
+| **Auto Trade Speed** | How fast Auto Trader goes: speeding up as it runs (as before), a fixed 1 to 50 trades per second, or Instant. |
 
 ### Building & signs
 
@@ -89,7 +92,7 @@ Most features work on every version. These are the exceptions:
 
 | Feature | a1.1.2_01 | a1.2.6 | b1.6.6 | b1.7.3 | 1.0 | 1.1 | 1.2.3 | 1.2.5 | 1.3.2 | 1.4.7 | 1.5.2 | 1.6.4 | 1.7.10 | 1.8.8 | 1.8.9 |
 |:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Auto Trader | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Auto Trader · Auto Trade Speed | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Tripwire Transmutation | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | — | — |
 | Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | XP Pickup · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |

@@ -57,6 +57,9 @@ public abstract class KirModuleAreaUse extends KirModule
     private int workItem;
     private int workDimension;
     private int workPatience;
+
+    /** The hotbar slot the work is done from, which other stacks move into (usesWholeInventory). */
+    private int workSlot;
     private Object workOwner;
 
     /** Whether the integrated server has a share of the work it hasn't done yet. */
@@ -86,6 +89,18 @@ public abstract class KirModuleAreaUse extends KirModule
 
     /** Whether using stack (null: the bare hand) on the block at x, y, z would do something. */
     protected abstract boolean canUseOn(World world, ItemStack stack, int x, int y, int z);
+
+    /** Whether the square leaves out the blocks that far from the clicked one (rows left free, say). */
+    protected boolean leavesOut(ItemStack stack, int dx, int dz)
+    {
+        return false;
+    }
+
+    /** Whether other stacks of the same item in the inventory are used once the one in hand has run out. */
+    protected boolean usesWholeInventory()
+    {
+        return false;
+    }
 
     /** Uses stack on the block at x, y, z: a right-click on the middle of its top. Returns whether it did something. */
     protected boolean use(Minecraft mc, World world, ItemStack stack, int x, int y, int z)
@@ -124,7 +139,10 @@ public abstract class KirModuleAreaUse extends KirModule
         return var2.matches() ? Math.max(1, Math.min(Integer.parseInt(var2.group(1)), this.getValueNames().length)) - 1 : super.findValue(name);
     }
 
-    /** Brings a size above the maximum back to it (Experimental Area Sizes was switched off). */
+    /**
+     * Brings a size above the maximum back to it (Experimental Area Sizes was switched off). Doesn't save: that writes
+     * every module's value, and the other sizes may still be above the maximum. Whoever switched it off saves after.
+     */
     void limitSize()
     {
         int var1 = this.getValueNames().length - 1;
@@ -132,8 +150,15 @@ public abstract class KirModuleAreaUse extends KirModule
         if (this.getValue() > var1)
         {
             this.clearWork();
-            this.setValue(var1);
+            this.applyValue(var1);
         }
+    }
+
+    /** Never past the maximum, also in the moment between Experimental Area Sizes going off and limitSize. */
+    public String getValueName()
+    {
+        String[] var1 = this.getValueNames();
+        return var1[Math.min(this.getValue(), var1.length - 1)];
     }
 
     public boolean isAvailable()
@@ -191,6 +216,11 @@ public abstract class KirModuleAreaUse extends KirModule
         boolean var24 = KirExtrasCompat.clicksActOnWorld(mc);
         boolean var25 = !var24 && KirInteraction.isOnIntegratedServer(mc);
         int var26 = 0;
+
+        // The rest of the inventory is only moved in by doWork, not here: after this click the game empties the hand if
+        // the stack it clicked with has run out, whatever is in it by then.
+        boolean var29 = (var24 || var25) && this.usesWholeInventory();
+        boolean var30 = false;
         ArrayList var27 = new ArrayList();
         this.lastSquare = new int[] {x + var16, y, z + var18, x + var17, z + var19};
         this.lastWork = System.currentTimeMillis();
@@ -206,24 +236,29 @@ public abstract class KirModuleAreaUse extends KirModule
 
                 for (int var23 = -var21; var23 <= var21; var23 += var28)
                 {
-                    if (var23 < var18 || var23 > var19)
+                    if (var23 < var18 || var23 > var19 || this.leavesOut(stack, var22, var23))
                     {
                         continue;
                     }
 
                     if (stack != null && stack.stackSize <= 0)
                     {
-                        break squares;
+                        if (!var29)
+                        {
+                            break squares;
+                        }
+
+                        var30 = true;
                     }
 
                     if (this.canUseOn(world, stack, x + var22, y, z + var23))
                     {
-                        if (var25 || var24 && var26 >= BLOCKS_PER_TICK)
+                        if (var25 || var24 && (var30 || var26 >= BLOCKS_PER_TICK))
                         {
                             var27.add(pack(x + var22, y, z + var23));
                         }
 
-                        if (var24 ? var26 < BLOCKS_PER_TICK : this.inReach(player, x + var22, y, z + var23))
+                        if (!var30 && (var24 ? var26 < BLOCKS_PER_TICK : this.inReach(player, x + var22, y, z + var23)))
                         {
                             var20 |= this.use(mc, world, stack, x + var22, y, z + var23);
                             ++var26;
@@ -235,7 +270,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
         if (!var27.isEmpty())
         {
-            this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), var24 ? world : KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player));
+            this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), var24 ? world : KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player), player.inventory.currentItem);
             var20 = true;
         }
 
@@ -248,7 +283,7 @@ public abstract class KirModuleAreaUse extends KirModule
      * take), or where the clicks act on the world itself, by more clicks. A block that is already done no longer passes
      * canUseOn, and a click that arrives after this finds nothing to do, so nothing is done or paid for twice.
      */
-    private void addWork(List blocks, int itemId, Object owner, int dimension)
+    private void addWork(List blocks, int itemId, Object owner, int dimension, int slot)
     {
         synchronized (this.work)
         {
@@ -260,6 +295,7 @@ public abstract class KirModuleAreaUse extends KirModule
             this.workItem = itemId;
             this.workOwner = owner;
             this.workDimension = dimension;
+            this.workSlot = slot;
             this.workPatience = HELD_ITEM_TICKS;
             this.work.addAll(blocks);
         }
@@ -353,6 +389,11 @@ public abstract class KirModuleAreaUse extends KirModule
             {
                 ItemStack var7 = player.inventory.getCurrentItem();
 
+                if (var7 == null && player.inventory.currentItem == this.workSlot && this.usesWholeInventory())
+                {
+                    var7 = this.refill(player.inventory);
+                }
+
                 if ((var7 == null ? 0 : KirCompat.itemId(var7)) != this.workItem)
                 {
                     // Used up, broken or put away; or a switch of items the server hasn't heard of yet, so wait a little.
@@ -393,6 +434,27 @@ public abstract class KirModuleAreaUse extends KirModule
         }
     }
 
+    /** Moves the next stack of the work's item into the empty hand, from the inventory before the hotbar; null if there is none. */
+    private ItemStack refill(InventoryPlayer inventory)
+    {
+        ItemStack[] var2 = inventory.mainInventory;
+
+        for (int var3 = 0; var3 < var2.length; ++var3)
+        {
+            int var4 = (var3 + 9) % var2.length;
+            ItemStack var5 = var2[var4];
+
+            if (var5 != null && var5.stackSize > 0 && this.workItem != 0 && KirCompat.itemId(var5) == this.workItem)
+            {
+                var2[var4] = null;
+                var2[inventory.currentItem] = var5;
+                return var5;
+            }
+        }
+
+        return null;
+    }
+
     /** Whether x, y, z is in the last square while that is being done, or was just now: changes there are the module's own. */
     protected boolean isInWork(int x, int y, int z)
     {
@@ -413,6 +475,12 @@ public abstract class KirModuleAreaUse extends KirModule
         double var6 = KirCompat.boundingBox(player).minY - ((double)y + 0.5D);
         double var8 = player.posZ - ((double)z + 0.5D);
         return var4 * var4 + var6 * var6 + var8 * var8 < REACH_SQ;
+    }
+
+    /** Whether the block next to x, y, z on one of its four sides is id. */
+    protected static boolean isNextTo(World world, int x, int y, int z, int id)
+    {
+        return KirCompat.blockIdAt(world, x - 1, y, z) == id || KirCompat.blockIdAt(world, x + 1, y, z) == id || KirCompat.blockIdAt(world, x, y, z - 1) == id || KirCompat.blockIdAt(world, x, y, z + 1) == id;
     }
 
     /** Wheat, nether wart, carrots, potatoes. */

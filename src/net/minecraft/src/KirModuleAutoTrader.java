@@ -13,7 +13,9 @@ import org.lwjgl.input.Keyboard;
  *   which is as many as the items in your inventory pay for), and a Trade button. The amount is
  *   remembered per villager and per trade until the game closes.
  * - Holding the Auto Trade key (N by default; AutoTrader's V is Block Gradient's) in the trading screen
- *   trades over and over, slowly at first and faster the longer it is held.
+ *   trades over and over.
+ * - Auto Trade Speed (KirModuleAutoTraderSpeed) sets how fast both go: slowly at first and faster the
+ *   longer it runs, a fixed number of trades per second, or all at once.
  *
  * A trade is done the way a player would do it, with window clicks: the price is moved from the
  * inventory into the two input slots (topping them up from as many stacks as needed), the result is
@@ -36,10 +38,16 @@ public class KirModuleAutoTrader extends KirModule
     private static final int FIRST_INVENTORY = 3;
     private static final int END_INVENTORY = 39;
 
-    /** Time between trades: from START_MS, easing down to MIN_MS over RAMP_MS. */
+    /** Time between trades while Auto Trade Speed is Speeds Up: from START_MS, easing down to MIN_MS over RAMP_MS. */
     private static final long START_MS = 400L;
     private static final long MIN_MS = 50L;
     private static final long RAMP_MS = 3000L;
+
+    /** Most trades made in one frame; Instant goes on in the next. More than 36 stacks can pay for, one item each. */
+    private static final int MAX_PER_FRAME = 2304;
+
+    /** How far a fixed speed may fall behind (a slow frame) and still catch up. */
+    private static final long MAX_BEHIND_MS = 250L;
 
     /** Amount chosen per villager (entity ID) and trade: "ID:INDEX" -> Integer. */
     private static final Map amounts = new HashMap();
@@ -68,7 +76,7 @@ public class KirModuleAutoTrader extends KirModule
         return new String[] {
             "Faster villager trading, like the AutoTrader mod.",
             describeValue("Off", "vanilla trading screen."),
-            describeValue("On", "the trading screen gets a panel to make the selected trade several times at once (up to all the items you carry pay for), and holding the Auto Trade key (N, see Controls) trades over and over, faster the longer you hold it."),
+            describeValue("On", "the trading screen gets a panel to make the selected trade several times at once (up to all the items you carry pay for), and holding the Auto Trade key (N, see Controls) trades over and over. Auto Trade Speed sets how fast."),
             note("Works on servers too: it only clicks for you.")
         };
     }
@@ -117,7 +125,11 @@ public class KirModuleAutoTrader extends KirModule
 
         keyWasDown = var4;
 
-        if (queued > 0 && var5 >= nextTrade)
+        boolean var8 = mod_KirmodExtras.AUTO_TRADER_SPEED.isInstant();
+        int var9 = mod_KirmodExtras.AUTO_TRADER_SPEED.getSpeed();
+
+        // More than one trade per frame when Instant, or when the fixed speed is above the frame rate.
+        for (int var10 = 0; var10 < MAX_PER_FRAME && queued > 0 && (var8 || var5 >= nextTrade); ++var10)
         {
             if (var3.getRecipeIndex() != queuedRecipe)
             {
@@ -141,7 +153,14 @@ public class KirModuleAutoTrader extends KirModule
                 return;
             }
 
-            nextTrade = var5 + interval(var5 - runStart);
+            if (var9 > 0)
+            {
+                nextTrade = Math.max(nextTrade, var5 - MAX_BEHIND_MS) + 1000L / var9;
+            }
+            else
+            {
+                nextTrade = var5 + interval(var5 - runStart);
+            }
         }
     }
 

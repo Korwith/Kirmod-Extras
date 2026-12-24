@@ -3,8 +3,12 @@ package net.minecraft.src;
 import net.minecraft.client.Minecraft;
 
 /**
- * Area Harvesting: breaking a crop (wheat, carrots, potatoes, nether wart) breaks every fully grown crop in a square
- * around it, 2x2 to 10x10; the others are left to grow. "Off" (the default) is vanilla.
+ * Area Harvesting: breaking a plant switched on in Area Plants breaks every fully grown one of those in a square around
+ * it, 2x2 to 10x10; the others are left to grow. "Off" (the default) is vanilla.
+ *
+ * Of pumpkins and melons only the fruit is broken, never a stem, and only fruit beside its stem, so placed ones stay. They
+ * can't be broken by one click like crops, so the integrated server breaks them (or the player controller, where it acts
+ * on the world itself); on someone else's server they are left out. Of sugar cane the bottom block is left to grow back.
  *
  * Each crop is broken by an ordinary left-click with the held item (KirExtrasCompat.breakBlock), so the game itself
  * works out its drops, Fortune included, and the tool's wear, on servers too.
@@ -18,10 +22,12 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
     /** How long after the attack button was last held a crop's disappearance counts as the player's doing. */
     private static final long ATTACK_MS = 250L;
 
+    private static final int SUGAR_CANE_BLOCK = 83;
+
     /** Servers ignore digging further than this (squared) from the player. */
     private static final double DIG_REACH_SQ = 36.0D;
 
-    /** The crops seen at the crosshair last frame, the one pointed at first: x, y, z each; count of them. */
+    /** The crops seen at the crosshair last frame, the one pointed at first: x, y, z, block id each; count of them. */
     private final int[][] watched = new int[9][];
     private int watchedCount = 0;
     private World watchedWorld;
@@ -37,7 +43,7 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
         return new String[] {
             "Breaks a whole square of crops when you break one, around the crop you break.",
             describeValue("Off", "vanilla, one crop at a time."),
-            describeValue("2x2 to 10x10", "breaking wheat, carrots, potatoes or nether wart breaks every fully grown one in a square that size. Crops still growing are left alone."),
+            describeValue("2x2 to 10x10", "breaking a plant switched on in Area Plants breaks every fully grown one in a square that size. Plants still growing, and pumpkin and melon stems, are left alone."),
             note("Every crop is broken with the tool in your hand, so Fortune works on all of them. Level ground only. Even sizes reach one block further away from you. On other people's servers, only within 6 blocks of you.")
         };
     }
@@ -66,16 +72,50 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
             {
                 int[] var5 = this.watched[var4];
 
-                // Its soil still being there tells it from a crop lost to trampling.
-                if (KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1], var5[2]) == 0 && !this.isInWork(var5[0], var5[1], var5[2]) && isSoil(KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1] - 1, var5[2])))
+                int var6 = KirCompat.blockIdAt(mc.theWorld, var5[0], var5[1], var5[2]) == 0 ? harvestLevel(mc.theWorld, var5[0], var5[1], var5[2], var5[3]) : -1;
+
+                if (var6 >= 0 && !this.isInWork(var5[0], var6, var5[2]))
                 {
-                    this.useOnSquare(mc, mc.thePlayer, mc.theWorld, mc.thePlayer.inventory.getCurrentItem(), var5[0], var5[1], var5[2]);
+                    this.useOnSquare(mc, mc.thePlayer, mc.theWorld, mc.thePlayer.inventory.getCurrentItem(), var5[0], var6, var5[2]);
                     break;
                 }
             }
         }
 
         this.watch(mc);
+    }
+
+    /**
+     * The height to harvest at after the plant blockId at x, y, z is gone, or -1 if it wasn't broken by itself (trampled,
+     * or washed away with what it stood on): a crop's soil, or a fruit's stem, is still there.
+     */
+    private static int harvestLevel(World world, int x, int y, int z, int blockId)
+    {
+        int var5 = KirModuleAreaPlants.ofBlock(blockId);
+        int var6 = KirCompat.blockIdAt(world, x, y - 1, z);
+
+        if (KirModuleAreaPlants.isGourd(var5))
+        {
+            return isNextTo(world, x, y, z, KirModuleAreaPlants.stemOf(var5)) ? y : -1;
+        }
+
+        if (var5 != KirModuleAreaPlants.SUGAR_CANE)
+        {
+            return isSoil(var6) ? y : -1;
+        }
+
+        if (var6 != SUGAR_CANE_BLOCK && var6 != 2 && var6 != 3 && var6 != 12)
+        {
+            return -1;
+        }
+
+        // The second block of the canes, whichever was broken.
+        while (KirCompat.blockIdAt(world, x, y - 1, z) == SUGAR_CANE_BLOCK)
+        {
+            --y;
+        }
+
+        return y + 1;
     }
 
     /** Remembers the crop at the crosshair and the ones next to it. */
@@ -110,23 +150,51 @@ public class KirModuleAreaHarvesting extends KirModuleAreaUse
 
     private void watchCrop(World world, int x, int y, int z)
     {
-        if (isCrop(KirCompat.blockIdAt(world, x, y, z)))
+        int var5 = KirCompat.blockIdAt(world, x, y, z);
+        int var6 = KirModuleAreaPlants.ofBlock(var5);
+
+        if (mod_KirmodExtras.AREA_PLANTS.isOn(var6) && (!KirModuleAreaPlants.isGourd(var6) || isNextTo(world, x, y, z, KirModuleAreaPlants.stemOf(var6))))
         {
-            this.watched[this.watchedCount++] = new int[] {x, y, z};
+            this.watched[this.watchedCount++] = new int[] {x, y, z, var5};
         }
     }
 
     protected boolean canUseOn(World world, ItemStack stack, int x, int y, int z)
     {
         int var6 = KirCompat.blockIdAt(world, x, y, z);
+        int var7 = KirModuleAreaPlants.ofBlock(var6);
 
-        // Fully grown: nether wart (115) at 3, the others at 7.
-        return isCrop(var6) && KirExtrasCompat.blockMeta(world, x, y, z) >= (var6 == 115 ? 3 : 7);
+        if (!mod_KirmodExtras.AREA_PLANTS.isOn(var7))
+        {
+            return false;
+        }
+
+        if (KirModuleAreaPlants.isGourd(var7))
+        {
+            return isNextTo(world, x, y, z, KirModuleAreaPlants.stemOf(var7));
+        }
+
+        if (var7 == KirModuleAreaPlants.SUGAR_CANE)
+        {
+            // The second block from the bottom: the ones above it fall with it.
+            return KirCompat.blockIdAt(world, x, y - 1, z) == SUGAR_CANE_BLOCK && KirCompat.blockIdAt(world, x, y - 2, z) != SUGAR_CANE_BLOCK;
+        }
+
+        // Fully grown: nether wart at 3, the others at 7.
+        return KirExtrasCompat.blockMeta(world, x, y, z) >= (var7 == KirModuleAreaPlants.NETHER_WART ? 3 : 7);
     }
 
     protected boolean use(Minecraft mc, World world, ItemStack stack, int x, int y, int z)
     {
-        KirExtrasCompat.breakBlock(mc, x, y, z, 1);
+        if (!KirModuleAreaPlants.isGourd(KirModuleAreaPlants.ofBlock(KirCompat.blockIdAt(world, x, y, z))))
+        {
+            KirExtrasCompat.breakBlock(mc, x, y, z, 1);
+        }
+        else if (KirExtrasCompat.clicksActOnWorld(mc))
+        {
+            KirExtrasCompat.breakBlockNow(mc, x, y, z, 1);
+        }
+
         return KirCompat.blockIdAt(world, x, y, z) == 0;
     }
 

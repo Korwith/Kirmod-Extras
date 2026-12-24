@@ -67,6 +67,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleExtraRecipes EXTRA_RECIPES = new KirModuleExtraRecipes();
     public static final KirModuleFishing FISHING = new KirModuleFishing();
     public static final KirModuleAutoTrader AUTO_TRADER = new KirModuleAutoTrader();
+    public static final KirModuleAutoTraderSpeed AUTO_TRADER_SPEED = new KirModuleAutoTraderSpeed();
     public static final KirModulePaintingPicker PAINTING_PICKER = new KirModulePaintingPicker();
     public static final KirModuleSignEditing SIGN_EDITING = new KirModuleSignEditing();
     public static final KirModuleSignItems SIGN_ITEMS = new KirModuleSignItems();
@@ -94,6 +95,8 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleShearsHarvest SHEARS_HARVEST = new KirModuleShearsHarvest();
     public static final KirModuleFarmlandProtect FARMLAND_PROTECT = new KirModuleFarmlandProtect();
     public static final KirModuleAreaExperimental AREA_EXPERIMENTAL = new KirModuleAreaExperimental();
+    public static final KirModuleAreaPlants AREA_PLANTS = new KirModuleAreaPlants();
+    public static final KirModuleAreaInventory AREA_INVENTORY = new KirModuleAreaInventory();
     public static final KirModuleAreaPlanting AREA_PLANTING = new KirModuleAreaPlanting();
     public static final KirModuleAreaTilling AREA_TILLING = new KirModuleAreaTilling();
     public static final KirModuleAreaHarvesting AREA_HARVESTING = new KirModuleAreaHarvesting();
@@ -127,13 +130,16 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, FARMLAND_PROTECT);
         // Before the sizes it limits: settings are read in this order.
         mod_Kirmod.registerModule(PLUGIN, AREA_EXPERIMENTAL);
+        mod_Kirmod.registerModule(PLUGIN, AREA_PLANTS);
         mod_Kirmod.registerModule(PLUGIN, AREA_PLANTING);
+        mod_Kirmod.registerModule(PLUGIN, AREA_INVENTORY);
         mod_Kirmod.registerModule(PLUGIN, AREA_TILLING);
         mod_Kirmod.registerModule(PLUGIN, AREA_HARVESTING);
         mod_Kirmod.registerModule(PLUGIN, STACK_SIZES);
         mod_Kirmod.registerModule(PLUGIN, EXTRA_RECIPES);
         mod_Kirmod.registerModule(PLUGIN, FISHING);
         mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER);
+        mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER_SPEED);
         mod_Kirmod.registerModule(PLUGIN, PAINTING_PICKER);
         mod_Kirmod.registerModule(PLUGIN, CRAFTING_GRID_STORAGE);
         mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);

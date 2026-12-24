@@ -1468,6 +1468,21 @@ public final class KirExtrasCompat
     }
 
     /**
+     * Breaks the block at x, y, z with the held item however hard it is, as the player controller does once a block has
+     * been dug through (sendBlockRemoved before 1.1). Only for where clicksActOnWorld: a server would refuse it.
+     */
+    public static void breakBlockNow(Minecraft mc, int x, int y, int z, int side)
+    {
+//#if MC < 1.1
+        mc.playerController.sendBlockRemoved(x, y, z, side);
+//#elif MC < 1.8
+        mc.playerController.onPlayerDestroyBlock(x, y, z, side);
+//#else
+        mc.playerController.onPlayerDestroyBlock(new BlockPos(x, y, z), EnumFacing.getFront(side));
+//#endif
+    }
+
+    /**
      * Whether the player controller's clicks change the world itself, with no server between them that checks how far
      * they are: a singleplayer world before 1.3, and from 1.3 one with Kirmod's Integrated Server Off.
      */
