@@ -42,6 +42,7 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Block Reach** | How far away you can break, place and use blocks: vanilla, or 5 to 8 blocks. |
 | **Multi-Directional Reach** | Measures the reach from your whole body instead of your eyes, so you reach as far below your feet as in front of you. |
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
+| **XP Limit** | Leaves experience orbs alone once you reach a set level, 1 to 100, such as the 30 (50 before 1.3) the best enchantments take. |
 | **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
 | **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
 | **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
@@ -100,7 +101,7 @@ Most features work on every version. These are the exceptions:
 | Auto Trader · Auto Trade Speed | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Tripwire Transmutation | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | — | — |
 | Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| XP Pickup · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| XP Pickup · XP Limit · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |

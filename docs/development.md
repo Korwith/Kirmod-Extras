@@ -92,7 +92,7 @@ Features** is on, when they are listed grayed out with the reason in their toolt
 | Auto Trader, Auto Trade Speed | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Villagers only trade from 1.3. |
 | Tripwire Transmutation | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5, 1.8.8, 1.8.9 | Tripwire hooks and string came with 1.3; from 1.8 blocks are block states and the hooks only ever change tripwire, so the snapshots' data-value bug can't happen. |
 | Vertical Logs | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Logs only face the way they are placed from 1.3; before, every log is upright already. |
-| XP Pickup | Alpha, Beta 1.6.6, Beta 1.7.3 | No experience before Beta 1.8. |
+| XP Pickup, XP Limit | Alpha, Beta 1.6.6, Beta 1.7.3 | No experience before Beta 1.8. |
 | Jump Delay | Alpha, Beta 1.6.6, Beta 1.7.3 | No jump delay before Beta 1.8: holding jump already jumps again on landing. |
 | Beta Mob Wandering | Alpha, Beta 1.6.6, Beta 1.7.3 | It brings back Beta 1.7.3's own behaviour (far mobs stop moving since Beta 1.8). |
 | Passive Spawning, Passive Spawn Ground | Alpha, Beta 1.6.6, Beta 1.7.3 | Beta 1.7.3 already spawns animals every tick, like hostile mobs, and they despawn; the 20-second pass with a full cap came with Beta 1.8. |
@@ -141,7 +141,7 @@ block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names
 | Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
 | Freecam, Freecam Speed | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
-| Auto Trader, Auto Trade Speed, Tripwire Transmutation, Vertical Logs, XP Pickup, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
+| Auto Trader, Auto Trade Speed, Tripwire Transmutation, Vertical Logs, XP Pickup, XP Limit, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
 | Fishing Loot, ghasts in Mob Griefing (Alpha 1.1.2_01) | No fishing rods and no Nether before Alpha 1.2. |
 | Passive Mob Cap (Alpha 1.1.2_01) | Its animal cap is the player controller's SpawnerAnimals, counted over the whole world, not a creature type's cap. |
 

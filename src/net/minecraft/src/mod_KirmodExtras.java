@@ -64,6 +64,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleSneakPlace SNEAK_PLACE = new KirModuleSneakPlace();
     public static final KirModuleBridgeAssist BRIDGE_ASSIST = new KirModuleBridgeAssist();
     public static final KirModuleXpPickup XP_PICKUP = new KirModuleXpPickup();
+    public static final KirModuleXpLimit XP_LIMIT = new KirModuleXpLimit();
     public static final KirModuleMobGriefing MOB_GRIEFING = new KirModuleMobGriefing();
     public static final KirModuleStackSizes STACK_SIZES = new KirModuleStackSizes();
     public static final KirModuleExtraRecipes EXTRA_RECIPES = new KirModuleExtraRecipes();
@@ -128,6 +129,8 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, SNEAK_PLACE);
         mod_Kirmod.registerModule(PLUGIN, BRIDGE_ASSIST);
         mod_Kirmod.registerModule(PLUGIN, XP_PICKUP);
+        // After XP Pickup, which lets the next orb in at the end of its tick.
+        mod_Kirmod.registerModule(PLUGIN, XP_LIMIT);
         mod_Kirmod.registerModule(PLUGIN, MOB_GRIEFING);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);

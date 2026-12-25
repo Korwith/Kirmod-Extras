@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
  * Vanilla lets a player absorb one orb every 2 ticks (EntityPlayer.xpCooldown), so a pile of orbs
  * trickles in. On the integrated server, every tick, the host player absorbs every orb touching them at
  * once, through the vanilla pickup (sound, pickup animation, experience). On a remote server it does
- * nothing, as the server decides when orbs are picked up.
+ * nothing, as the server decides when orbs are picked up. It stops at XP Limit's level (KirModuleXpLimit).
  */
 public class KirModuleXpPickup extends KirModule
 {
@@ -66,7 +66,8 @@ public class KirModuleXpPickup extends KirModule
         // The area vanilla's EntityPlayer.onLivingUpdate collides with.
         List var2 = player.worldObj.getEntitiesWithinAABB(EntityXPOrb.class, KirCompat.boundingBox(player).expand(1.0D, 0.0D, 1.0D));
 
-        for (int var3 = 0; var3 < var2.size(); ++var3)
+        // Asked before every orb: one of them may reach the limit.
+        for (int var3 = 0; var3 < var2.size() && !mod_KirmodExtras.XP_LIMIT.isReached(player); ++var3)
         {
             EntityXPOrb var4 = (EntityXPOrb)var2.get(var3);
 
