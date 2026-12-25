@@ -270,7 +270,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
         if (!var27.isEmpty())
         {
-            this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), var24 ? world : KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player), player.inventory.currentItem);
+            this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player), player.inventory.currentItem);
             var20 = true;
         }
 
@@ -336,7 +336,9 @@ public abstract class KirModuleAreaUse extends KirModule
 
                 try
                 {
-                    this.doWork(mc, mc.thePlayer, mc.theWorld, mc.theWorld);
+                    // The game, not the world, is what the work belongs to: with Integrated Server Off the clicks
+                    // come with the server's world, which mc.theWorld only mirrors.
+                    this.doWork(mc, mc.thePlayer, mc.theWorld, KirExtrasCompat.gameSession(mc.theWorld));
                 }
                 finally
                 {
