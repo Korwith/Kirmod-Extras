@@ -121,7 +121,7 @@ public class KirModuleSignEditing extends KirModule
                     return null;
                 }
 
-                if (!KirExtrasCompat.canPlayerEdit(host, x, y, z) || host.getDistanceSq((double)x + 0.5D, (double)y + 0.5D, (double)z + 0.5D) > MAX_DISTANCE_SQ)
+                if (!KirExtrasCompat.canPlayerEdit(host, x, y, z) || host.getDistanceSq((double)x + 0.5D, (double)y + 0.5D, (double)z + 0.5D) > MAX_DISTANCE_SQ && !KirReach.allowsHost(host, x, y, z))
                 {
                     KirCompat.markBlockForUpdate(var2, x, y, z);
                     return "§cSign Editing: that sign is too far away to edit.";

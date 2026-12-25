@@ -4,7 +4,8 @@ package net.minecraft.src;
  * Kirmod Extras: the first Kirmod plugin (see KirPlugin). Gameplay features that used to be part of
  * Kirmod itself, in their own "Kirmod Extras" section of the settings screen's sidebar:
  *
- *   - Gameplay: Item Magnet, Item Magnet Range, Item Magnet Ignore, Mining Delay, Fullbright; World: Item Despawn Time,
+ *   - Gameplay: Item Magnet, Item Magnet Range, Item Magnet Ignore, Mining Delay, Block Reach,
+ *     Multi-Directional Reach, Fullbright; World: Item Despawn Time,
  *     Item Counter, Item Warning, Tripwire Transmutation,
  *     Beta Mob Wandering, Crop Catch-Up, Furnace Catch-Up; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
@@ -82,6 +83,8 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleItemMagnetRange ITEM_MAGNET_RANGE = new KirModuleItemMagnetRange();
     public static final KirModuleItemMagnetIgnore ITEM_MAGNET_IGNORE = new KirModuleItemMagnetIgnore();
     public static final KirModuleMiningDelay MINING_DELAY = new KirModuleMiningDelay();
+    public static final KirModuleBlockReach BLOCK_REACH = new KirModuleBlockReach();
+    public static final KirModuleMultiReach MULTI_REACH = new KirModuleMultiReach();
     public static final KirModuleFullbright FULLBRIGHT = new KirModuleFullbright();
     public static final KirModuleTripwireTransmutation TRIPWIRE_TRANSMUTATION = new KirModuleTripwireTransmutation();
     public static final KirModuleBetaMobWandering BETA_MOB_WANDERING = new KirModuleBetaMobWandering();
@@ -130,6 +133,8 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_IGNORE);
         mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
+        mod_Kirmod.registerModule(PLUGIN, BLOCK_REACH);
+        mod_Kirmod.registerModule(PLUGIN, MULTI_REACH);
         mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
         mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
         mod_Kirmod.registerModule(PLUGIN, SHEARS_HARVEST);
