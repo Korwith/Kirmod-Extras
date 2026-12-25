@@ -39,6 +39,8 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Item Magnet** | Pulls dropped items to you through walls, within a set range. Key: L. |
 | **Item Magnet Ignore** | Items the magnet leaves on the ground, such as cactus or eggs, picked from a searchable list. |
 | **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
+| **Block Reach** | How far away you can break, place and use blocks: vanilla, or 5 to 8 blocks. |
+| **Multi-Directional Reach** | Measures the reach from your whole body instead of your eyes, so you reach as far below your feet as in front of you. |
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
 | **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
 | **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
@@ -111,7 +113,7 @@ Most features work on every version. These are the exceptions:
 
 Things to know:
 
-- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs...) work in singleplayer and on a LAN world you host.
+- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs, block reach...) work in singleplayer and on a LAN world you host.
 - **Before 1.3** there is no LAN, so world features are singleplayer only.
 - Items, blocks and recipes a version doesn't have yet are simply left out.
 - **Alpha**: what Alpha can't have is hidden like everywhere else (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).

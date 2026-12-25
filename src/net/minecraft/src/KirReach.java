@@ -58,13 +58,23 @@ public final class KirReach
         }
     }
 
-    /** Server thread, every tick for the host player (either module's onServerPlayerTick). */
-    static void tickServer(EntityPlayer player)
+    /** Server thread, every tick of each world (either module's onServerWorldTick): gives the host KirReachServer. */
+    static void tickServer(World world)
     {
 //#if MC >= 1.3
-        if (player instanceof EntityPlayerMP && isExtended())
+        if (!isExtended())
         {
-            KirReachServer.install((EntityPlayerMP)player);
+            return;
+        }
+
+        for (int var1 = 0; var1 < world.playerEntities.size(); ++var1)
+        {
+            Object var2 = world.playerEntities.get(var1);
+
+            if (var2 instanceof EntityPlayerMP && KirInteraction.isHost((EntityPlayerMP)var2))
+            {
+                KirReachServer.install((EntityPlayerMP)var2);
+            }
         }
 //#endif
     }

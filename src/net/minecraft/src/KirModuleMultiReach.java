@@ -51,14 +51,8 @@ public class KirModuleMultiReach extends KirModule
         KirReach.update(mc);
     }
 
-    /** Gives the host player Kirmod's server-side hooks, where the server's own check is changed (KirReachServer). */
-    public boolean hasServerPlayerTick()
+    public void onServerWorldTick(World world)
     {
-        return this.getValue() > 0;
-    }
-
-    public void onServerPlayerTick(EntityPlayer player)
-    {
-        KirReach.tickServer(player);
+        KirReach.tickServer(world);
     }
 }

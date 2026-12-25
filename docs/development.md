@@ -115,6 +115,12 @@ And these work with what the version has:
   version the same; another furnace gets its own update tick by tick while it burns. Hoppers (from 1.5) aren't run.
 - **Sign Item Display** before 1.3 lists each item's subtypes as damage 0 to 15 (there are no creative tabs), and Beta
   1.7.3 draws blocks on signs without the inventory's tint.
+- **Block Reach**, **Multi-Directional Reach** (`KirReach`): the client's half is a subclass of each of Kirmod's player
+  controllers (`KirReachControllers`: `getBlockReachDistance` gives the length of the crosshair's ray). From 1.3 the
+  integrated server's packet handler refuses digging past 6 blocks and right-clicks past 8, so the host's is swapped for
+  `KirReachServer`, which checks a click past that against the settings itself, from the server's own copy of the player,
+  and leaves every other one to vanilla. The client only reaches further once that handler is in place. Before 1.3, and
+  with Integrated Server Off, the clicks act on the world itself.
 - Before 1.3 the world-side modules work in singleplayer only (there is no LAN), and **Sign Editing** writes the sign
   directly, as the singleplayer world is the client's own.
 - **Passive Mob Cap**'s vanilla value is 10 on 1.8 (15 from Beta 1.8, 20 in Alpha).
