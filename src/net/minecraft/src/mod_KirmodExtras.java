@@ -4,7 +4,8 @@ package net.minecraft.src;
  * Kirmod Extras: the first Kirmod plugin (see KirPlugin). Gameplay features that used to be part of
  * Kirmod itself, in their own "Kirmod Extras" section of the settings screen's sidebar:
  *
- *   - Gameplay: Item Magnet, Item Magnet Range, Mining Delay, Fullbright; World: Tripwire Transmutation,
+ *   - Gameplay: Item Magnet, Item Magnet Range, Item Magnet Ignore, Mining Delay, Fullbright; World: Item Despawn Time,
+ *     Item Counter, Item Warning, Tripwire Transmutation,
  *     Beta Mob Wandering, Crop Catch-Up, Furnace Catch-Up; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
  *   - Camera: Freecam, Freecam Speed
@@ -45,9 +46,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         public String getCategoryDescription(String category)
         {
 //#if MC < b1.0
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and mob griefing." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: crops growing and furnaces smelting while you are away, lava and water." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How many animals may spawn." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
+            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and mob griefing." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: crops growing and furnaces smelting while you are away, items on the ground, lava and water." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How many animals may spawn." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
 //#else
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering, and crops growing and furnaces smelting while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
+            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering, items on the ground, and crops growing and furnaces smelting while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
 //#endif
         }
 
@@ -72,10 +73,14 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleSignEditing SIGN_EDITING = new KirModuleSignEditing();
     public static final KirModuleSignItems SIGN_ITEMS = new KirModuleSignItems();
     public static final KirModuleCraftingGridStorage CRAFTING_GRID_STORAGE = new KirModuleCraftingGridStorage();
+    public static final KirModuleItemDespawn ITEM_DESPAWN = new KirModuleItemDespawn();
+    public static final KirModuleItemCounter ITEM_COUNTER = new KirModuleItemCounter();
+    public static final KirModuleItemWarning ITEM_WARNING = new KirModuleItemWarning();
     public static final KirModuleLavaDecay LAVA_DECAY = new KirModuleLavaDecay();
     public static final KirModuleInfiniteWater INFINITE_WATER = new KirModuleInfiniteWater();
     public static final KirModuleItemMagnet ITEM_MAGNET = new KirModuleItemMagnet();
     public static final KirModuleItemMagnetRange ITEM_MAGNET_RANGE = new KirModuleItemMagnetRange();
+    public static final KirModuleItemMagnetIgnore ITEM_MAGNET_IGNORE = new KirModuleItemMagnetIgnore();
     public static final KirModuleMiningDelay MINING_DELAY = new KirModuleMiningDelay();
     public static final KirModuleFullbright FULLBRIGHT = new KirModuleFullbright();
     public static final KirModuleTripwireTransmutation TRIPWIRE_TRANSMUTATION = new KirModuleTripwireTransmutation();
@@ -123,6 +128,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, MOB_GRIEFING);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET);
         mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_IGNORE);
         mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
         mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
         mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
@@ -144,6 +150,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, CRAFTING_GRID_STORAGE);
         mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);
         mod_Kirmod.registerModule(PLUGIN, SIGN_ITEMS);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_DESPAWN);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_COUNTER);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_WARNING);
         mod_Kirmod.registerModule(PLUGIN, LAVA_DECAY);
         mod_Kirmod.registerModule(PLUGIN, INFINITE_WATER);
         mod_Kirmod.registerModule(PLUGIN, TRIPWIRE_TRANSMUTATION);

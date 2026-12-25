@@ -8,8 +8,9 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Item Magnet: "On" makes every item within Item Magnet Range (KirModuleItemMagnetRange) fly to the
- * player, through walls, and get picked up. "Off" (the default) leaves item pickup vanilla. The Item
- * Magnet key (L by default, in Controls) switches it too.
+ * player, through walls, and get picked up, except the ones in Item Magnet Ignore
+ * (KirModuleItemMagnetIgnore). "Off" (the default) leaves item pickup vanilla. The Item Magnet key (L by
+ * default, in Controls) switches it too.
  *
  * It runs on the integrated server, for the host player, every server tick (onServerPlayerTick, from Kirmod's KirInteraction), and
  * picks items up through the vanilla pickup, so full inventories, pickup delays and achievements work
@@ -45,7 +46,7 @@ public class KirModuleItemMagnet extends KirModule
         return new String[] {
             "Pulls dropped items to you from further away, through walls, and picks them up. Full inventories and pickup delays work as normal.",
             describeValue("Off", "vanilla item pickup."),
-            describeValue("On", "items within Magnet Range fly to you."),
+            describeValue("On", "items within Magnet Range fly to you, except the ones in Magnet Ignore."),
             note("The Item Magnet key (L, see Controls) switches it on and off. Works in singleplayer and on a LAN world you host.")
         };
     }
@@ -89,7 +90,7 @@ public class KirModuleItemMagnet extends KirModule
             {
                 EntityItem var12 = (EntityItem)var11.next();
 
-                if (var12.isDead || KirExtrasCompat.pickupDelayed(var12))
+                if (var12.isDead || KirExtrasCompat.pickupDelayed(var12) || mod_KirmodExtras.ITEM_MAGNET_IGNORE.ignores(KirExtrasCompat.droppedStack(var12)))
                 {
                     continue;
                 }

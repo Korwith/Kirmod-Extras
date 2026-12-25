@@ -28,7 +28,7 @@ Upgrading from before 1.5? Remove `mod_KirmodRecipeBook-*.zip`: the Recipe Book 
 
 ## Features
 
-Everything is a setting in Extras' section of Kirmod's settings screen (or a `/command`), and every setting explains itself in its tooltip. Everything starts as vanilla except the Recipe Book, so installing Extras changes little until you turn things on.
+Everything is a setting in Extras' section of Kirmod's settings screen (or a `/command`), and every setting explains itself in its tooltip. Everything starts as vanilla except the Recipe Book and Item Warning's chat message, so installing Extras changes little until you turn things on.
 
 A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn on Kirmod's **Interface > Show Unsupported Features** to list them, grayed out, each with the reason in its tooltip.
 
@@ -37,6 +37,7 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | Feature | What it does |
 |:--|:--|
 | **Item Magnet** | Pulls dropped items to you through walls, within a set range. Key: L. |
+| **Item Magnet Ignore** | Items the magnet leaves on the ground, such as cactus or eggs, picked from a searchable list. |
 | **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
 | **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
@@ -51,6 +52,8 @@ A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn 
 | **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
 | **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |
 | **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
+| **Item Despawn Time** | How long items lie on the ground: 30 seconds to 2 hours, or never. Vanilla is 5 minutes. |
+| **Item Counter · Item Warning** | Shows how many items (a stack counts as one) are on the ground, and says in chat when there are more than a set number, 500 by default. |
 | **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
 | **Passive Spawning** | Animals spawn like hostile mobs, with their own cap and ground rule. |
 | **Beta Mob Wandering** | Far mobs keep moving, as in Beta 1.7.3. |

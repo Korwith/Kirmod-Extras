@@ -1382,6 +1382,36 @@ public final class KirExtrasCompat
 //#endif
     }
 
+//#if MC >= 1.8
+    private static final Field fieldItemAge = KirExtrasUtil.findField(EntityItem.class, "age");
+
+    /** The age of an item that never despawns: vanilla stops counting it. */
+    private static final int NO_DESPAWN = -32768;
+
+//#endif
+    /** The age an item on the ground despawns by, at 6000 (EntityItem.age, private from 1.8). */
+    public static int despawnAge(EntityItem item)
+    {
+//#if MC < 1.8
+        return item.age;
+//#else
+        return KirUtil.getInt(fieldItemAge, item, 0);
+//#endif
+    }
+
+    /** Sets despawnAge; from 1.8 not of an item that is marked never to despawn. */
+    public static void setDespawnAge(EntityItem item, int age)
+    {
+//#if MC < 1.8
+        item.age = age;
+//#else
+        if (despawnAge(item) != NO_DESPAWN)
+        {
+            KirUtil.setInt(fieldItemAge, item, age);
+        }
+//#endif
+    }
+
     /** Whether an item on the ground can't be picked up yet (EntityItem.delayBeforeCanPickup, private from 1.8). */
     public static boolean pickupDelayed(EntityItem item)
     {
