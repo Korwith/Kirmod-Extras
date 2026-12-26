@@ -22,7 +22,7 @@ public class KirModuleItemCounter extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_WORLD;
+        return mod_KirmodExtras.CATEGORY_DROPPED_ITEMS;
     }
 
     public String[] getTooltip()

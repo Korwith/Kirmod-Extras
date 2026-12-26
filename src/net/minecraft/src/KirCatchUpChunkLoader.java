@@ -19,6 +19,9 @@ import java.util.Map;
  * if they have not caught up yet), and is read instead of LastUpdate when it is there. Vanilla writes a chunk's tag
  * afresh, so a chunk saved without this loader has no KirFurnaceUpdate, and LastUpdate is right again.
  *
+ * With Offline Catch-Up, "KirCropOffline" and "KirFurnaceOffline" hold how long the world had been closed for in all
+ * when the chunk's crops and furnaces last ran (KirOfflineTime), kept in the same way.
+ *
  * Both run on the server thread; the maps are synchronized anyway because saves are handed to the file
  * IO thread right after.
  */
@@ -27,12 +30,18 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
     /** The tag of a chunk's Level compound with the time its furnaces were last run. */
     static final String FURNACE_TIME = "KirFurnaceUpdate";
 
-    /** Chunk key (key(x, z)) to the world time it was last saved at, for chunks whose crops still have to catch up. */
+    static final String CROP_OFFLINE = "KirCropOffline";
+    static final String FURNACE_OFFLINE = "KirFurnaceOffline";
+
+    /**
+     * Chunk key (key(x, z)) to {the world time it was last saved at, its KirOfflineTime total}, for chunks whose crops
+     * still have to catch up.
+     */
     final Map pending = new HashMap();
 
     /**
-     * Chunk key to {the time its furnaces were last run, the time it was loaded} (KirExtrasCompat.chunkClock), for
-     * chunks whose furnaces still have to catch up.
+     * Chunk key to {the time its furnaces were last run, the time it was loaded (KirExtrasCompat.chunkClock), its
+     * KirOfflineTime total}, for chunks whose furnaces still have to catch up.
      */
     final Map furnaces = new HashMap();
 
@@ -60,7 +69,7 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 
             if (this.recording && var6.hasKey("LastUpdate"))
             {
-                this.note(var5.xPosition, var5.zPosition, var6.getLong("LastUpdate"));
+                this.note(var5.xPosition, var5.zPosition, var6.getLong("LastUpdate"), KirOfflineTime.savedTotal(var6, CROP_OFFLINE));
             }
 
             if (this.recordingFurnaces)
@@ -78,12 +87,12 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
         {
             NBTTagCompound var3 = par2NBTTagCompound.getCompoundTag("Level");
             Long var4 = Long.valueOf(key(par1ChunkCoordIntPair.chunkXPos, par1ChunkCoordIntPair.chunkZPos));
-            Long var5;
+            long[] var5;
             long[] var6;
 
             synchronized (this.pending)
             {
-                var5 = this.recording ? (Long)this.pending.get(var4) : null;
+                var5 = this.recording ? (long[])this.pending.get(var4) : null;
             }
 
             synchronized (this.furnaces)
@@ -96,16 +105,22 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 
             if (var5 != null)
             {
-                var3.setLong("LastUpdate", var5.longValue());
+                var3.setLong("LastUpdate", var5[0]);
+            }
+
+            if (KirOfflineTime.isStarted())
+            {
+                var3.setLong(CROP_OFFLINE, var5 != null ? var5[1] : KirOfflineTime.total());
+                var3.setLong(FURNACE_OFFLINE, var6 != null ? var6[2] : KirOfflineTime.total());
             }
         }
     }
 
-    void note(int chunkX, int chunkZ, long lastUpdate)
+    void note(int chunkX, int chunkZ, long lastUpdate, long offline)
     {
         synchronized (this.pending)
         {
-            this.pending.put(Long.valueOf(key(chunkX, chunkZ)), Long.valueOf(lastUpdate));
+            this.pending.put(Long.valueOf(key(chunkX, chunkZ)), new long[] {lastUpdate, offline});
         }
     }
 
@@ -129,7 +144,31 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 
         synchronized (this.furnaces)
         {
-            this.furnaces.put(Long.valueOf(key(chunkX, chunkZ)), new long[] {var6, loadedAt});
+            this.furnaces.put(Long.valueOf(key(chunkX, chunkZ)), new long[] {var6, loadedAt, KirOfflineTime.savedTotal(level, FURNACE_OFFLINE)});
+        }
+    }
+
+    /**
+     * Notes a chunk that was already loaded when this loader came, if the world was closed since its crops or furnaces
+     * last ran: only that time, as they have run since the world was opened.
+     */
+    void noteOffline(int chunkX, int chunkZ, NBTTagCompound level, long now)
+    {
+        Long var6 = Long.valueOf(key(chunkX, chunkZ));
+        long var7 = KirOfflineTime.savedTotal(level, CROP_OFFLINE);
+        long var9 = KirOfflineTime.savedTotal(level, FURNACE_OFFLINE);
+
+        if (this.recording && KirOfflineTime.owed(var7) > 0L)
+        {
+            this.note(chunkX, chunkZ, now, var7);
+        }
+
+        if (this.recordingFurnaces && KirOfflineTime.owed(var9) > 0L)
+        {
+            synchronized (this.furnaces)
+            {
+                this.furnaces.put(var6, new long[] {now, now, var9});
+            }
         }
     }
 

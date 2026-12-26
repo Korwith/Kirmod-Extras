@@ -33,7 +33,7 @@ public class KirModuleMultiReach extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_GAMEPLAY;
+        return mod_KirmodExtras.CATEGORY_BUILDING;
     }
 
     public String[] getValueNames()

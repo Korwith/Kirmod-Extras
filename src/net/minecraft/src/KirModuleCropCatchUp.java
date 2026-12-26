@@ -82,7 +82,7 @@ public class KirModuleCropCatchUp extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_WORLD;
+        return mod_KirmodExtras.CATEGORY_CATCH_UP;
     }
 
     public String[] getTooltip()
@@ -92,7 +92,7 @@ public class KirModuleCropCatchUp extends KirModule
             describeValue("Off", "vanilla."),
             describeValue("Crops", "wheat, melon and pumpkin stems, nether wart and cocoa beans catch up when their chunk loads again, as if you had stayed nearby."),
             describeValue("All Plants", "sugar cane, cactus and saplings too."),
-            note("Uses the in-game time saved in each chunk, so it counts only while the world is open. Light, water and nearby crops count as in vanilla. Works in singleplayer and on a LAN world you host.")
+            note("Uses the in-game time saved in each chunk, so it counts only while the world is open, unless Offline Catch-Up is on. Light, water and nearby crops count as in vanilla. Works in singleplayer and on a LAN world you host.")
         };
     }
 
@@ -151,6 +151,7 @@ public class KirModuleCropCatchUp extends KirModule
         }
 
         Object var5 = getLoader(var2);
+        KirOfflineTime.tick(var2, loaderDir(var5));
         boolean var8 = this.isEnabled() && this.getValue() != 0;
         boolean var9 = mod_KirmodExtras.FURNACE_CATCH_UP.isOn();
 
@@ -185,7 +186,12 @@ public class KirModuleCropCatchUp extends KirModule
 
             if ("new".equals(var3))
             {
-                this.backfill(var2, var7);
+                this.backfill(var2, var7, false);
+            }
+            else if (KirOfflineTime.owesAny())
+            {
+                // The chunks loaded as the server started: they missed nothing but the time the world was closed.
+                this.backfill(var2, var7, true);
             }
 
             this.seenWorlds.put(var2, "old");
@@ -214,6 +220,19 @@ public class KirModuleCropCatchUp extends KirModule
             {
                 loader.furnaces.clear();
             }
+        }
+    }
+
+    /** Where a chunk loader saves, or null if it isn't vanilla's (or ours, which extends it). */
+    private static java.io.File loaderDir(Object loader)
+    {
+        try
+        {
+            return loader instanceof AnvilChunkLoader ? (java.io.File)fieldSaveLocation.get(loader) : null;
+        }
+        catch (IllegalAccessException var2)
+        {
+            return null;
         }
     }
 
@@ -258,8 +277,11 @@ public class KirModuleCropCatchUp extends KirModule
         }
     }
 
-    /** Notes the save time of every chunk the world loaded before its loader was swapped, from disk. */
-    private void backfill(WorldServer world, KirCatchUpChunkLoader loader)
+    /**
+     * Notes the save time of every chunk the world loaded before its loader was swapped, from disk; with offlineOnly,
+     * only the time the world was closed (KirOfflineTime).
+     */
+    private void backfill(WorldServer world, KirCatchUpChunkLoader loader, boolean offlineOnly)
     {
         List var3;
 
@@ -285,9 +307,15 @@ public class KirModuleCropCatchUp extends KirModule
                     NBTTagCompound var7 = CompressedStreamTools.read(var6).getCompoundTag("Level");
                     var6.close();
 
+                    if (offlineOnly)
+                    {
+                        loader.noteOffline(var5.xPosition, var5.zPosition, var7, KirExtrasCompat.chunkClock(world));
+                        continue;
+                    }
+
                     if (loader.recording && var7.hasKey("LastUpdate"))
                     {
-                        loader.note(var5.xPosition, var5.zPosition, var7.getLong("LastUpdate"));
+                        loader.note(var5.xPosition, var5.zPosition, var7.getLong("LastUpdate"), KirOfflineTime.savedTotal(var7, KirCatchUpChunkLoader.CROP_OFFLINE));
                     }
 
                     if (loader.recordingFurnaces)
@@ -347,12 +375,15 @@ public class KirModuleCropCatchUp extends KirModule
                 continue;
             }
 
-            long var16 = ((Long)var11.getValue()).longValue();
+            long[] var17 = (long[])var11.getValue();
+            long var16 = var17[0];
+            // A clock set back (/time set, before 1.4) gives nothing; the time the world was closed counts all the same.
+            long var20 = Math.max(0L, var7 - var16) + KirOfflineTime.owed(var17[1]);
             this.remove(loader, var11.getKey(), var11.getValue());
 
-            if (var7 - var16 >= MIN_GAP)
+            if (var20 >= MIN_GAP)
             {
-                this.catchUpChunk(world, var4.provideChunk(var14, var15), var16 + var18, var7 - var16, var9);
+                this.catchUpChunk(world, var4.provideChunk(var14, var15), var16 + var18, var20, var9);
             }
         }
     }
@@ -385,9 +416,11 @@ public class KirModuleCropCatchUp extends KirModule
             long[] var11 = (long[])var8.getValue();
             removeFurnaces(loader, var8.getKey(), var11);
 
-            if (var6.chunkExists((int)var9, (int)(var9 >> 32)) && var11[1] - var11[0] >= MIN_GAP)
+            long var12 = Math.max(0L, var11[1] - var11[0]) + KirOfflineTime.owed(var11[2]);
+
+            if (var6.chunkExists((int)var9, (int)(var9 >> 32)) && var12 >= MIN_GAP)
             {
-                this.furnacesCaughtUp += KirFurnaceCatchUp.catchUpChunk(world, var6.provideChunk((int)var9, (int)(var9 >> 32)), var11[1] - var11[0]);
+                this.furnacesCaughtUp += KirFurnaceCatchUp.catchUpChunk(world, var6.provideChunk((int)var9, (int)(var9 >> 32)), var12);
             }
         }
     }
@@ -409,7 +442,7 @@ public class KirModuleCropCatchUp extends KirModule
         synchronized (loader.pending)
         {
             // Only if it was not loaded (and noted) again meanwhile.
-            if (value.equals(loader.pending.get(key)))
+            if (loader.pending.get(key) == value)
             {
                 loader.pending.remove(key);
             }

@@ -41,7 +41,7 @@ public class KirModuleItemMagnetRange extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_GAMEPLAY;
+        return mod_KirmodExtras.CATEGORY_ITEM_MAGNET;
     }
 
     public String[] getTooltip()

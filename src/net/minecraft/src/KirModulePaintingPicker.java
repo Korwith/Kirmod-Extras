@@ -33,7 +33,7 @@ public class KirModulePaintingPicker extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_ITEMS;
+        return mod_KirmodExtras.CATEGORY_BUILDING;
     }
 
     public String[] getTooltip()

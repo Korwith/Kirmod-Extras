@@ -32,7 +32,7 @@ public class KirModuleFullbright extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_GAMEPLAY;
+        return KirModuleIsometric.CATEGORY_CAMERA;
     }
 
     public String[] getTooltip()

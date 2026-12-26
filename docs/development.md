@@ -113,6 +113,13 @@ And these work with what the version has:
   1.4, so there sleeping and /time set don't change how long a chunk was away; crops' night light still uses the time
   of day). Furnaces are run in steps through Kirmod's `KirFurnaceBase` (Efficient Furnaces makes every furnace one), on every
   version the same; another furnace gets its own update tick by tick while it burns. Hoppers (from 1.5) aren't run.
+- **Offline Catch-Up** (`KirOfflineTime`) adds the real time the world was closed to both. `kirmod_offline.txt` in the
+  world's folder keeps when the world was last seen open and the total ticks it has been closed for; each chunk is saved
+  with that total (`KirCropOffline`, `KirFurnaceOffline`), and is owed the difference. The world's clock isn't used for it,
+  as /time set can move that back before 1.4.
+- **Use Whole Inventory** moves stacks on the server's thread (`KirModuleAreaUse.refill`). Vanilla's click handling
+  swallows slot changes made meanwhile, so the client is sent its whole inventory for a few ticks after each move, and
+  Kirmod's Auto-Refill is held back while a square is being done (`KirExtrasCompat.cancelAutoRefill`).
 - **Sign Item Display** before 1.3 lists each item's subtypes as damage 0 to 15 (there are no creative tabs), and Beta
   1.7.3 draws blocks on signs without the inventory's tint.
 - **Block Reach**, **Multi-Directional Reach** (`KirReach`): the client's half is a subclass of each of Kirmod's player

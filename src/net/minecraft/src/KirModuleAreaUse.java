@@ -42,6 +42,9 @@ public abstract class KirModuleAreaUse extends KirModule
     /** How many server ticks to wait for the server to see the item in hand change to the one used. */
     private static final int HELD_ITEM_TICKS = 20;
 
+    /** Server ticks after the last stack moved in which the client is sent its whole inventory (see syncsLeft). */
+    private static final int SYNC_TICKS = 3;
+
     /** True while a square is being done: its clicks come back through onRightClickBlock. */
     private static boolean working = false;
 
@@ -61,6 +64,17 @@ public abstract class KirModuleAreaUse extends KirModule
     /** The hotbar slot the work is done from, which other stacks move into (usesWholeInventory). */
     private int workSlot;
     private Object workOwner;
+
+    /** Whether the hand still has to be looked at once the work is done: it gets the next stack if it was left empty. */
+    private boolean workEnding = false;
+
+    /**
+     * Ticks in which the client is still to be sent its whole inventory. The server moves stacks (refill) while the
+     * clicks of the same square come in, and vanilla's handling of a click forgets about every slot that changed
+     * without telling the client. The client would go on showing stacks that are gone, and Kirmod's Auto-Refill would
+     * try to put one of those in the hand, which the server refuses.
+     */
+    private int syncsLeft = 0;
 
     /** Whether the integrated server has a share of the work it hasn't done yet. */
     private volatile boolean serverAsked = false;
@@ -116,7 +130,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_GAMEPLAY;
+        return mod_KirmodExtras.CATEGORY_FARMING;
     }
 
     public String[] getValueNames()
@@ -268,7 +282,7 @@ public abstract class KirModuleAreaUse extends KirModule
             }
         }
 
-        if (!var27.isEmpty())
+        if (!var27.isEmpty() || var20 && var29 && stack != null && stack.stackSize <= 0)
         {
             this.addWork(var27, stack == null ? 0 : KirCompat.itemId(stack), KirExtrasCompat.gameSession(world), KirExtrasCompat.dimension(player), player.inventory.currentItem);
             var20 = true;
@@ -297,6 +311,7 @@ public abstract class KirModuleAreaUse extends KirModule
             this.workDimension = dimension;
             this.workSlot = slot;
             this.workPatience = HELD_ITEM_TICKS;
+            this.workEnding = true;
             this.work.addAll(blocks);
         }
     }
@@ -306,7 +321,18 @@ public abstract class KirModuleAreaUse extends KirModule
         synchronized (this.work)
         {
             this.work.clear();
+            this.workEnding = false;
             this.workOwner = null;
+        }
+    }
+
+    /** Forgets the work and the inventory updates still to send: the game they were for is over. */
+    private void dropWork()
+    {
+        synchronized (this.work)
+        {
+            this.clearWork();
+            this.syncsLeft = 0;
         }
     }
 
@@ -315,15 +341,26 @@ public abstract class KirModuleAreaUse extends KirModule
     {
         synchronized (this.work)
         {
-            if (this.work.isEmpty())
+            if (this.work.isEmpty() && !this.workEnding && this.syncsLeft == 0)
             {
                 return;
             }
+
+            if (this.getValue() == 0)
+            {
+                this.clearWork();
+            }
         }
 
-        if (this.getValue() == 0 || mc.theWorld == null || mc.thePlayer == null)
+        if (this.usesWholeInventory())
         {
-            this.clearWork();
+            // This refills the hand itself: Auto-Refill would click at the same stacks.
+            KirExtrasCompat.cancelAutoRefill();
+        }
+
+        if (mc.theWorld == null || mc.thePlayer == null)
+        {
+            this.dropWork();
         }
         else if (KirExtrasCompat.clicksActOnWorld(mc))
         {
@@ -348,7 +385,7 @@ public abstract class KirModuleAreaUse extends KirModule
         }
         else if (!KirInteraction.isOnIntegratedServer(mc))
         {
-            this.clearWork();
+            this.dropWork();
         }
         else if (!this.serverAsked)
         {
@@ -377,6 +414,17 @@ public abstract class KirModuleAreaUse extends KirModule
     {
         synchronized (this.work)
         {
+            if (this.syncsLeft > 0)
+            {
+                --this.syncsLeft;
+                KirExtrasCompat.sendInventory(player);
+            }
+
+            if (this.work.isEmpty() && !this.workEnding)
+            {
+                return;
+            }
+
             if (player.isDead || this.workOwner != owner || this.workDimension != KirExtrasCompat.dimension(player))
             {
                 this.clearWork();
@@ -389,12 +437,7 @@ public abstract class KirModuleAreaUse extends KirModule
 
             while (var5.hasNext() && var6 < BLOCKS_PER_TICK)
             {
-                ItemStack var7 = player.inventory.getCurrentItem();
-
-                if (var7 == null && player.inventory.currentItem == this.workSlot && this.usesWholeInventory())
-                {
-                    var7 = this.refill(player.inventory);
-                }
+                ItemStack var7 = this.heldStack(mc, player);
 
                 if ((var7 == null ? 0 : KirCompat.itemId(var7)) != this.workItem)
                 {
@@ -407,6 +450,7 @@ public abstract class KirModuleAreaUse extends KirModule
                     return;
                 }
 
+                this.workPatience = HELD_ITEM_TICKS;
                 long var8 = ((Long)var5.next()).longValue();
                 var5.remove();
                 int var10 = (int)(var8 >> 38);
@@ -433,7 +477,33 @@ public abstract class KirModuleAreaUse extends KirModule
                     }
                 }
             }
+
+            // The hand is not left empty between ticks or at the end, so the next click has something to plant.
+            this.heldStack(mc, player);
+
+            if (this.work.isEmpty())
+            {
+                this.workEnding = false;
+            }
         }
+    }
+
+    /** The stack in player's hand; if it has run out, the next one of the work's item where the whole inventory is used. */
+    private ItemStack heldStack(Minecraft mc, EntityPlayer player)
+    {
+        ItemStack var3 = player.inventory.getCurrentItem();
+
+        if (var3 == null && player.inventory.currentItem == this.workSlot && this.usesWholeInventory())
+        {
+            var3 = this.refill(player.inventory);
+
+            if (var3 != null && mc == null)
+            {
+                this.syncsLeft = SYNC_TICKS;
+            }
+        }
+
+        return var3;
     }
 
     /** Moves the next stack of the work's item into the empty hand, from the inventory before the hotbar; null if there is none. */

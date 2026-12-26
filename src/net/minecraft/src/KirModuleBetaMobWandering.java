@@ -56,7 +56,7 @@ public class KirModuleBetaMobWandering extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_WORLD;
+        return mod_KirmodExtras.CATEGORY_MOBS;
     }
 
     public String[] getTooltip()

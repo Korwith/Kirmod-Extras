@@ -27,7 +27,7 @@ public class KirModuleFarmlandProtect extends KirModule
 
     public String getCategory()
     {
-        return KirModule.CATEGORY_WORLD;
+        return mod_KirmodExtras.CATEGORY_FARMING;
     }
 
     public String[] getTooltip()

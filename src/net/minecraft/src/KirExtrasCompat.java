@@ -1558,6 +1558,53 @@ public final class KirExtrasCompat
 //#endif
     }
 
+    /** Sends player's client the open container, the inventory in it and the stack on the cursor. Does nothing before 1.3. */
+    public static void sendInventory(EntityPlayer player)
+    {
+//#if MC >= 1.3
+        if (player instanceof EntityPlayerMP)
+        {
+            ((EntityPlayerMP)player).sendContainerToPlayer(KirCompat.openContainer(player));
+        }
+//#endif
+    }
+
+//#if MC >= b1.0
+    private static Field autoRefillField;
+    private static boolean autoRefillFailed;
+
+//#endif
+    /**
+     * Drops the move Kirmod's Auto-Refill (Inventory Tweaks) has planned for the hand that just ran out, if any
+     * (KirInvTweaks.pendingRefillFrom, Kirmod's own field: it keeps its name in a release). Client thread. Alpha has no
+     * Inventory Tweaks.
+     */
+    public static void cancelAutoRefill()
+    {
+//#if MC >= b1.0
+        if (autoRefillFailed)
+        {
+            return;
+        }
+
+        try
+        {
+            if (autoRefillField == null)
+            {
+                autoRefillField = KirInvTweaks.class.getDeclaredField("pendingRefillFrom");
+                autoRefillField.setAccessible(true);
+            }
+
+            autoRefillField.setInt((Object)null, -1);
+        }
+        catch (Exception var1)
+        {
+            autoRefillFailed = true;
+            KirUtil.log("Use Whole Inventory could not hold back Auto-Refill", var1);
+        }
+//#endif
+    }
+
     /**
      * Breaks the block at x, y, z with the held item as the integrated server does for its player
      * (ItemInWorldManager.tryHarvestBlock: drops, Fortune, tool wear). Server thread; does nothing before 1.3.

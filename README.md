@@ -32,63 +32,101 @@ Everything is a setting in Extras' section of Kirmod's settings screen (or a `/c
 
 A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn on Kirmod's **Interface > Show Unsupported Features** to list them, grayed out, each with the reason in its tooltip.
 
+The headings below are the tabs of Extras' section.
+
 ### Gameplay
+
+| Feature | What it does |
+|:--|:--|
+| **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
+
+### Building
+
+| Feature | What it does |
+|:--|:--|
+| **Block Reach** | How far away you can break, place and use blocks: vanilla, or 5 to 8 blocks. |
+| **Multi-Directional Reach** | Measures the reach from your whole body instead of your eyes, so you reach as far below your feet as in front of you. |
+| **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
+| **Vertical Logs** | Places logs upright, always or while sneaking. |
+| **Painting Picker** | Choose which painting to hang from the ones that fit. |
+| **Sign Editing** | Right-click a placed sign to change its text. |
+| **Sign Item Display** | A sign that just names an item shows the item instead. |
+
+### Farming
+
+| Feature | What it does |
+|:--|:--|
+| **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
+| **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
+| **Area Harvesting** | Breaking a plant breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
+| **Area Plants** | Pick which plants the area features work on: wheat, carrots, potatoes, nether wart, pumpkins, melons, sugar cane. Stems and the bottom of sugar cane are left to grow back. |
+| **Use Whole Inventory** | Area Planting goes on with the other stacks of the same seeds you carry, and leaves the next one in your hand. Works together with Kirmod's Auto-Refill. |
+| **Experimental Area Sizes** | Lets the three area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
+| **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
+| **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
+| **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
+| **Offline Catch-Up** | Crop and Furnace Catch-Up also count the real time the world was closed, from when you switch this on. |
+
+### Item Magnet
 
 | Feature | What it does |
 |:--|:--|
 | **Item Magnet** | Pulls dropped items to you through walls, within a set range. Key: L. |
 | **Item Magnet Ignore** | Items the magnet leaves on the ground, such as cactus or eggs, picked from a searchable list. |
-| **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
-| **Block Reach** | How far away you can break, place and use blocks: vanilla, or 5 to 8 blocks. |
-| **Multi-Directional Reach** | Measures the reach from your whole body instead of your eyes, so you reach as far below your feet as in front of you. |
-| **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
-| **XP Limit** | Leaves experience orbs alone once you reach a set level, 1 to 100, such as the 30 (50 before 1.3) the best enchantments take. |
-| **Sneak Place · Bridge Assist** | Sneak to place against chests and other usable blocks; hold right-click at air to bridge. |
-| **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
-| **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
-| **Area Harvesting** | Breaking a plant breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
-| **Area Plants** | Pick which plants the area features work on: wheat, carrots, potatoes, nether wart, pumpkins, melons, sugar cane. Stems and the bottom of sugar cane are left to grow back. |
-| **Use Whole Inventory** | Area Planting goes on with the other stacks of the same seeds you carry. |
-| **Experimental Area Sizes** | Lets the three area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
-| **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
-| **Vertical Logs** | Places logs upright, always or while sneaking. |
-| **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
-| **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |
-| **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
-| **Item Despawn Time** | How long items lie on the ground: 30 seconds to 2 hours, or never. Vanilla is 5 minutes. |
-| **Item Counter · Item Warning** | Shows how many items (a stack counts as one) are on the ground, and says in chat when there are more than a set number, 500 by default. |
-| **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
-| **Passive Spawning** | Animals spawn like hostile mobs, with their own cap and ground rule. |
-| **Beta Mob Wandering** | Far mobs keep moving, as in Beta 1.7.3. |
-| **Minecart Speed** | Lets carts go faster than vanilla, up to a set limit. |
-| **Tripwire Transmutation** | Brings back the 12w22a–12w26a tripwire data-value bug. |
 
-### Items & crafting
+### XP
 
 | Feature | What it does |
 |:--|:--|
-| **Recipe Book** | Later versions' recipe book in the inventory and crafting table. Click a recipe to fill the grid. Works on servers. |
-| **Extra Recipes** | Recipes from PaperMaster, MoreCraftables and PotionMaster, plus wool re-dyeing. |
+| **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
+| **XP Limit** | Leaves experience orbs alone once you reach a set level, 1 to 100, such as the 30 (50 before 1.3) the best enchantments take. |
+
+### Items & Trading
+
+| Feature | What it does |
+|:--|:--|
 | **Stack Sizes** | Boats, minecarts, doors, signs, saddles, eggs, snowballs and ender pearls stack to 64. |
+| **Extra Recipes** | Recipes from PaperMaster, MoreCraftables and PotionMaster, plus wool re-dyeing. |
 | **Fishing Loot** | Fishing also catches treasure and junk. |
 | **Crafting Grid Storage** | The inventory's 2×2 grid keeps its items. |
 | **Auto Trader** | Makes a villager trade many times at once, or hold N to repeat. |
 | **Auto Trade Speed** | How fast Auto Trader goes: speeding up as it runs (as before), a fixed 1 to 50 trades per second, or Instant. |
 
-### Building & signs
+### World
 
 | Feature | What it does |
 |:--|:--|
-| **Painting Picker** | Choose which painting to hang from the ones that fit. |
-| **Sign Editing** | Right-click a placed sign to change its text. |
-| **Sign Item Display** | A sign that just names an item shows the item instead. |
+| **Lava Decay · Infinite Water** | Lava drains as fast as water; water sources can stop multiplying. |
+| **Tripwire Transmutation** | Brings back the 12w22a–12w26a tripwire data-value bug. |
+| **Item Despawn Time** | How long items lie on the ground: 30 seconds to 2 hours, or never. Vanilla is 5 minutes. |
+| **Item Counter · Item Warning** | Shows how many items (a stack counts as one) are on the ground, and says in chat when there are more than a set number, 500 by default. |
 
-### View
+### Mobs
 
 | Feature | What it does |
 |:--|:--|
-| **Fullbright** | Every block drawn at full light. Key: U. |
+| **Mob Griefing** | Stops creepers, ghasts and endermen breaking blocks, or makes them harmless. |
+| **Beta Mob Wandering** | Far mobs keep moving, as in Beta 1.7.3. |
+| **Passive Spawning** | Animals spawn like hostile mobs, with their own cap and ground rule. |
+
+### Minecarts
+
+| Feature | What it does |
+|:--|:--|
+| **Minecart Speed** | Lets carts go faster than vanilla, up to a set limit. |
+
+### Camera
+
+| Feature | What it does |
+|:--|:--|
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
+| **Fullbright** | Every block drawn at full light. Key: U. |
+
+### Recipe Book
+
+| Feature | What it does |
+|:--|:--|
+| **Recipe Book** | Later versions' recipe book in the inventory and crafting table. Click a recipe to fill the grid. Works on servers. |
 
 The HUD settings (HUD Bars, Heart Color, XP Bar Color, Mob Health, nametags...) are part of [Kirmod](https://github.com/Korwith/Kirmod#interface) itself now, on its Interface tab, and keep their values.
 

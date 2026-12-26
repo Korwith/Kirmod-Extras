@@ -4,13 +4,17 @@ package net.minecraft.src;
  * Kirmod Extras: the first Kirmod plugin (see KirPlugin). Gameplay features that used to be part of
  * Kirmod itself, in their own "Kirmod Extras" section of the settings screen's sidebar:
  *
- *   - Gameplay: Item Magnet, Item Magnet Range, Item Magnet Ignore, Mining Delay, Block Reach,
- *     Multi-Directional Reach, Fullbright; World: Item Despawn Time,
- *     Item Counter, Item Warning, Tripwire Transmutation,
- *     Beta Mob Wandering, Crop Catch-Up, Furnace Catch-Up; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
+ *   - Gameplay: Jump Delay, Mining Delay, Sleep Instant
+ *   - Building: Vertical Logs, Sneak Place, Bridge Assist, Block Reach, Multi-Directional Reach, Painting Picker;
+ *     Signs: Sign Editing, Sign Item Display
+ *   - Farming: Shears Harvesting, Farmland Protect and the Area settings; Catch-Up: Crop, Furnace and Offline Catch-Up
+ *   - Item Magnet: Item Magnet, its range and what it ignores
+ *   - XP: XP Pickup, XP Limit
+ *   - Items & Trading: Stack Sizes, Extra Recipes, Fishing Loot, Auto Trader and its speed, Crafting Grid Storage
+ *   - World: Lava Decay, Infinite Water, Tripwire Transmutation; Dropped Items: Item Despawn Time, Counter, Warning
+ *   - Mobs: Mob Griefing, Beta Mob Wandering; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
- *   - Camera: Freecam, Freecam Speed
- *   - Signs (under Gameplay): Sign Editing, Sign Item Display
+ *   - Camera: Freecam, Freecam Speed, Fullbright
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
@@ -26,17 +30,64 @@ package net.minecraft.src;
  */
 public class mod_KirmodExtras extends KirExtrasBaseMod
 {
-    /** Extras' own tabs; Gameplay (and World under it) and Camera are the names Kirmod uses too. */
+    /**
+     * Extras' own tabs. Gameplay, World, Items & Trading and Camera are the names Kirmod uses too; in Extras' section
+     * each of them is a tab (see getParentCategory below).
+     */
     public static final String CATEGORY_MINECARTS = "Minecarts";
 
-    /** Under Gameplay, like World: how animals spawn. */
+    /** Placing blocks and how far you reach. */
+    public static final String CATEGORY_BUILDING = "Building";
+
+    /** Planting, tilling and harvesting. */
+    public static final String CATEGORY_FARMING = "Farming";
+
+    /** Under Farming: crops and furnaces going on while you are away. */
+    public static final String CATEGORY_CATCH_UP = "Catch-Up";
+
+    public static final String CATEGORY_ITEM_MAGNET = "Item Magnet";
+
+    /** Experience orbs. */
+    public static final String CATEGORY_XP = "XP";
+
+    /** What mobs do. */
+    public static final String CATEGORY_MOBS = "Mobs";
+
+    /** Under Mobs: how animals spawn. */
     public static final String CATEGORY_MOB_SPAWNING = "Mob Spawning";
 
-    /** Under Gameplay: editing signs and the items they show. */
+    /** Under World: items lying on the ground. */
+    public static final String CATEGORY_DROPPED_ITEMS = "Dropped Items";
+
+    /** Under Building: editing signs and the items they show. */
     public static final String CATEGORY_SIGNS = "Signs";
 
     /** The recipe book and what it shows (the Kirmod Recipe Book plugin's tab before Extras 1.5). */
     public static final String CATEGORY_RECIPE_BOOK = "Recipe Book";
+
+    /** Each category, then what it is for (its tooltip). */
+    private static final String[] CATEGORY_DESCRIPTIONS = new String[] {
+        KirModule.CATEGORY_GAMEPLAY, "How you move, mine and sleep.",
+        CATEGORY_BUILDING, "Placing blocks, how far you reach, paintings and signs.",
+        CATEGORY_SIGNS, "Editing placed signs, and signs that show the item they name.",
+        CATEGORY_FARMING, "Planting, tilling and harvesting whole squares, protecting farmland, and crops and furnaces catching up on the time you were away.",
+        CATEGORY_CATCH_UP, "Crops growing and furnaces smelting for the time you were away, or out of the game.",
+        CATEGORY_ITEM_MAGNET, "Pulling dropped items to you: how far, and which ones.",
+        CATEGORY_XP, "Picking up experience orbs: all at once, or only up to a level.",
+        KirModule.CATEGORY_ITEMS, "Recipes, stack sizes, fishing, the crafting grid and trading.",
+        KirModule.CATEGORY_WORLD, "World rules: lava, water, the tripwire bug and items on the ground.",
+        CATEGORY_DROPPED_ITEMS, "How long items lie on the ground, and how many there are.",
+//#if MC < b1.0
+        CATEGORY_MOBS, "What mobs break, and how many animals may spawn.",
+        CATEGORY_MOB_SPAWNING, "How many animals may spawn.",
+//#else
+        CATEGORY_MOBS, "What mobs break, Beta's far mob wandering, and how animals spawn.",
+        CATEGORY_MOB_SPAWNING, "How animals spawn: like hostile mobs, at any light level, with a higher cap.",
+//#endif
+        CATEGORY_MINECARTS, "Faster minecarts on rails.",
+        KirModuleIsometric.CATEGORY_CAMERA, "Seeing in the dark, and flying the camera away from the player.",
+        CATEGORY_RECIPE_BOOK, "The recipe book and what it shows."
+    };
 
 //#if MC < b1.0
     public static final KirPlugin PLUGIN = new KirPlugin("Kirmod Extras", "1.7", "Gameplay extras for Kirmod: Item Magnet, Mining Delay, Fullbright, Mob Griefing, Crop and Furnace Catch-Up, Minecart Speed, Sign Editing and Sign Item Display.", 266)
@@ -46,16 +97,41 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     {
         public String getCategoryDescription(String category)
         {
-//#if MC < b1.0
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and mob griefing." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: crops growing and furnaces smelting while you are away, items on the ground, lava and water." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How many animals may spawn." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
-//#else
-            return KirModule.CATEGORY_GAMEPLAY.equals(category) ? "Item pickup, mining, lighting and the tripwire bug." : (CATEGORY_MINECARTS.equals(category) ? "Faster minecarts on rails." : (KirModuleIsometric.CATEGORY_CAMERA.equals(category) ? "Freecam: fly the camera away from the player." : (KirModule.CATEGORY_WORLD.equals(category) ? "World rules: the tripwire transmutation bug, Beta's far mob wandering, items on the ground, and crops growing and furnaces smelting while you are away." : (CATEGORY_MOB_SPAWNING.equals(category) ? "How animals spawn: like hostile mobs, at any light level, with a higher cap." : (CATEGORY_SIGNS.equals(category) ? "Editing placed signs, and signs that show the item they name." : (CATEGORY_RECIPE_BOOK.equals(category) ? "The recipe book and what it shows." : null))))));
-//#endif
+            for (int var2 = 0; var2 < CATEGORY_DESCRIPTIONS.length; var2 += 2)
+            {
+                if (CATEGORY_DESCRIPTIONS[var2].equals(category))
+                {
+                    return CATEGORY_DESCRIPTIONS[var2 + 1];
+                }
+            }
+
+            return null;
         }
 
         public String getParentCategory(String category)
         {
-            return CATEGORY_MOB_SPAWNING.equals(category) || CATEGORY_SIGNS.equals(category) ? KirModule.CATEGORY_GAMEPLAY : super.getParentCategory(category);
+            if (CATEGORY_CATCH_UP.equals(category))
+            {
+                return CATEGORY_FARMING;
+            }
+
+            if (CATEGORY_MOB_SPAWNING.equals(category))
+            {
+                return CATEGORY_MOBS;
+            }
+
+            if (CATEGORY_DROPPED_ITEMS.equals(category))
+            {
+                return KirModule.CATEGORY_WORLD;
+            }
+
+            if (CATEGORY_SIGNS.equals(category))
+            {
+                return CATEGORY_BUILDING;
+            }
+
+            // Kirmod puts these two under Gameplay.
+            return KirModule.CATEGORY_WORLD.equals(category) || KirModule.CATEGORY_ITEMS.equals(category) ? null : super.getParentCategory(category);
         }
     };
 
@@ -91,6 +167,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleBetaMobWandering BETA_MOB_WANDERING = new KirModuleBetaMobWandering();
     public static final KirModuleCropCatchUp CROP_CATCH_UP = new KirModuleCropCatchUp();
     public static final KirModuleFurnaceCatchUp FURNACE_CATCH_UP = new KirModuleFurnaceCatchUp();
+    public static final KirModuleOfflineCatchUp OFFLINE_CATCH_UP = new KirModuleOfflineCatchUp();
     public static final KirModulePassiveSpawning PASSIVE_SPAWNING = new KirModulePassiveSpawning();
     public static final KirModulePassiveMobCap PASSIVE_MOB_CAP = new KirModulePassiveMobCap();
     public static final KirModulePassiveSpawnGround PASSIVE_SPAWN_GROUND = new KirModulePassiveSpawnGround();
@@ -125,21 +202,15 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         // Registration order is the order of the tabs and rows.
         mod_Kirmod.registerPlugin(PLUGIN);
         mod_Kirmod.registerModule(PLUGIN, JUMP_DELAY);
+        mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
+        mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
+
         mod_Kirmod.registerModule(PLUGIN, VERTICAL_LOGS);
         mod_Kirmod.registerModule(PLUGIN, SNEAK_PLACE);
         mod_Kirmod.registerModule(PLUGIN, BRIDGE_ASSIST);
-        mod_Kirmod.registerModule(PLUGIN, XP_PICKUP);
-        // After XP Pickup, which lets the next orb in at the end of its tick.
-        mod_Kirmod.registerModule(PLUGIN, XP_LIMIT);
-        mod_Kirmod.registerModule(PLUGIN, MOB_GRIEFING);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_IGNORE);
-        mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
         mod_Kirmod.registerModule(PLUGIN, BLOCK_REACH);
         mod_Kirmod.registerModule(PLUGIN, MULTI_REACH);
-        mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
-        mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
+
         mod_Kirmod.registerModule(PLUGIN, SHEARS_HARVEST);
         mod_Kirmod.registerModule(PLUGIN, FARMLAND_PROTECT);
         // Before the sizes it limits: settings are read in this order.
@@ -149,31 +220,49 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, AREA_INVENTORY);
         mod_Kirmod.registerModule(PLUGIN, AREA_TILLING);
         mod_Kirmod.registerModule(PLUGIN, AREA_HARVESTING);
+        mod_Kirmod.registerModule(PLUGIN, CROP_CATCH_UP);
+        mod_Kirmod.registerModule(PLUGIN, FURNACE_CATCH_UP);
+        mod_Kirmod.registerModule(PLUGIN, OFFLINE_CATCH_UP);
+
+        mod_Kirmod.registerModule(PLUGIN, PAINTING_PICKER);
+        mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);
+        mod_Kirmod.registerModule(PLUGIN, SIGN_ITEMS);
+
+        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_RANGE);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_MAGNET_IGNORE);
+
+        mod_Kirmod.registerModule(PLUGIN, XP_PICKUP);
+        // After XP Pickup, which lets the next orb in at the end of its tick.
+        mod_Kirmod.registerModule(PLUGIN, XP_LIMIT);
+
         mod_Kirmod.registerModule(PLUGIN, STACK_SIZES);
         mod_Kirmod.registerModule(PLUGIN, EXTRA_RECIPES);
         mod_Kirmod.registerModule(PLUGIN, FISHING);
         mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER);
         mod_Kirmod.registerModule(PLUGIN, AUTO_TRADER_SPEED);
-        mod_Kirmod.registerModule(PLUGIN, PAINTING_PICKER);
         mod_Kirmod.registerModule(PLUGIN, CRAFTING_GRID_STORAGE);
-        mod_Kirmod.registerModule(PLUGIN, SIGN_EDITING);
-        mod_Kirmod.registerModule(PLUGIN, SIGN_ITEMS);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_DESPAWN);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_COUNTER);
-        mod_Kirmod.registerModule(PLUGIN, ITEM_WARNING);
+
         mod_Kirmod.registerModule(PLUGIN, LAVA_DECAY);
         mod_Kirmod.registerModule(PLUGIN, INFINITE_WATER);
         mod_Kirmod.registerModule(PLUGIN, TRIPWIRE_TRANSMUTATION);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_DESPAWN);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_COUNTER);
+        mod_Kirmod.registerModule(PLUGIN, ITEM_WARNING);
+
+        mod_Kirmod.registerModule(PLUGIN, MOB_GRIEFING);
         mod_Kirmod.registerModule(PLUGIN, BETA_MOB_WANDERING);
-        mod_Kirmod.registerModule(PLUGIN, CROP_CATCH_UP);
-        mod_Kirmod.registerModule(PLUGIN, FURNACE_CATCH_UP);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWNING);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_MOB_CAP);
         mod_Kirmod.registerModule(PLUGIN, PASSIVE_SPAWN_GROUND);
+
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED);
         mod_Kirmod.registerModule(PLUGIN, MINECART_SPEED_LIMIT);
+
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
+        mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
+
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
         registerModuleKey("Freecam", 21, FREECAM);

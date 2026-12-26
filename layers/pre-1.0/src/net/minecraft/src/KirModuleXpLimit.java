@@ -32,7 +32,7 @@ public class KirModuleXpLimit extends KirModule
 
     public String getCategory()
     {
-        return CATEGORY_GAMEPLAY;
+        return mod_KirmodExtras.CATEGORY_XP;
     }
 
     public String[] getTooltip()
