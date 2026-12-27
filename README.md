@@ -32,15 +32,16 @@ Everything is a setting in Extras' section of Kirmod's settings screen (or a `/c
 
 A feature your Minecraft version can't use is hidden, as Kirmod's own are: turn on Kirmod's **Interface > Show Unsupported Features** to list them, grayed out, each with the reason in its tooltip.
 
-The headings below are the tabs of Extras' section.
+Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Building, Farming, Item Magnet, XP, Items & Trading, World and Mobs are groups in the Gameplay tab.
 
 ### Gameplay
 
 | Feature | What it does |
 |:--|:--|
 | **Mining Delay · Jump Delay** | Shortens vanilla's pause between mining blocks, or between jumps. |
+| **Fullbright** | Every block drawn at full light. Key: U. |
 
-### Building
+#### Building
 
 | Feature | What it does |
 |:--|:--|
@@ -52,7 +53,7 @@ The headings below are the tabs of Extras' section.
 | **Sign Editing** | Right-click a placed sign to change its text. |
 | **Sign Item Display** | A sign that just names an item shows the item instead. |
 
-### Farming
+#### Farming
 
 | Feature | What it does |
 |:--|:--|
@@ -67,21 +68,21 @@ The headings below are the tabs of Extras' section.
 | **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
 | **Offline Catch-Up** | Crop and Furnace Catch-Up also count the real time the world was closed, from when you switch this on. |
 
-### Item Magnet
+#### Item Magnet
 
 | Feature | What it does |
 |:--|:--|
 | **Item Magnet** | Pulls dropped items to you through walls, within a set range. Key: L. |
 | **Item Magnet Ignore** | Items the magnet leaves on the ground, such as cactus or eggs, picked from a searchable list. |
 
-### XP
+#### XP
 
 | Feature | What it does |
 |:--|:--|
 | **XP Pickup** | Absorbs every touching experience orb at once. Key: K. |
 | **XP Limit** | Leaves experience orbs alone once you reach a set level, 1 to 100, such as the 30 (50 before 1.3) the best enchantments take. |
 
-### Items & Trading
+#### Items & Trading
 
 | Feature | What it does |
 |:--|:--|
@@ -92,7 +93,7 @@ The headings below are the tabs of Extras' section.
 | **Auto Trader** | Makes a villager trade many times at once, or hold N to repeat. |
 | **Auto Trade Speed** | How fast Auto Trader goes: speeding up as it runs (as before), a fixed 1 to 50 trades per second, or Instant. |
 
-### World
+#### World
 
 | Feature | What it does |
 |:--|:--|
@@ -101,7 +102,7 @@ The headings below are the tabs of Extras' section.
 | **Item Despawn Time** | How long items lie on the ground: 30 seconds to 2 hours, or never. Vanilla is 5 minutes. |
 | **Item Counter · Item Warning** | Shows how many items (a stack counts as one) are on the ground, and says in chat when there are more than a set number, 500 by default. |
 
-### Mobs
+#### Mobs
 
 | Feature | What it does |
 |:--|:--|
@@ -120,7 +121,6 @@ The headings below are the tabs of Extras' section.
 | Feature | What it does |
 |:--|:--|
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
-| **Fullbright** | Every block drawn at full light. Key: U. |
 
 ### Recipe Book
 

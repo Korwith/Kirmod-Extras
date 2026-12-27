@@ -4,7 +4,7 @@ package net.minecraft.src;
  * Kirmod Extras: the first Kirmod plugin (see KirPlugin). Gameplay features that used to be part of
  * Kirmod itself, in their own "Kirmod Extras" section of the settings screen's sidebar:
  *
- *   - Gameplay: Jump Delay, Mining Delay, Sleep Instant
+ * The Gameplay tab: Jump Delay, Mining Delay, Sleep Instant, Fullbright, then a labelled group each for
  *   - Building: Vertical Logs, Sneak Place, Bridge Assist, Block Reach, Multi-Directional Reach, Painting Picker;
  *     Signs: Sign Editing, Sign Item Display
  *   - Farming: Shears Harvesting, Farmland Protect and the Area settings; Catch-Up: Crop, Furnace and Offline Catch-Up
@@ -13,8 +13,9 @@ package net.minecraft.src;
  *   - Items & Trading: Stack Sizes, Extra Recipes, Fishing Loot, Auto Trader and its speed, Crafting Grid Storage
  *   - World: Lava Decay, Infinite Water, Tripwire Transmutation; Dropped Items: Item Despawn Time, Counter, Warning
  *   - Mobs: Mob Griefing, Beta Mob Wandering; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
+ * The other tabs:
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
- *   - Camera: Freecam, Freecam Speed, Fullbright
+ *   - Camera: Freecam, Freecam Speed
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
@@ -31,8 +32,8 @@ package net.minecraft.src;
 public class mod_KirmodExtras extends KirExtrasBaseMod
 {
     /**
-     * Extras' own tabs. Gameplay, World, Items & Trading and Camera are the names Kirmod uses too; in Extras' section
-     * each of them is a tab (see getParentCategory below).
+     * A tab of its own, like Gameplay, Camera and Recipe Book. The other categories are labelled groups in the Gameplay
+     * tab (see getParentCategory below), as Kirmod's Performance and Visuals are in General.
      */
     public static final String CATEGORY_MINECARTS = "Minecarts";
 
@@ -67,7 +68,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
 
     /** Each category, then what it is for (its tooltip). */
     private static final String[] CATEGORY_DESCRIPTIONS = new String[] {
-        KirModule.CATEGORY_GAMEPLAY, "How you move, mine and sleep.",
+        KirModule.CATEGORY_GAMEPLAY, "How you move, mine and see, then building, farming, the item magnet, XP, items, the world and mobs.",
         CATEGORY_BUILDING, "Placing blocks, how far you reach, paintings and signs.",
         CATEGORY_SIGNS, "Editing placed signs, and signs that show the item they name.",
         CATEGORY_FARMING, "Planting, tilling and harvesting whole squares, protecting farmland, and crops and furnaces catching up on the time you were away.",
@@ -85,7 +86,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         CATEGORY_MOB_SPAWNING, "How animals spawn: like hostile mobs, at any light level, with a higher cap.",
 //#endif
         CATEGORY_MINECARTS, "Faster minecarts on rails.",
-        KirModuleIsometric.CATEGORY_CAMERA, "Seeing in the dark, and flying the camera away from the player.",
+        KirModuleIsometric.CATEGORY_CAMERA, "Freecam: fly the camera away from the player.",
         CATEGORY_RECIPE_BOOK, "The recipe book and what it shows."
     };
 
@@ -130,8 +131,13 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
                 return CATEGORY_BUILDING;
             }
 
-            // Kirmod puts these two under Gameplay.
-            return KirModule.CATEGORY_WORLD.equals(category) || KirModule.CATEGORY_ITEMS.equals(category) ? null : super.getParentCategory(category);
+            if (CATEGORY_BUILDING.equals(category) || CATEGORY_FARMING.equals(category) || CATEGORY_ITEM_MAGNET.equals(category) || CATEGORY_XP.equals(category) || CATEGORY_MOBS.equals(category))
+            {
+                return KirModule.CATEGORY_GAMEPLAY;
+            }
+
+            // World and Items & Trading are under Gameplay in Kirmod too.
+            return super.getParentCategory(category);
         }
     };
 
@@ -204,6 +210,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, JUMP_DELAY);
         mod_Kirmod.registerModule(PLUGIN, MINING_DELAY);
         mod_Kirmod.registerModule(PLUGIN, SLEEP_INSTANT);
+        mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
 
         mod_Kirmod.registerModule(PLUGIN, VERTICAL_LOGS);
         mod_Kirmod.registerModule(PLUGIN, SNEAK_PLACE);
@@ -261,7 +268,6 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
 
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
-        mod_Kirmod.registerModule(PLUGIN, FULLBRIGHT);
 
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
