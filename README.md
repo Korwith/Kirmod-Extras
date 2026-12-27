@@ -66,7 +66,7 @@ Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Buil
 | **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
 | **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
 | **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
-| **Offline Catch-Up** | Crop and Furnace Catch-Up also count the real time the world was closed, from when you switch this on. |
+| **Offline Catch-Up** | Crop and Furnace Catch-Up also count the real time the world was closed or the game was paused, from when you switch this on. |
 
 #### Item Magnet
 
@@ -121,6 +121,9 @@ Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Buil
 | Feature | What it does |
 |:--|:--|
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
+| **Freecam Chunk Loading** | Loads the world around the camera, and generates new chunks wherever it flies. |
+| **Freecam Block Selection** | Break, place and use blocks with the camera's crosshair, within your body's reach. |
+| **Freecam Reach** | Lets Freecam Block Selection reach the blocks near the camera, however far from your body. |
 
 ### Recipe Book
 
@@ -143,6 +146,8 @@ Most features work on every version. These are the exceptions:
 | Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Freecam Block Selection · Freecam Reach | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Freecam Chunk Loading | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | — | — |
 
@@ -152,7 +157,7 @@ Most features work on every version. These are the exceptions:
 
 Things to know:
 
-- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs, block reach...) work in singleplayer and on a LAN world you host.
+- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs, block reach, Freecam Reach and Chunk Loading...) work in singleplayer and on a LAN world you host.
 - **Before 1.3** there is no LAN, so world features are singleplayer only.
 - Items, blocks and recipes a version doesn't have yet are simply left out.
 - **Alpha**: what Alpha can't have is hidden like everywhere else (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).

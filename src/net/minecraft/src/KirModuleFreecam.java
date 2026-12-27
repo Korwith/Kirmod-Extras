@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 /**
  * Freecam: "On" detaches the camera from the player. The player stays exactly where it is (and is drawn
  * there), while the camera flies with the movement keys through blocks, the ground and the sky, at
- * Freecam Speed. See KirCamera.
+ * Freecam Speed. See KirCamera; KirFreecam adds selecting blocks and loading chunks.
  *
  * The Freecam key (Y by default, in Controls) switches it too. It always starts off, and turns itself
  * off when you change worlds or respawn.
@@ -30,8 +30,13 @@ public class KirModuleFreecam extends KirModule
         return new String[] {
             "Lets the camera fly away from you: through blocks, under the ground, up into the sky. You stay where you are.",
             describeValue("Off", "the camera is your eyes."),
-            describeValue("On", "the movement keys fly the camera; jump goes up and sneak goes down. You can't break or use blocks while it is on."),
-            note("The Freecam key (Y, see Controls) switches it on and off. Only chunks near you are loaded.")
+            describeValue("On", "the movement keys fly the camera; jump goes up and sneak goes down."),
+            note("The Freecam key (Y, see Controls) switches it on and off."),
+//#if MC < 1.3
+            note("Freecam Block Selection lets you break and use blocks with it.")
+//#else
+            note("Freecam Block Selection lets you break and use blocks with it, and Freecam Chunk Loading loads the world around it. Without that only chunks near you are loaded.")
+//#endif
         };
     }
 
@@ -53,6 +58,8 @@ public class KirModuleFreecam extends KirModule
             // A new world or a respawn ended it.
             this.setValue(0);
         }
+
+        KirFreecam.update(mc);
     }
 }
 //#endif

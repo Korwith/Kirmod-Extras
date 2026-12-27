@@ -18,6 +18,8 @@ import net.minecraft.client.Minecraft;
  * which checks those against these settings from the server's own copy of the player. The client only reaches further
  * once that is there. Before 1.3, and with Integrated Server Off, the clicks act on the world itself and there is no
  * server to ask. On someone else's server, whose limits can't be changed, the reach stays vanilla.
+ *
+ * Freecam Reach uses the server's half too: there the distance is measured from Freecam's camera (KirFreecam).
  */
 public final class KirReach
 {
@@ -47,22 +49,32 @@ public final class KirReach
 //#endif
     }
 
-    /** Client thread, every frame (either module's update). */
+    /** Whether the server must take clicks vanilla's refuses: for either setting, or Freecam Reach. */
+    private static boolean needsServer()
+    {
+        return isExtended() || mod_KirmodExtras.FREECAM_REACH.isOn();
+    }
+
+    /** Client thread, every frame (each module's update). */
     static void update(Minecraft mc)
     {
-        if (isExtended())
+        if (needsServer())
         {
             KirWorldHook.installAll(mc);
+        }
+
+        if (isExtended())
+        {
             KirInteraction.installClient(mc);
             KirReachControllers.install(mc);
         }
     }
 
-    /** Server thread, every tick of each world (either module's onServerWorldTick): gives the host KirReachServer. */
+    /** Server thread, every tick of each world (each module's onServerWorldTick): gives the host KirReachServer. */
     static void tickServer(World world)
     {
 //#if MC >= 1.3
-        if (!isExtended())
+        if (!needsServer())
         {
             return;
         }
@@ -80,7 +92,7 @@ public final class KirReach
     }
 
     /** Whether the world this client plays in takes clicks from further away. */
-    private static boolean worldAllows(Minecraft mc)
+    static boolean worldAllows(Minecraft mc)
     {
 //#if MC < 1.3
         return KirExtrasCompat.clicksActOnWorld(mc);
@@ -89,6 +101,27 @@ public final class KirReach
 //#endif
     }
 
+    /** The player's reach in blocks on the client, as the settings and the world they play in have it. */
+    static double clientReach(Minecraft mc)
+    {
+//#if MC < 1.3
+        double var1 = KirExtrasCompat.isCreative(mc.thePlayer) ? 5.0D : 4.0D;
+//#else
+        double var1 = KirExtrasCompat.isCreative(mc.thePlayer) ? 5.0D : 4.5D;
+//#endif
+        return isExtended() && worldAllows(mc) ? Math.max(var1, mod_KirmodExtras.BLOCK_REACH.getReach()) : var1;
+    }
+
+//#if MC >= b1.0
+    /** Whether the player can reach the block at x, y, z from where they stand, whichever way they look (Freecam's camera points at it). */
+    static boolean bodyReaches(Minecraft mc, int x, int y, int z)
+    {
+        double var4 = KirCompat.boundingBox(mc.thePlayer).minY;
+        boolean var6 = mod_KirmodExtras.MULTI_REACH.isOn() && worldAllows(mc);
+        return isWithin(mc.thePlayer.posX, var6 ? var4 : var4 + EYES, var6 ? var4 + HEIGHT : var4 + EYES, mc.thePlayer.posZ, clientReach(mc), x, y, z);
+    }
+
+//#endif
     /** The length of the crosshair's ray from the eyes; vanilla is what the game's own controller says. */
     static float rayLength(Minecraft mc, float vanilla)
     {
@@ -127,10 +160,16 @@ public final class KirReach
     {
         boolean var12 = mod_KirmodExtras.MULTI_REACH.isOn();
         double var13 = Math.max(vanilla, mod_KirmodExtras.BLOCK_REACH.getReach()) + SLACK;
-        double var15 = gap(px, px, (double)x);
-        double var17 = gap(var12 ? py : py + EYES, var12 ? py + HEIGHT : py + EYES, (double)y);
-        double var19 = gap(pz, pz, (double)z);
-        return var15 * var15 + var17 * var17 + var19 * var19 <= var13 * var13;
+        return isWithin(px, var12 ? py : py + EYES, var12 ? py + HEIGHT : py + EYES, pz, var13, x, y, z);
+    }
+
+    /** Whether the nearest point of the block at x, y, z is within reach of the upright line at px, pz from low to high. */
+    static boolean isWithin(double px, double low, double high, double pz, double reach, int x, int y, int z)
+    {
+        double var14 = gap(px, px, (double)x);
+        double var16 = gap(low, high, (double)y);
+        double var18 = gap(pz, pz, (double)z);
+        return var14 * var14 + var16 * var16 + var18 * var18 <= reach * reach;
     }
 
     /** The distance between low to high and the block from block to block + 1, on one axis. */
@@ -144,9 +183,22 @@ public final class KirReach
     {
 //#if MC < 1.3
         // The clicks act on the world itself: what the crosshair reached is right.
-        return isExtended();
+        return needsServer();
 //#else
-        return isExtended() && KirInteraction.isHost(player) && allows(player.posX, KirCompat.boundingBox(player).minY, player.posZ, KirExtrasCompat.isCreative(player) ? 5.0D : 4.5D, x, y, z);
+        return needsServer() && KirInteraction.isHost(player) && (isExtended() && allows(player.posX, KirCompat.boundingBox(player).minY, player.posZ, vanillaReach(player), x, y, z) || KirFreecam.reaches(player, x, y, z));
 //#endif
     }
+//#if MC >= 1.3
+
+    private static double vanillaReach(EntityPlayer player)
+    {
+        return KirExtrasCompat.isCreative(player) ? 5.0D : 4.5D;
+    }
+
+    /** The host's reach in blocks on the server, without any slack. */
+    static double hostReach(EntityPlayer player)
+    {
+        return Math.max(vanillaReach(player), mod_KirmodExtras.BLOCK_REACH.getReach());
+    }
+//#endif
 }

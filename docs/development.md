@@ -91,6 +91,7 @@ Features** is on, when they are listed grayed out with the reason in their toolt
 | --- | --- | --- |
 | Auto Trader, Auto Trade Speed | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Villagers only trade from 1.3. |
 | Tripwire Transmutation | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5, 1.8.8, 1.8.9 | Tripwire hooks and string came with 1.3; from 1.8 blocks are block states and the hooks only ever change tripwire, so the snapshots' data-value bug can't happen. |
+| Freecam Chunk Loading | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Before 1.3 the singleplayer world is the client's own, and drawing a chunk loads or generates it, so Freecam already does that wherever it flies (Alpha has no Freecam). |
 | Vertical Logs | Alpha, Beta 1.6.6, Beta 1.7.3, 1.0, 1.1, 1.2.3, 1.2.5 | Logs only face the way they are placed from 1.3; before, every log is upright already. |
 | XP Pickup, XP Limit | Alpha, Beta 1.6.6, Beta 1.7.3 | No experience before Beta 1.8. |
 | Jump Delay | Alpha, Beta 1.6.6, Beta 1.7.3 | No jump delay before Beta 1.8: holding jump already jumps again on landing. |
@@ -113,10 +114,13 @@ And these work with what the version has:
   1.4, so there sleeping and /time set don't change how long a chunk was away; crops' night light still uses the time
   of day). Furnaces are run in steps through Kirmod's `KirFurnaceBase` (Efficient Furnaces makes every furnace one), on every
   version the same; another furnace gets its own update tick by tick while it burns. Hoppers (from 1.5) aren't run.
-- **Offline Catch-Up** (`KirOfflineTime`) adds the real time the world was closed to both. `kirmod_offline.txt` in the
-  world's folder keeps when the world was last seen open and the total ticks it has been closed for; each chunk is saved
+- **Offline Catch-Up** (`KirOfflineTime`) adds the real time the world was closed or the game was paused to both. `kirmod_offline.txt` in the
+  world's folder keeps when the world was last seen open and the total ticks it has been closed or paused for; each chunk is saved
   with that total (`KirCropOffline`, `KirFurnaceOffline`), and is owed the difference. The world's clock isn't used for it,
-  as /time set can move that back before 1.4.
+  as /time set can move that back before 1.4. A pause is added on the first world tick after it (a gap between ticks
+  in which the client was paused), and each world's loaded chunks are then noted as owed it
+  (`KirCatchUpChunkLoader.settle`). During the pause the file's last seen time stays at its start, so quitting from the
+  pause menu counts it as time closed.
 - **Use Whole Inventory** moves stacks on the server's thread (`KirModuleAreaUse.refill`). Vanilla's click handling
   swallows slot changes made meanwhile, so the client is sent its whole inventory for a few ticks after each move, and
   Kirmod's Auto-Refill is held back while a square is being done (`KirExtrasCompat.cancelAutoRefill`).
@@ -128,6 +132,17 @@ And these work with what the version has:
   `KirReachServer`, which checks a click past that against the settings itself, from the server's own copy of the player,
   and leaves every other one to vanilla. The client only reaches further once that handler is in place. Before 1.3, and
   with Integrated Server Off, the clicks act on the world itself.
+- **Freecam Block Selection**, **Freecam Reach** (`KirFreecam`): Kirmod's camera (`KirCamera.Camera`) never points at a
+  block, so once Freecam has started it is swapped for a `KirFreecamCamera`, whose `rayTrace` gives the block to select;
+  the game outlines and clicks it with the player as usual. The ray starts outside the blocks the camera is in. Blocks near
+  the camera but out of the player's reach go through `KirReachServer` (above), which asks `KirFreecam.reaches`. The
+  camera also no longer finds the player's own body under the crosshair when Freecam starts inside it.
+- **Freecam Chunk Loading** (`KirFreecamChunks`, from 1.3) puts the host on the integrated server's lists of who is sent
+  each chunk around the camera (PlayerManager's PlayerInstance), 5 a tick, nearest first, next to the player's own square.
+  Before 1.7 it puts in Kirmod's `KirPlayerManager`, as vanilla's throws if a player is added to a list twice. From 1.7
+  chunks are only sent once ticked, which vanilla does near players only (`Chunk.func_150804_b`). With Integrated
+  Server Off it loads them into the world itself and keeps `KirLocalServer` from unloading them. Entities are still
+  tracked from the player, so mobs and items near a far camera aren't shown.
 - Before 1.3 the world-side modules work in singleplayer only (there is no LAN), and **Sign Editing** writes the sign
   directly, as the singleplayer world is the client's own.
 - **Passive Mob Cap**'s vanilla value is 10 on 1.8 (15 from Beta 1.8, 20 in Alpha).
@@ -147,7 +162,7 @@ block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names
 | --- | --- |
 | Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
-| Freecam, Freecam Speed | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
+| Freecam, Freecam Speed, Freecam Chunk Loading, Freecam Block Selection, Freecam Reach | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
 | Auto Trader, Auto Trade Speed, Tripwire Transmutation, Vertical Logs, XP Pickup, XP Limit, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
 | Fishing Loot, ghasts in Mob Griefing (Alpha 1.1.2_01) | No fishing rods and no Nether before Alpha 1.2. |
 | Passive Mob Cap (Alpha 1.1.2_01) | Its animal cap is the player controller's SpawnerAnimals, counted over the whole world, not a creature type's cap. |

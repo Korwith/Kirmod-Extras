@@ -167,6 +167,11 @@ public class KirModuleCropCatchUp extends KirModule
         if (var5 instanceof KirCatchUpChunkLoader)
         {
             setRecording((KirCatchUpChunkLoader)var5, var8, var9);
+
+            if (((KirCatchUpChunkLoader)var5).needsSettling())
+            {
+                ((KirCatchUpChunkLoader)var5).settle(loadedChunks(var2), KirExtrasCompat.chunkClock(var2));
+            }
         }
 
         if (!var8 && !var9)
@@ -277,35 +282,41 @@ public class KirModuleCropCatchUp extends KirModule
         }
     }
 
+    /** The chunks the world has loaded now; none if they can't be read. */
+    private static List loadedChunks(World world)
+    {
+        try
+        {
+//#if MC < b1.0
+            List var1 = new ArrayList();
+            Chunk[] var2 = (Chunk[])fieldLoadedChunks.get(provider(world));
+
+            for (int var3 = 0; var2 != null && var3 < var2.length; ++var3)
+            {
+                if (var2[var3] != null)
+                {
+                    var1.add(var2[var3]);
+                }
+            }
+
+            return var1;
+//#else
+            return new ArrayList((List)fieldLoadedChunks.get(provider(world)));
+//#endif
+        }
+        catch (Exception var5)
+        {
+            return new ArrayList();
+        }
+    }
+
     /**
      * Notes the save time of every chunk the world loaded before its loader was swapped, from disk; with offlineOnly,
      * only the time the world was closed (KirOfflineTime).
      */
     private void backfill(World world, KirCatchUpChunkLoader loader, boolean offlineOnly)
     {
-        List var3;
-
-        try
-        {
-//#if MC < b1.0
-            var3 = new ArrayList();
-            Chunk[] var10 = (Chunk[])fieldLoadedChunks.get(provider(world));
-
-            for (int var11 = 0; var10 != null && var11 < var10.length; ++var11)
-            {
-                if (var10[var11] != null)
-                {
-                    var3.add(var10[var11]);
-                }
-            }
-//#else
-            var3 = new ArrayList((List)fieldLoadedChunks.get(provider(world)));
-//#endif
-        }
-        catch (Exception var9)
-        {
-            return;
-        }
+        List var3 = loadedChunks(world);
 
         for (int var4 = 0; var4 < var3.size(); ++var4)
         {

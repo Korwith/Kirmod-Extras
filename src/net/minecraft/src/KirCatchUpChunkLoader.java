@@ -2,6 +2,7 @@ package net.minecraft.src;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -19,7 +20,7 @@ import java.util.Map;
  * if they have not caught up yet), and is read instead of LastUpdate when it is there. Vanilla writes a chunk's tag
  * afresh, so a chunk saved without this loader has no KirFurnaceUpdate, and LastUpdate is right again.
  *
- * With Offline Catch-Up, "KirCropOffline" and "KirFurnaceOffline" hold how long the world had been closed for in all
+ * With Offline Catch-Up, "KirCropOffline" and "KirFurnaceOffline" hold how long the world had been closed or paused for in all
  * when the chunk's crops and furnaces last ran (KirOfflineTime), kept in the same way.
  *
  * Both run on the server thread; the maps are synchronized anyway because saves are handed to the file
@@ -52,6 +53,13 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
     volatile boolean recordingFurnaces = false;
 
     final File saveLocation;
+
+    /**
+     * The KirOfflineTime total the loaded chunks have caught up to, or are noted in pending and furnaces as owed from
+     * (see settle). Chunks are saved with this, not the current total: a pause is added to that before this loader's
+     * world has noted its chunks.
+     */
+    private volatile long settled = KirOfflineTime.total();
 
     public KirCatchUpChunkLoader(File saveLocation)
     {
@@ -110,8 +118,8 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
 
             if (KirOfflineTime.isStarted())
             {
-                var3.setLong(CROP_OFFLINE, var5 != null ? var5[1] : KirOfflineTime.total());
-                var3.setLong(FURNACE_OFFLINE, var6 != null ? var6[2] : KirOfflineTime.total());
+                var3.setLong(CROP_OFFLINE, var5 != null ? var5[1] : this.settled);
+                var3.setLong(FURNACE_OFFLINE, var6 != null ? var6[2] : this.settled);
             }
         }
     }
@@ -170,6 +178,48 @@ public class KirCatchUpChunkLoader extends KirAnvilChunkLoaderBase
                 this.furnaces.put(var6, new long[] {now, now, var9});
             }
         }
+    }
+
+    /** Whether the game was paused since the loaded chunks were last settled. */
+    boolean needsSettling()
+    {
+        return this.settled != KirOfflineTime.total();
+    }
+
+    /**
+     * After a pause: notes the loaded chunks as owed the time of it. Those still waiting to catch up are owed it
+     * already, as what they are owed goes by the total they were noted with.
+     */
+    void settle(List chunks, long now)
+    {
+        long var4 = this.settled;
+
+        if (KirOfflineTime.owed(var4) > 0L)
+        {
+            for (int var6 = 0; var6 < chunks.size(); ++var6)
+            {
+                Chunk var7 = (Chunk)chunks.get(var6);
+                Long var8 = Long.valueOf(key(var7.xPosition, var7.zPosition));
+
+                synchronized (this.pending)
+                {
+                    if (this.recording && !this.pending.containsKey(var8))
+                    {
+                        this.pending.put(var8, new long[] {now, var4});
+                    }
+                }
+
+                synchronized (this.furnaces)
+                {
+                    if (this.recordingFurnaces && !this.furnaces.containsKey(var8))
+                    {
+                        this.furnaces.put(var8, new long[] {now, now, var4});
+                    }
+                }
+            }
+        }
+
+        this.settled = KirOfflineTime.total();
     }
 
     /** A chunk's key in pending: x in the low 32 bits, z in the high ones (1.3's ChunkCoordIntPair.chunkXZ2Int; Beta 1.7.3's packs them otherwise). */

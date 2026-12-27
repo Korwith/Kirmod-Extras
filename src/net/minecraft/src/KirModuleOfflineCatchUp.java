@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Offline Catch-Up: Crop Catch-Up and Furnace Catch-Up also count the real time the world was closed (you left the
- * world, or quit the game), 20 ticks a second, as if the game had been left running. Off (the default), only time in
- * the open world counts. KirOfflineTime measures it; KirModuleCropCatchUp adds it to what each chunk was away for.
+ * world, or quit the game) or the game was paused, 20 ticks a second, as if it had been left running. Off (the default), only time the
+ * world runs counts. KirOfflineTime measures it; KirModuleCropCatchUp adds it to what each chunk was away for.
  */
 public class KirModuleOfflineCatchUp extends KirModule
 {
@@ -27,10 +27,10 @@ public class KirModuleOfflineCatchUp extends KirModule
     public String[] getTooltip()
     {
         return new String[] {
-            "Whether Crop Catch-Up and Furnace Catch-Up also count the real time you were out of the game.",
-            describeValue("Off", "only time in the open world counts."),
-            describeValue("On", "when you come back to a world, crops have grown and furnaces have smelted for as long as it was closed, as if you had left the game running."),
-            note("Needs Crop Catch-Up, Furnace Catch-Up or both switched on. Counts from when you switch this on; pausing doesn't count. Works in singleplayer worlds and ones you host.")
+            "Whether Crop Catch-Up and Furnace Catch-Up also count the real time you were out of the game or had it paused.",
+            describeValue("Off", "only time the world is running counts."),
+            describeValue("On", "when you come back to a world, crops have grown and furnaces have smelted for as long as it was closed, as if you had left the game running. The same when you unpause."),
+            note("Needs Crop Catch-Up, Furnace Catch-Up or both switched on. Counts from when you switch this on. Works in singleplayer worlds and ones you host.")
         };
     }
 
@@ -79,7 +79,7 @@ public class KirModuleOfflineCatchUp extends KirModule
             // Someone else's server has no such time.
             if (mc.theWorld != null && (KirExtrasCompat.clicksActOnWorld(mc) || KirInteraction.isOnIntegratedServer(mc)))
             {
-                KirOfflineTime.frame(mc.theWorld);
+                KirOfflineTime.frame(mc.theWorld, KirCompat.isGamePaused(mc));
             }
         }
     }

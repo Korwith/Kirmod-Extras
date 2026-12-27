@@ -830,6 +830,18 @@ public final class KirExtrasCompat
     }
 //#endif
 
+//#if MC >= b1.0
+    /** The first block on the way from one point to another, water and lava aside, or null (World.rayTraceBlocks; clip in 1.6). */
+    public static MovingObjectPosition rayTrace(World world, Vec3 from, Vec3 to)
+    {
+//#if MC < 1.6 || MC >= 1.7
+        return world.rayTraceBlocks(from, to);
+//#else
+        return world.clip(from, to);
+//#endif
+    }
+//#endif
+
     /** The block ID at x, y, z of a 16-block section (ExtendedBlockStorage.getExtBlockID; the block from 1.7). */
 //#if MC >= 1.2
     public static int blockIdIn(ExtendedBlockStorage storage, int x, int y, int z)

@@ -158,6 +158,11 @@ public class KirModuleCropCatchUp extends KirModule
         if (var5 instanceof KirCatchUpChunkLoader)
         {
             setRecording((KirCatchUpChunkLoader)var5, var8, var9);
+
+            if (((KirCatchUpChunkLoader)var5).needsSettling())
+            {
+                ((KirCatchUpChunkLoader)var5).settle(loadedChunks(var2), KirExtrasCompat.chunkClock(var2));
+            }
         }
 
         if (!var8 && !var9)
@@ -277,22 +282,26 @@ public class KirModuleCropCatchUp extends KirModule
         }
     }
 
+    /** The chunks the world has loaded now; none if they can't be read. */
+    private static List loadedChunks(WorldServer world)
+    {
+        try
+        {
+            return new ArrayList((List)fieldLoadedChunks.get(world.theChunkProviderServer));
+        }
+        catch (Exception var5)
+        {
+            return new ArrayList();
+        }
+    }
+
     /**
      * Notes the save time of every chunk the world loaded before its loader was swapped, from disk; with offlineOnly,
      * only the time the world was closed (KirOfflineTime).
      */
     private void backfill(WorldServer world, KirCatchUpChunkLoader loader, boolean offlineOnly)
     {
-        List var3;
-
-        try
-        {
-            var3 = new ArrayList((List)fieldLoadedChunks.get(world.theChunkProviderServer));
-        }
-        catch (Exception var9)
-        {
-            return;
-        }
+        List var3 = loadedChunks(world);
 
         for (int var4 = 0; var4 < var3.size(); ++var4)
         {

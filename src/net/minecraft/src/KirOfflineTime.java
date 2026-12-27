@@ -7,16 +7,19 @@ import java.lang.ref.WeakReference;
 import java.util.Properties;
 
 /**
- * How long a world has been closed for, for Offline Catch-Up (KirModuleOfflineCatchUp): Crop and Furnace Catch-Up measure
- * with the world's own clock, which stands still while the world is closed.
+ * How long a world has been closed or paused for, for Offline Catch-Up (KirModuleOfflineCatchUp): Crop and Furnace
+ * Catch-Up measure with the world's own clock, which stands still while the world is closed and while the game is paused.
  *
  * A small file in the world's folder (kirmod_offline.txt) keeps when the world was last seen open and the total of the
- * ticks it has been closed for. Every chunk is saved with what that total was when its crops and its furnaces last
+ * ticks it has been closed or paused for. Every chunk is saved with what that total was when its crops and its furnaces last
  * ran (KirCatchUpChunkLoader), so what a chunk is owed is the total now less its own, however many times the world was
  * closed meanwhile, and whatever sleeping or /time set did to the clock.
  *
- * The time counts from when the setting is switched on. Pausing doesn't count: the world is still open then, and the
- * file is kept up to date from the client's frames too.
+ * A pause is added on the first world tick after it, and the chunks that were loaded all along are then owed it
+ * (KirCatchUpChunkLoader.settle). Until then the file says the world was last seen when the pause began, so leaving the
+ * world from the pause menu counts the pause as time closed.
+ *
+ * The time counts from when the setting is switched on.
  */
 public final class KirOfflineTime
 {
@@ -28,6 +31,9 @@ public final class KirOfflineTime
     /** Shorter times closed are left out: up to SAVE_MS of them the world was really open. */
     private static final long MIN_CLOSED_MS = 10000L;
 
+    /** Shorter pauses are left out (as KirModuleCropCatchUp.MIN_GAP would). */
+    private static final long MIN_PAUSED_MS = 1000L;
+
     private static final long TICK_MS = 50L;
 
     /** The game (KirExtrasCompat.gameSession) the rest is about. */
@@ -38,9 +44,13 @@ public final class KirOfflineTime
     private static boolean started;
     private static boolean on;
 
-    /** Ticks the world has been closed for in all. */
+    /** Ticks the world has been closed or paused for in all. */
     private static long total;
     private static long lastSeen;
+
+    /** When a world of the game last ticked, and whether the client was paused since. */
+    private static long lastTick;
+    private static boolean pausedSinceTick;
 
     /** The world's clock (KirExtrasCompat.chunkClock) when the file was made. */
     private static long startClock;
@@ -56,12 +66,15 @@ public final class KirOfflineTime
         }
 
         on = mod_KirmodExtras.OFFLINE_CATCH_UP.isOn();
+        long var3 = System.currentTimeMillis();
 
         if (session.get() != var2)
         {
             session = new WeakReference(var2);
             // The other dimensions save in a folder of their own (DIM-1, DIM1) in the world's.
             folder = chunkDir.getName().startsWith("DIM") ? chunkDir.getParentFile() : chunkDir;
+            lastTick = 0L;
+            pausedSinceTick = false;
             open();
         }
 
@@ -75,14 +88,54 @@ public final class KirOfflineTime
                 startClock = KirExtrasCompat.chunkClock(world);
             }
 
+            if (pausedSinceTick && lastTick > 0L)
+            {
+                // Not the part of the pause before the setting was switched on.
+                long var5 = var3 - Math.max(lastTick, mod_KirmodExtras.OFFLINE_CATCH_UP.onSince());
+
+                if (var5 >= MIN_PAUSED_MS)
+                {
+                    total += var5 / TICK_MS;
+                    // Saved right away, with the new total.
+                    lastSeen = 0L;
+                }
+            }
+
             seen();
         }
+
+        lastTick = var3;
+        pausedSinceTick = false;
     }
 
     /** Each frame, also while the game is paused and no world ticks. Client thread. */
-    static synchronized void frame(World world)
+    static synchronized void frame(World world, boolean paused)
     {
-        if (on && started && world != null && session.get() != null && session.get() == KirExtrasCompat.gameSession(world))
+        if (world == null || session.get() == null || session.get() != KirExtrasCompat.gameSession(world))
+        {
+            return;
+        }
+
+        if (paused)
+        {
+            pausedSinceTick = true;
+        }
+
+        if (!on || !started)
+        {
+            return;
+        }
+
+        if (paused && lastTick > 0L && System.currentTimeMillis() - lastTick >= MIN_PAUSED_MS)
+        {
+            // The world stands still: last seen when it last ticked, in case it is left without ticking again.
+            if (lastSeen != lastTick)
+            {
+                lastSeen = lastTick;
+                save();
+            }
+        }
+        else
         {
             seen();
         }
@@ -181,7 +234,7 @@ public final class KirOfflineTime
 
             try
             {
-                var0.store(var3, "Kirmod Extras, Offline Catch-Up: how long this world has been closed");
+                var0.store(var3, "Kirmod Extras, Offline Catch-Up: how long this world has been closed or paused");
             }
             finally
             {
@@ -229,7 +282,7 @@ public final class KirOfflineTime
         return started && level.hasKey("LastUpdate") && level.getLong("LastUpdate") <= startClock ? 0L : total;
     }
 
-    /** The ticks the world was closed for since a chunk was saved with savedTotal; 0 while the setting is off. */
+    /** The ticks the world was closed or paused for since a chunk was saved with savedTotal; 0 while the setting is off. */
     static synchronized long owed(long savedTotal)
     {
         return on && started ? Math.max(0L, total - savedTotal) : 0L;

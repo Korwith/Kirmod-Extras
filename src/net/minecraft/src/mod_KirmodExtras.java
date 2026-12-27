@@ -15,7 +15,7 @@ package net.minecraft.src;
  *   - Mobs: Mob Griefing, Beta Mob Wandering; Mob Spawning: Passive Spawning, Passive Mob Cap, Passive Spawn Ground
  * The other tabs:
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
- *   - Camera: Freecam, Freecam Speed
+ *   - Camera: Freecam, Freecam Speed, Freecam Chunk Loading, Freecam Block Selection, Freecam Reach
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
  *     own plugin, Kirmod Recipe Book; its settings keep their keys)
  *
@@ -181,6 +181,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleMinecartSpeedLimit MINECART_SPEED_LIMIT = new KirModuleMinecartSpeedLimit();
     public static final KirModuleFreecam FREECAM = new KirModuleFreecam();
     public static final KirModuleFreecamSpeed FREECAM_SPEED = new KirModuleFreecamSpeed();
+    public static final KirModuleFreecamChunks FREECAM_CHUNKS = new KirModuleFreecamChunks();
+    public static final KirModuleFreecamSelect FREECAM_SELECT = new KirModuleFreecamSelect();
+    public static final KirModuleFreecamReach FREECAM_REACH = new KirModuleFreecamReach();
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
     public static final KirModuleSleepInstant SLEEP_INSTANT = new KirModuleSleepInstant();
@@ -268,6 +271,9 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
 
         mod_Kirmod.registerModule(PLUGIN, FREECAM);
         mod_Kirmod.registerModule(PLUGIN, FREECAM_SPEED);
+        mod_Kirmod.registerModule(PLUGIN, FREECAM_CHUNKS);
+        mod_Kirmod.registerModule(PLUGIN, FREECAM_SELECT);
+        mod_Kirmod.registerModule(PLUGIN, FREECAM_REACH);
 
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
