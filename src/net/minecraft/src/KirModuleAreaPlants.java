@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Area Plants: which plants Area Planting and Area Harvesting work on, any number of them at once. The settings screen
+ * Area Plants: which plants Area Planting, Area Bone Meal and Area Harvesting work on, any number of them at once. The settings screen
  * shows a dropdown under the row, like Kirmod's Grass Color's, with a tile per plant; clicking a tile switches it.
  *
  * A module's value is one of a fixed list, so the row's only value is the count ("5 of 7", which clicking the row
@@ -56,10 +56,10 @@ public class KirModuleAreaPlants extends KirModule
     public String[] getTooltip()
     {
         return new String[] {
-            "Which plants Area Planting and Area Harvesting work on. Open the arrow and click the plants to switch each on or off.",
+            "Which plants Area Planting, Area Bone Meal and Area Harvesting work on. Open the arrow and click the plants to switch each on or off.",
             describeValue("Pumpkins, Melons", "only the fruit is harvested, never the stem it grew on, and only fruit next to its stem: ones you placed are left alone. Seeds are planted in every other row, so the fruit has room."),
-            describeValue("Sugar Cane", "the bottom block is left to grow back. It is planted only next to water."),
-            note("A plant that is off is planted and broken one at a time, as in vanilla. On other people's servers, pumpkins and melons are always broken one at a time.")
+            describeValue("Sugar Cane", "the bottom block is left to grow back. It is planted only next to water, and takes no bone meal here."),
+            note("A plant that is off is planted, bone mealed and broken one at a time, as in vanilla. On other people's servers, pumpkins and melons are always broken one at a time.")
         };
     }
 

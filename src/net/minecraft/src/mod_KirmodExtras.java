@@ -40,7 +40,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     /** Placing blocks and how far you reach. */
     public static final String CATEGORY_BUILDING = "Building";
 
-    /** Planting, tilling and harvesting. */
+    /** Planting, bone mealing, tilling and harvesting. */
     public static final String CATEGORY_FARMING = "Farming";
 
     /** Under Farming: crops and furnaces going on while you are away. */
@@ -71,7 +71,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         KirModule.CATEGORY_GAMEPLAY, "How you move, mine and see, then building, farming, the item magnet, XP, items, the world and mobs.",
         CATEGORY_BUILDING, "Placing blocks, how far you reach, paintings and signs.",
         CATEGORY_SIGNS, "Editing placed signs, and signs that show the item they name.",
-        CATEGORY_FARMING, "Planting, tilling and harvesting whole squares, protecting farmland, and crops and furnaces catching up on the time you were away.",
+        CATEGORY_FARMING, "Planting, bone mealing, tilling and harvesting whole squares, protecting farmland, and crops and furnaces catching up on the time you were away.",
         CATEGORY_CATCH_UP, "Crops growing and furnaces smelting for the time you were away, or out of the game.",
         CATEGORY_ITEM_MAGNET, "Pulling dropped items to you: how far, and which ones.",
         CATEGORY_XP, "Picking up experience orbs: all at once, or only up to a level.",
@@ -193,6 +193,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleAreaPlants AREA_PLANTS = new KirModuleAreaPlants();
     public static final KirModuleAreaInventory AREA_INVENTORY = new KirModuleAreaInventory();
     public static final KirModuleAreaPlanting AREA_PLANTING = new KirModuleAreaPlanting();
+    public static final KirModuleAreaBoneMeal AREA_BONE_MEAL = new KirModuleAreaBoneMeal();
     public static final KirModuleAreaTilling AREA_TILLING = new KirModuleAreaTilling();
     public static final KirModuleAreaHarvesting AREA_HARVESTING = new KirModuleAreaHarvesting();
 
@@ -227,6 +228,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
         mod_Kirmod.registerModule(PLUGIN, AREA_EXPERIMENTAL);
         mod_Kirmod.registerModule(PLUGIN, AREA_PLANTS);
         mod_Kirmod.registerModule(PLUGIN, AREA_PLANTING);
+        mod_Kirmod.registerModule(PLUGIN, AREA_BONE_MEAL);
         mod_Kirmod.registerModule(PLUGIN, AREA_INVENTORY);
         mod_Kirmod.registerModule(PLUGIN, AREA_TILLING);
         mod_Kirmod.registerModule(PLUGIN, AREA_HARVESTING);

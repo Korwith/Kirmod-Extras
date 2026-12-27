@@ -121,6 +121,10 @@ And these work with what the version has:
   in which the client was paused), and each world's loaded chunks are then noted as owed it
   (`KirCatchUpChunkLoader.settle`). During the pause the file's last seen time stays at its start, so quitting from the
   pause menu counts it as time closed.
+- **Area Bone Meal** leaves its whole square to the world's own thread (`KirModuleAreaUse.onlyFromWork`) in your own
+  worlds, 16 uses a tick: one bone meal on grass covers the blocks around too, at once, so each block is looked at again
+  right before its turn and skipped if something grew there. Clicks sent from the client couldn't know that yet. On
+  other people's servers it therefore only does crops, one click each.
 - **Use Whole Inventory** moves stacks on the server's thread (`KirModuleAreaUse.refill`). Vanilla's click handling
   swallows slot changes made meanwhile, so the client is sent its whole inventory for a few ticks after each move, and
   Kirmod's Auto-Refill is held back while a square is being done (`KirExtrasCompat.cancelAutoRefill`).
@@ -164,6 +168,7 @@ block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
 | Freecam, Freecam Speed, Freecam Chunk Loading, Freecam Block Selection, Freecam Reach | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
 | Auto Trader, Auto Trade Speed, Tripwire Transmutation, Vertical Logs, XP Pickup, XP Limit, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |
+| Area Bone Meal | Alpha has no bone meal (dyes came with Beta 1.2). |
 | Fishing Loot, ghasts in Mob Griefing (Alpha 1.1.2_01) | No fishing rods and no Nether before Alpha 1.2. |
 | Passive Mob Cap (Alpha 1.1.2_01) | Its animal cap is the player controller's SpawnerAnimals, counted over the whole world, not a creature type's cap. |
 

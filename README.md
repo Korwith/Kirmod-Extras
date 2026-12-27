@@ -58,11 +58,12 @@ Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Buil
 | Feature | What it does |
 |:--|:--|
 | **Area Planting** | Right-click farmland with seeds to plant a whole square at once, 2×2 to 10×10. |
+| **Area Bone Meal** | Right-click grass with bone meal to grow grass and flowers on every bare grass block in a square, or right-click a crop to grow the square's crops until they are ripe, 2×2 to 10×10. Skips what has already grown. |
 | **Area Tilling** | Right-click dirt or grass with a hoe to till a whole square at once, 2×2 to 10×10. |
 | **Area Harvesting** | Breaking a plant breaks every fully grown one in a square with the tool in your hand (Fortune included), 2×2 to 10×10. |
-| **Area Plants** | Pick which plants the area features work on: wheat, carrots, potatoes, nether wart, pumpkins, melons, sugar cane. Stems and the bottom of sugar cane are left to grow back. |
-| **Use Whole Inventory** | Area Planting goes on with the other stacks of the same seeds you carry, and leaves the next one in your hand. Works together with Kirmod's Auto-Refill. |
-| **Experimental Area Sizes** | Lets the three area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
+| **Area Plants** | Pick which plants the area features work on (Area Bone Meal: all but nether wart and sugar cane): wheat, carrots, potatoes, nether wart, pumpkins, melons, sugar cane. Stems and the bottom of sugar cane are left to grow back. |
+| **Use Whole Inventory** | Area Planting goes on with the other stacks of the same seeds you carry, and Area Bone Meal with the rest of your bone meal, and leaves the next one in your hand. Works together with Kirmod's Auto-Refill. |
+| **Experimental Area Sizes** | Lets the four area sliders go up to 100×100. Off puts bigger sizes back to 10×10. |
 | **Farmland Protect** | Jumping on farmland leaves it tilled, with the crops on it. |
 | **Crop Catch-Up** | Crops (or all plants) grow for the time their chunk was unloaded. |
 | **Furnace Catch-Up** | Furnaces keep smelting for the time their chunk was unloaded: come back to finished smelting. |
@@ -148,6 +149,7 @@ Most features work on every version. These are the exceptions:
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Freecam Block Selection · Freecam Reach | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Freecam Chunk Loading | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Area Bone Meal | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Passive Mob Cap | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Fishing Loot | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | — | — |
 

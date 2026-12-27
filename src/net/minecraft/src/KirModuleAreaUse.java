@@ -10,9 +10,9 @@ import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 
 /**
- * What Area Planting, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to 10x10, or to 100x100 with
- * Experimental Area Sizes; each module its own), and using the held item on every block of a square that size around
- * the clicked one.
+ * What Area Planting, Area Bone Meal, Area Tilling and Area Harvesting share: a size slider ("Off", 2x2 to
+ * 10x10, or to 100x100 with Experimental Area Sizes; each module its own), and using the held item on every block of a
+ * square that size around the clicked one.
  *
  * Every use is an ordinary click through mc.playerController (a right-click here, KirExtrasCompat.clickBlock; Area
  * Harvesting's break the block), so each one costs and gives what it does in vanilla, and it works on servers too.
@@ -114,6 +114,42 @@ public abstract class KirModuleAreaUse extends KirModule
     protected boolean usesWholeInventory()
     {
         return false;
+    }
+
+    /**
+     * The height of the block to use the item on at x, z, for a click on one at height y, or -1 to leave that column out.
+     * The clicked block's own height, unless a module follows the ground.
+     */
+    protected int levelAt(World world, ItemStack stack, int x, int y, int z)
+    {
+        return y;
+    }
+
+    /**
+     * Whether all of the square is left to doWork where it can be, which looks at the world itself right before each
+     * block, instead of clicking what the client sees now. For items whose use changes the blocks around too.
+     */
+    protected boolean onlyFromWork()
+    {
+        return false;
+    }
+
+    /** Whether the block at x, y, z, if it still can be used on after a use, is used on again until it can't. */
+    protected boolean repeatsOn(World world, int x, int y, int z)
+    {
+        return false;
+    }
+
+    /** How many uses doWork makes a tick at most. */
+    protected int usesPerTick()
+    {
+        return BLOCKS_PER_TICK;
+    }
+
+    /** Whether stack (null: the bare hand, 0) is the item a square was started with. */
+    protected boolean isWorkItem(ItemStack stack, int itemId)
+    {
+        return (stack == null ? 0 : KirCompat.itemId(stack)) == itemId;
     }
 
     /** Uses stack on the block at x, y, z: a right-click on the middle of its top. Returns whether it did something. */
@@ -235,6 +271,7 @@ public abstract class KirModuleAreaUse extends KirModule
         // the stack it clicked with has run out, whatever is in it by then.
         boolean var29 = (var24 || var25) && this.usesWholeInventory();
         boolean var30 = false;
+        boolean var31 = (var24 || var25) && this.onlyFromWork();
         ArrayList var27 = new ArrayList();
         this.lastSquare = new int[] {x + var16, y, z + var18, x + var17, z + var19};
         this.lastWork = System.currentTimeMillis();
@@ -265,16 +302,18 @@ public abstract class KirModuleAreaUse extends KirModule
                         var30 = true;
                     }
 
-                    if (this.canUseOn(world, stack, x + var22, y, z + var23))
+                    int var32 = this.levelAt(world, stack, x + var22, y, z + var23);
+
+                    if (var32 >= 0 && this.canUseOn(world, stack, x + var22, var32, z + var23))
                     {
-                        if (var25 || var24 && (var30 || var26 >= BLOCKS_PER_TICK))
+                        if (var25 || var31 || var24 && (var30 || var26 >= BLOCKS_PER_TICK))
                         {
-                            var27.add(pack(x + var22, y, z + var23));
+                            var27.add(pack(x + var22, var32, z + var23));
                         }
 
-                        if (!var30 && (var24 ? var26 < BLOCKS_PER_TICK : this.inReach(player, x + var22, y, z + var23)))
+                        if (!var30 && !var31 && (var24 ? var26 < BLOCKS_PER_TICK : this.inReach(player, x + var22, var32, z + var23)))
                         {
-                            var20 |= this.use(mc, world, stack, x + var22, y, z + var23);
+                            var20 |= this.use(mc, world, stack, x + var22, var32, z + var23);
                             ++var26;
                         }
                     }
@@ -292,7 +331,7 @@ public abstract class KirModuleAreaUse extends KirModule
     }
 
     /**
-     * Leaves blocks to be done from update(), BLOCKS_PER_TICK a tick: by the integrated server, which checks every
+     * Leaves blocks to be done from update(), usesPerTick a tick: by the integrated server, which checks every
      * block of the square and does those that still need it (the ones out of reach, and any whose click it didn't
      * take), or where the clicks act on the world itself, by more clicks. A block that is already done no longer passes
      * canUseOn, and a click that arrives after this finds nothing to do, so nothing is done or paid for twice.
@@ -409,7 +448,7 @@ public abstract class KirModuleAreaUse extends KirModule
         }
     }
 
-    /** Does up to BLOCKS_PER_TICK blocks of the work with player's held item: by clicks if mc is given, else as the server. */
+    /** Does up to usesPerTick blocks of the work with player's held item: by clicks if mc is given, else as the server. */
     private void doWork(Minecraft mc, EntityPlayer player, World world, Object owner)
     {
         synchronized (this.work)
@@ -434,12 +473,13 @@ public abstract class KirModuleAreaUse extends KirModule
             this.lastWork = System.currentTimeMillis();
             Iterator var5 = this.work.iterator();
             int var6 = 0;
+            Long var13 = null;
 
-            while (var5.hasNext() && var6 < BLOCKS_PER_TICK)
+            while ((var13 != null || var5.hasNext()) && var6 < this.usesPerTick())
             {
                 ItemStack var7 = this.heldStack(mc, player);
 
-                if ((var7 == null ? 0 : KirCompat.itemId(var7)) != this.workItem)
+                if (!this.isWorkItem(var7, this.workItem))
                 {
                     // Used up, broken or put away; or a switch of items the server hasn't heard of yet, so wait a little.
                     if (--this.workPatience <= 0)
@@ -451,11 +491,17 @@ public abstract class KirModuleAreaUse extends KirModule
                 }
 
                 this.workPatience = HELD_ITEM_TICKS;
-                long var8 = ((Long)var5.next()).longValue();
-                var5.remove();
+
+                if (var13 == null)
+                {
+                    var13 = (Long)var5.next();
+                }
+
+                long var8 = var13.longValue();
                 int var10 = (int)(var8 >> 38);
                 int var11 = (int)(var8 & 4095L);
                 int var12 = (int)(var8 << 26 >> 38);
+                boolean var14 = false;
 
                 if (this.canUseOn(world, var7, var10, var11, var12))
                 {
@@ -463,11 +509,11 @@ public abstract class KirModuleAreaUse extends KirModule
 
                     if (mc == null)
                     {
-                        this.useOnServer(player, var7, var10, var11, var12);
+                        var14 = this.useOnServer(player, var7, var10, var11, var12);
                     }
                     else
                     {
-                        this.use(mc, world, var7, var10, var11, var12);
+                        var14 = this.use(mc, world, var7, var10, var11, var12);
 
                         // The game's own click handling empties the hand after a click; these aren't its own.
                         if (var7 != null && var7.stackSize <= 0 && player.inventory.getCurrentItem() == var7)
@@ -475,6 +521,13 @@ public abstract class KirModuleAreaUse extends KirModule
                             player.inventory.mainInventory[player.inventory.currentItem] = null;
                         }
                     }
+                }
+
+                // One to go on with stays first in the work, also when the item runs out or the tick's share is done.
+                if (!var14 || !this.repeatsOn(world, var10, var11, var12) || !this.canUseOn(world, var7, var10, var11, var12))
+                {
+                    var5.remove();
+                    var13 = null;
                 }
             }
 
@@ -516,7 +569,7 @@ public abstract class KirModuleAreaUse extends KirModule
             int var4 = (var3 + 9) % var2.length;
             ItemStack var5 = var2[var4];
 
-            if (var5 != null && var5.stackSize > 0 && this.workItem != 0 && KirCompat.itemId(var5) == this.workItem)
+            if (var5 != null && var5.stackSize > 0 && this.workItem != 0 && this.isWorkItem(var5, this.workItem))
             {
                 var2[var4] = null;
                 var2[inventory.currentItem] = var5;
