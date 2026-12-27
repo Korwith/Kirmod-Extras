@@ -529,6 +529,13 @@ public abstract class KirModuleAreaUse extends KirModule
                     var5.remove();
                     var13 = null;
                 }
+
+                // Only the stack in the hand was meant: don't go on with the next one Kirmod's Auto-Refill puts there.
+                if (var7 != null && var7.stackSize <= 0 && this.onlyFromWork() && !this.usesWholeInventory())
+                {
+                    this.clearWork();
+                    return;
+                }
             }
 
             // The hand is not left empty between ticks or at the end, so the next click has something to plant.
