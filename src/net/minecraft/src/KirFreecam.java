@@ -196,7 +196,7 @@ final class KirFreecam
         double var37 = var34.hitVec.yCoord - var4;
         double var39 = var34.hitVec.zCoord - var6;
 
-        if (var35 * var35 + var37 * var37 + var39 * var39 <= var20 * var20)
+        if (var20 > 0.0D && var35 * var35 + var37 * var37 + var39 * var39 <= var20 * var20)
         {
             return var34;
         }
