@@ -139,7 +139,8 @@ And these work with what the version has:
 - **Freecam Block Selection**, **Freecam Reach** (`KirFreecam`): Kirmod's camera (`KirCamera.Camera`) never points at a
   block, so once Freecam has started it is swapped for a `KirFreecamCamera`, whose `rayTrace` gives the block to select;
   the game outlines and clicks it with the player as usual. The ray starts outside the blocks the camera is in. Blocks near
-  the camera but out of the player's reach go through `KirReachServer` (above), which asks `KirFreecam.reaches`. The
+  the camera but out of the player's reach go through `KirReachServer` (above), which asks `KirFreecam.reaches`: near
+  the camera, or with "Loaded Chunks" in a chunk the server has loaded and sent to the host (`isPlayerWatchingChunk`). The
   camera also no longer finds the player's own body under the crosshair when Freecam starts inside it.
 - **Freecam Chunk Loading** (`KirFreecamChunks`, from 1.3) puts the host on the integrated server's lists of who is sent
   each chunk around the camera (PlayerManager's PlayerInstance), 5 a tick, nearest first, next to the player's own square.

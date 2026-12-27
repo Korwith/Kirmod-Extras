@@ -124,7 +124,7 @@ Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Buil
 | **Freecam** | Fly the camera away from your body, at a set speed. Key: Y. |
 | **Freecam Chunk Loading** | Loads the world around the camera, and generates new chunks wherever it flies. |
 | **Freecam Block Selection** | Break, place and use blocks with the camera's crosshair, within your body's reach. |
-| **Freecam Reach** | Lets Freecam Block Selection reach the blocks near the camera, however far from your body. |
+| **Freecam Reach** | Lets Freecam Block Selection reach the blocks near the camera, or every block you see in the loaded chunks, however far from your body. |
 
 ### Recipe Book
 

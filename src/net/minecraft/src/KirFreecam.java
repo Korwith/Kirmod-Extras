@@ -16,8 +16,9 @@ import net.minecraft.server.MinecraftServer;
  * player, as it does with any block under the crosshair.
  *
  * Which blocks: the ones the player could reach from where they stand (KirReach, Block Reach included), and with Freecam
- * Reach also the ones as close to the camera as the player's reach. The integrated server refuses those, so KirReachServer
- * asks reaches() here, which checks against the camera's place as the client last noted it.
+ * Reach also the ones as close to the camera as the player's reach, or any the camera sees in a loaded chunk. The
+ * integrated server refuses those, so KirReachServer asks reaches() here, which checks against the camera's place as the
+ * client last noted it, or that the block's chunk is one the server has loaded and sent to the host.
  */
 final class KirFreecam
 {
@@ -38,6 +39,12 @@ final class KirFreecam
 
     /** What the server allows on top of the reach: the camera flies up to 30 blocks a second, and clicks arrive a tick or two late. */
     private static final double SLACK = 4.0D;
+
+    /** Loaded Chunks: how far the camera's crosshair goes at most, the longest render distance (32 chunks). */
+    private static final double MAX_DISTANCE = 512.0D;
+
+    /** The crosshair's ray is followed this far at a time: up to where chunks are loaded, and vanilla gives up on a ray after 200 blocks. */
+    private static final double RAY_STEP = 8.0D;
 
     /** One place of the camera (its eyes). */
     static final class Spot
@@ -163,12 +170,18 @@ final class KirFreecam
         double var16 = Math.cos(var8) * Math.cos(var10);
         double var18 = KirReach.clientReach(mc);
         double var20 = mod_KirmodExtras.FREECAM_REACH.isOn() && KirReach.worldAllows(mc) ? var18 : 0.0D;
+        boolean var41 = var20 > 0.0D && mod_KirmodExtras.FREECAM_REACH.isEverywhere();
 
         // As far as the furthest block the player could reach from where they stand.
         double var22 = var2 - mc.thePlayer.posX;
         double var24 = var4 - mc.thePlayer.posY;
         double var26 = var6 - mc.thePlayer.posZ;
         double var28 = Math.sqrt(var22 * var22 + var24 * var24 + var26 * var26) + var18 + 3.0D;
+
+        if (var41)
+        {
+            var28 = MAX_DISTANCE;
+        }
 
         // The camera flies through blocks and sees out of the ones it is in, so they are not in the way.
         double var30 = 0.0D;
@@ -183,13 +196,27 @@ final class KirFreecam
             return null;
         }
 
-        Vec3 var32 = KirCompat.vec3(mc.theWorld, var2 + var12 * var30, var4 + var14 * var30, var6 + var16 * var30);
-        Vec3 var33 = KirCompat.vec3(mc.theWorld, var2 + var12 * var28, var4 + var14 * var28, var6 + var16 * var28);
-        MovingObjectPosition var34 = KirExtrasCompat.rayTrace(mc.theWorld, var32, var33);
+        MovingObjectPosition var34 = null;
 
-        if (var34 == null)
+        while (var34 == null && var30 < var28)
         {
-            return null;
+            double var42 = Math.min(var28, var30 + RAY_STEP);
+            Vec3 var32 = KirCompat.vec3(mc.theWorld, var2 + var12 * var30, var4 + var14 * var30, var6 + var16 * var30);
+            Vec3 var33 = KirCompat.vec3(mc.theWorld, var2 + var12 * var42, var4 + var14 * var42, var6 + var16 * var42);
+
+            // Before 1.3 looking into a chunk that isn't there would generate it. Above and below the world there is nothing to hit.
+            if (!isLoaded(mc.theWorld, var2 + var12 * var30, var6 + var16 * var30) || !isLoaded(mc.theWorld, var2 + var12 * var42, var6 + var16 * var42) || var14 >= 0.0D && var4 + var14 * var30 > 256.0D || var14 <= 0.0D && var4 + var14 * var30 < 0.0D)
+            {
+                return null;
+            }
+
+            var34 = KirExtrasCompat.rayTrace(mc.theWorld, var32, var33);
+            var30 = var42;
+        }
+
+        if (var34 == null || var41)
+        {
+            return var34;
         }
 
         double var35 = var34.hitVec.xCoord - var2;
@@ -208,10 +235,15 @@ final class KirFreecam
 //#endif
     }
 
+    private static boolean isLoaded(World world, double x, double z)
+    {
+        return KirExtrasCompat.blockExists(world, MathHelper.floor_double(x), 64, MathHelper.floor_double(z));
+    }
+
 //#if MC >= 1.3
     /* ------------------------------------------------------------------ Reaching (server) */
 
-    /** Whether the host may click the block at x, y, z because Freecam's camera is near it. Server thread. */
+    /** Whether the host may click the block at x, y, z with Freecam's camera, from where the server has it. Server thread. */
     static boolean reaches(EntityPlayer player, int x, int y, int z)
     {
         if (!mod_KirmodExtras.FREECAM_REACH.isOn())
@@ -226,7 +258,18 @@ final class KirFreecam
             var4 = lastSpot;
         }
 
-        return var4 != null && var4.server == MinecraftServer.getServer() && var4.dimension == player.dimension && KirReach.isWithin(var4.x, var4.y, var4.y, var4.z, KirReach.hostReach(player) + SLACK, x, y, z);
+        if (var4 == null || var4.server != MinecraftServer.getServer() || var4.dimension != player.dimension)
+        {
+            return false;
+        }
+
+        if (mod_KirmodExtras.FREECAM_REACH.isEverywhere())
+        {
+            // The server's own record: the chunk is loaded, and the host has been sent it.
+            return player instanceof EntityPlayerMP && player.worldObj instanceof WorldServer && ((WorldServer)player.worldObj).getPlayerManager().isPlayerWatchingChunk((EntityPlayerMP)player, x >> 4, z >> 4);
+        }
+
+        return KirReach.isWithin(var4.x, var4.y, var4.y, var4.z, KirReach.hostReach(player) + SLACK, x, y, z);
     }
 //#endif
 }

@@ -6,7 +6,7 @@ package net.minecraft.src;
  */
 public class KirModuleFreecamReach extends KirModule
 {
-    private static final String[] VALUES = new String[] {"Player", "Camera"};
+    private static final String[] VALUES = new String[] {"Player", "Camera", "Loaded Chunks"};
 
     public KirModuleFreecamReach()
     {

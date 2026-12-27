@@ -319,12 +319,20 @@ public class KirReachServer extends NetHandlerPlayServer
     private boolean place(int x, int y, int z, int side, float hitX, float hitY, float hitZ)
     {
         // 255 is using the held item without a block; at the build limit vanilla refuses with a message.
-        if (side < 0 || side > 5 || y >= buildLimit() - (side == 1 ? 1 : 0) || !this.isOurs(x, y, z, 0.0D) || !this.hasMoved())
+        if (side < 0 || side > 5 || y >= buildLimit() - (side == 1 ? 1 : 0) || !this.isOurs(x, y, z, 0.0D))
         {
             return false;
         }
 
         EntityPlayerMP var8 = this.player();
+
+        // While the client has yet to confirm where the server put the player, clicks from the player don't count. Those
+        // from Freecam's camera do: where the body is doesn't matter to them (it may be pushed about, or falling).
+        if (!this.hasMoved() && !KirFreecam.reaches(var8, x, y, z))
+        {
+            return false;
+        }
+
         ItemStack var9 = var8.inventory.getCurrentItem();
 //#if MC < 1.8
         var8.theItemInWorldManager.activateBlockOrUseItem(var8, var8.worldObj, var9, x, y, z, side, hitX, hitY, hitZ);
@@ -337,7 +345,8 @@ public class KirReachServer extends NetHandlerPlayServer
         }
 
 //#endif
-        // The click may have moved the player (a bed, another mod's block), which waits for the client itself.
+        // The click may have moved the player (a bed, another mod's block), which waits for the client itself, or it was
+        // waiting already: vanilla's handler won't click then.
         if (!this.hasMoved())
         {
             return false;
