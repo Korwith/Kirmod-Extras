@@ -249,7 +249,7 @@ public class KirRecipeBook
         return var3;
     }
 
-    private static int flexibility(ItemStack[] alternatives)
+    static int flexibility(ItemStack[] alternatives)
     {
         int var1 = alternatives.length;
 

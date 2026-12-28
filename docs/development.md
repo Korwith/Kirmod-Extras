@@ -165,7 +165,7 @@ block set) gets its own `//#if MC < b1.0` line with Alpha's name. RevEng's names
 
 | Unavailable on Alpha | Why |
 | --- | --- |
-| Recipe Book, Recipe Book Filter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
+| Recipe Book, Recipe Book Filter, Auto Crafter, Crafting Grid Storage | Alpha's crafting has no recipe objects or containers to list or keep: its screens move stacks themselves. |
 | Extra Recipes | Alpha's furnace recipes are hard-coded in TileEntityFurnace, its crafting recipes are shaped item IDs only, and nearly all of the recipes are for things Alpha lacks (dyes, potions, stone bricks, nether bricks, vines). |
 | Freecam, Freecam Speed, Freecam Chunk Loading, Freecam Block Selection, Freecam Reach | The game always draws from the player (no `renderViewEntity`), as in Kirmod's Alpha builds, which leave out KirCamera. |
 | Auto Trader, Auto Trade Speed, Tripwire Transmutation, Vertical Logs, XP Pickup, XP Limit, Jump Delay, Beta Mob Wandering, Passive Spawning, Passive Spawn Ground | Unavailable before 1.3 or Beta 1.8 / 1.0 anyway (see above): nothing to show. |

@@ -15,6 +15,7 @@ import org.lwjgl.opengl.GL12;
  * panel left of it with category tabs, a search box, a switch between all recipes and craftable ones only,
  * 5 x 4 recipe buttons (red = missing ingredients) and pages. Clicking a recipe puts its ingredients into the
  * grid (shift-click: as many as possible); a recipe you can't make is shown as a ghost in the grid.
+ * Ctrl-click crafts everything into it (Auto Crafter, KirAutoCrafter).
  */
 public class KirRecipeBookGui
 {
@@ -48,6 +49,7 @@ public class KirRecipeBookGui
 
     private final KirRecipeBookHost host;
     private final int gridSize;
+    private final KirAutoCrafter autoCrafter;
     private int baseLeft;
     private int bookX;
     private int bookY;
@@ -67,6 +69,7 @@ public class KirRecipeBookGui
     {
         this.host = host;
         this.gridSize = gridSize;
+        this.autoCrafter = new KirAutoCrafter(host, gridSize);
     }
 
     static boolean isOpen()
@@ -138,6 +141,8 @@ public class KirRecipeBookGui
         {
             this.search.updateCursorCounter();
         }
+
+        this.autoCrafter.tick();
     }
 
     // ------------------------------------------------------------------ drawing
@@ -171,6 +176,7 @@ public class KirRecipeBookGui
         }
 
         this.drawGhost();
+        this.drawAutoCrafterMessage();
 
         if (this.tooltip != null && this.host.getMinecraft().thePlayer.inventory.getItemStack() == null)
         {
@@ -180,6 +186,18 @@ public class KirRecipeBookGui
         GL11.glEnable(GL11.GL_LIGHTING);
         GL11.glEnable(GL11.GL_DEPTH_TEST);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /** What Auto Crafter is doing or did, centred above the screen. */
+    private void drawAutoCrafterMessage()
+    {
+        String var1 = this.autoCrafter.getMessage();
+
+        if (var1 != null)
+        {
+            FontRenderer var2 = this.host.getMinecraft().fontRenderer;
+            var2.drawStringWithShadow(var1, this.host.getGuiLeft() + (this.host.getXSize() - var2.getStringWidth(var1)) / 2, this.host.getGuiTop() - 12, 0xFFFF55);
+        }
     }
 
     private void drawBookButton(int mouseX, int mouseY)
@@ -402,6 +420,11 @@ public class KirRecipeBookGui
         {
             var2.add("§7Click: put it in the grid");
             var2.add("§7Shift-click: as many as possible");
+
+            if (mod_KirmodExtras.AUTO_CRAFTER.isOn())
+            {
+                var2.add("§7Ctrl-click: craft everything into it");
+            }
         }
         else
         {
@@ -648,11 +671,32 @@ public class KirRecipeBookGui
 
         if (var9 != null)
         {
-            this.clickRecipe(var9, Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+            if (var9.craftable > 0 && mod_KirmodExtras.AUTO_CRAFTER.isOn() && isCtrlDown())
+            {
+                this.autoCraft(var9);
+            }
+            else
+            {
+                this.clickRecipe(var9, Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+            }
+
             playClick(var4);
         }
 
         return true;
+    }
+
+    /** Either Ctrl key, or Command on a Mac (where Ctrl-click is a right click). */
+    private static boolean isCtrlDown()
+    {
+        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220);
+    }
+
+    /** What a Ctrl-click on a recipe button does; public for the test harness. */
+    public void autoCraft(KirRecipe recipe)
+    {
+        this.ghost = null;
+        this.autoCrafter.start(recipe);
     }
 
     /** What a click on a recipe button does; public for the test harness. */
@@ -724,11 +768,18 @@ public class KirRecipeBookGui
         return inside(mouseX, mouseY, this.bookX, this.bookY, WIDTH, HEIGHT) || inside(mouseX, mouseY, this.bookX - 30, this.bookY + 4, 30, TAB_NAMES.length * 27);
     }
 
-    /** Returns true if the key went to the search box (so E types an e instead of closing). */
+    /** Returns true if the key was the book's: typed in the search box (so E types an e instead of closing), or Auto Craft. */
     public boolean keyTyped(char c, int key)
     {
         if (!isOpen() || !this.search.isFocused() || key == 1)
         {
+            if (key > 1 && key == KirCompat.keyCode(KirModuleAutoCrafter.KEY) && mod_KirmodExtras.AUTO_CRAFTER.isOn())
+            {
+                this.ghost = null;
+                this.autoCrafter.startLast();
+                return true;
+            }
+
             return false;
         }
 

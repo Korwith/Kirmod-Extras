@@ -131,6 +131,7 @@ Extras' section has four tabs: Gameplay, Minecarts, Camera and Recipe Book. Buil
 | Feature | What it does |
 |:--|:--|
 | **Recipe Book** | Later versions' recipe book in the inventory and crafting table. Click a recipe to fill the grid. Works on servers. |
+| **Auto Crafter** | Ctrl-click a recipe in the book to craft everything you carry into it, such as an inventory of sugar canes into paper to trade. Key: C, in the inventory or crafting table, crafts the last one again. Works on servers. |
 
 The HUD settings (HUD Bars, Heart Color, XP Bar Color, Mob Health, nametags...) are part of [Kirmod](https://github.com/Korwith/Kirmod#interface) itself now, on its Interface tab, and keep their values.
 
@@ -145,7 +146,7 @@ Most features work on every version. These are the exceptions:
 | Vertical Logs | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | XP Pickup · XP Limit · Jump Delay | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Beta Mob Wandering · Passive Spawning | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Recipe Book · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Recipe Book · Auto Crafter · Crafting Grid Storage | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Extra Recipes · Freecam | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Freecam Block Selection · Freecam Reach | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Freecam Chunk Loading | — | — | — | — | — | — | — | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -159,7 +160,7 @@ Most features work on every version. These are the exceptions:
 
 Things to know:
 
-- **Client or world?** Recipe Book, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs, block reach, Freecam Reach and Chunk Loading...) work in singleplayer and on a LAN world you host.
+- **Client or world?** Recipe Book, Auto Crafter, Auto Trader, Bridge Assist, Fullbright and Freecam work anywhere, servers included. Features that change the world (spawning, liquids, loot, stacks, signs, block reach, Freecam Reach and Chunk Loading...) work in singleplayer and on a LAN world you host.
 - **Before 1.3** there is no LAN, so world features are singleplayer only.
 - Items, blocks and recipes a version doesn't have yet are simply left out.
 - **Alpha**: what Alpha can't have is hidden like everywhere else (see [docs/development.md](docs/development.md#alpha)). Mob Griefing there handles creepers (and on Alpha 1.2.6, ghasts).

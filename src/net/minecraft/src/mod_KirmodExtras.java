@@ -17,7 +17,7 @@ package net.minecraft.src;
  *   - Minecarts: Minecart Speed, Minecart Speed Limit
  *   - Camera: Freecam, Freecam Speed, Freecam Chunk Loading, Freecam Block Selection, Freecam Reach
  *   - Recipe Book: the later versions' recipe book in the inventory and the crafting table (until Extras 1.5 its
- *     own plugin, Kirmod Recipe Book; its settings keep their keys)
+ *     own plugin, Kirmod Recipe Book; its settings keep their keys), and Auto Crafter
  *
  * The HUD settings (HUD Bars, Heart Color, Mob Health...) moved to Kirmod's own Interface tab in Kirmod 1.41, with their
  * keys. Needs Kirmod 1.41 or later, built for the same Minecraft version (Alpha 1.1.2_01, Alpha 1.2.6, Beta 1.6.6, Beta 1.7.3,
@@ -87,7 +87,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
 //#endif
         CATEGORY_MINECARTS, "Faster minecarts on rails.",
         KirModuleIsometric.CATEGORY_CAMERA, "Freecam: fly the camera away from the player.",
-        CATEGORY_RECIPE_BOOK, "The recipe book and what it shows."
+        CATEGORY_RECIPE_BOOK, "The recipe book, what it shows, and crafting your whole inventory into one item."
     };
 
 //#if MC < b1.0
@@ -186,6 +186,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
     public static final KirModuleFreecamReach FREECAM_REACH = new KirModuleFreecamReach();
     public static final KirModuleRecipeBook RECIPE_BOOK = new KirModuleRecipeBook();
     public static final KirModuleRecipeBookFilter RECIPE_BOOK_FILTER = new KirModuleRecipeBookFilter();
+    public static final KirModuleAutoCrafter AUTO_CRAFTER = new KirModuleAutoCrafter();
     public static final KirModuleSleepInstant SLEEP_INSTANT = new KirModuleSleepInstant();
     public static final KirModuleShearsHarvest SHEARS_HARVEST = new KirModuleShearsHarvest();
     public static final KirModuleFarmlandProtect FARMLAND_PROTECT = new KirModuleFarmlandProtect();
@@ -279,6 +280,7 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
 
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK);
         mod_Kirmod.registerModule(PLUGIN, RECIPE_BOOK_FILTER);
+        mod_Kirmod.registerModule(PLUGIN, AUTO_CRAFTER);
         registerModuleKey("Freecam", 21, FREECAM);
         registerModuleKey("Fullbright", 22, FULLBRIGHT);
         registerModuleKey("Item Magnet", 38, ITEM_MAGNET);
@@ -289,6 +291,13 @@ public class mod_KirmodExtras extends KirExtrasBaseMod
             // Read by Auto Trader in the trading screen, not through keyboardEvent.
             KirBaseMod.registerKey(this, KirModuleAutoTrader.KEY, false);
             mod_Kirmod.registerPluginKey(PLUGIN, (String)null, KirModuleAutoTrader.KEY, "In a villager's trading screen, makes the trade shown as many times as your items allow.");
+        }
+
+        if (AUTO_CRAFTER.isEnabled() && AUTO_CRAFTER.isAvailable())
+        {
+            // Read by the recipe book's screens, not through keyboardEvent.
+            KirBaseMod.registerKey(this, KirModuleAutoCrafter.KEY, false);
+            mod_Kirmod.registerPluginKey(PLUGIN, (String)null, KirModuleAutoCrafter.KEY, "In the inventory or the crafting table, crafts everything you carry into the item you last Ctrl-clicked in the recipe book.");
         }
     }
 
